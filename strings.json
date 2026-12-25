@@ -1,9 +1,9 @@
 {
   "site": {
     "brandName": "RTLauncher",
-    "title": "RTLauncher — Minecraft: Java Edition 26.3 on Android",
+    "title": "RTLauncher: Minecraft: Java Edition 26.3 on Android",
     "metaDescription": "RTLauncher is an unofficial Android client for Minecraft: Java Edition 26.3, compiled natively in Rust with Vulkan graphics.",
-    "ogTitle": "RTLauncher — Minecraft: Java Edition 26.3 on Android",
+    "ogTitle": "RTLauncher: Minecraft: Java Edition 26.3 on Android",
     "ogDescription": "An unofficial Android port of Minecraft: Java Edition 26.3 built natively in Rust, with Vulkan rendering and customizable touch controls."
   },
   "links": {
