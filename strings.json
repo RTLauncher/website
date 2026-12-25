@@ -1,0 +1,477 @@
+{
+  "site": {
+    "brandName": "RTLauncher",
+    "title": "RTLauncher — Minecraft: Java Edition 26.3 on Android",
+    "metaDescription": "RTLauncher is an unofficial Android client for Minecraft: Java Edition 26.3, compiled natively in Rust with Vulkan graphics.",
+    "ogTitle": "RTLauncher — Minecraft: Java Edition 26.3 on Android",
+    "ogDescription": "An unofficial Android port of Minecraft: Java Edition 26.3 built natively in Rust, with Vulkan rendering and customizable touch controls."
+  },
+  "links": {
+    "repoUrl": "https://github.com/RTLauncher/android",
+    "apiBase": "https://api.github.com/repos/RTLauncher/android/",
+    "releasesUrl": "https://github.com/RTLauncher/android/releases",
+    "issuesUrl": "https://github.com/RTLauncher/android/issues",
+    "starlingUrl": "https://github.com/starling-client/starling",
+    "horizonUrl": "https://github.com/ludovic111/horizon",
+    "rtLauncherUrl": "https://github.com/RTLauncher",
+    "maintainerUrl": "https://github.com/realstarexx"
+  },
+  "header": {
+    "navAriaLabel": "Primary navigation",
+    "mobileNavAriaLabel": "Mobile navigation",
+    "downloadButton": "Download",
+    "openMenuAria": "Open navigation menu",
+    "closeMenuAria": "Close navigation menu",
+    "topNav": {
+      "home": "Home",
+      "docs": "Docs",
+      "requirements": "Requirements",
+      "releases": "Releases"
+    },
+    "mobileNav": {
+      "home": "Home",
+      "about": "About",
+      "aboutGroup": "On Home",
+      "stuff": "Features",
+      "stuffGroup": "On Home",
+      "docs": "Docs",
+      "install": "Installation",
+      "requirements": "Requirements",
+      "help": "FAQ",
+      "build": "Build from source",
+      "releases": "Releases",
+      "commits": "Commits"
+    }
+  },
+  "home": {
+    "eyebrow": "Minecraft: Java Edition 26.3 · Native Rust on Android",
+    "headline": "Java Edition 26.3, built natively for Android.",
+    "subtitle": "RTLauncher is an unofficial Android client compiled in Rust with Vulkan graphics, shader pack support, and a native touch control editor. No Java virtual machine runs during gameplay.",
+    "primaryCta": "Download APK",
+    "secondaryCta": "View source",
+    "tertiaryCta": "Report a bug",
+    "onThisPageLabel": "On this page",
+    "aboutLink": "About RTLauncher",
+    "stuffLink": "Included features",
+    "heroImageAlt": "Sunlit voxel mountain valley rendered with lighting shaders and a clear river",
+    "heroImageFallback": "RTLauncher · Vulkan rendering preview",
+    "heroCaption": "Vulkan rendering with Iris and OptiFine shader pack support, including Complementary, BSL, MakeUp, Photon, and Bliss.",
+    "heroInstallLink": "Install guide",
+    "quickSpecs": [
+      { "label": "Edition", "value": "Java 26.3" },
+      { "label": "Platform", "value": "Android 8+" },
+      { "label": "Architecture", "value": "arm64-v8a (primary)" },
+      { "label": "Renderer", "value": "Vulkan (GLES option on other ABIs)" },
+      { "label": "Storage", "value": "About 1.5–2 GB" }
+    ]
+  },
+  "about": {
+    "eyebrow": "About",
+    "headline": "Compiled natively in Rust for Android.",
+    "paragraph1": "RTLauncher compiles directly to native Android machine code and renders with Vulkan instead of running Minecraft on a Java virtual machine. First-time asset preparation uses a temporary Java 25 runtime once to unpack official game files on the device; gameplay itself runs natively in Rust.",
+    "paragraph2Brand": "RTLauncher",
+    "paragraph2AfterBrand": " is maintained by ",
+    "paragraph2Maintainer": "Ankit Mehta",
+    "paragraph2AfterMaintainer": " and is based on ",
+    "paragraph2Starling": "Starling",
+    "paragraph2Middle": ", which is a fork of ",
+    "paragraph2Horizon": "Horizon",
+    "paragraph2Suffix": ".",
+    "stat1Label": "Package ID",
+    "stat1Value": "live.starexx",
+    "stat2Label": "License",
+    "stat2Value": "PolyForm Shield + Starling Additional Terms 1.0 (Horizon: MIT)",
+    "imageAlt": "Android smartphone displaying a voxel meadow world on a desk",
+    "imageFallback": "Native Android client preview"
+  },
+  "stuff": {
+    "eyebrow": "Features",
+    "headline": "Built around Java Edition 26.3, adapted for touch and controllers.",
+    "filterAriaLabel": "Filter features",
+    "filters": {
+      "all": "All",
+      "play": "Play",
+      "controls": "Controls",
+      "visuals": "Visuals"
+    },
+    "items": [
+      {
+        "id": "shaders",
+        "title": "Shader packs",
+        "description": "Load Iris and OptiFine shader packs such as Complementary, BSL, MakeUp, Photon, and Bliss from storage, translated at load time with per-pack options, resolution, and FPS limit controls.",
+        "categoryLabel": "Visuals",
+        "imageAlt": "Twilight voxel lakeside cabin with lantern reflections on calm water"
+      },
+      {
+        "id": "controllers",
+        "title": "Controllers",
+        "description": "Use USB or Bluetooth Android gamepads with customizable bindings and vanilla-style controller and radial menu settings.",
+        "categoryLabel": "Controls",
+        "imageAlt": "Telescopic mobile gamepad holding an Android phone showing a voxel canyon"
+      },
+      {
+        "id": "singleplayer",
+        "title": "Singleplayer",
+        "description": "Play local worlds in vanilla save format with world generation, mobs, villagers, raids, redstone, commands, and automatic upgrades for 1.8–26.2 worlds.",
+        "categoryLabel": "Play"
+      },
+      {
+        "id": "multiplayer",
+        "title": "Multiplayer",
+        "description": "Supports Microsoft accounts (required for official game file downloads and online-mode servers), Ely.by, and offline profiles.",
+        "categoryLabel": "Play"
+      },
+      {
+        "id": "touch-controls",
+        "title": "Touch controls & editor",
+        "description": "Native Android touch overlay with a dedicated editor for moving, resizing, styling, custom images, raw key bindings, fixed or floating joysticks with auto-sprint and forward lock, an Aim hold-and-look toggle, and JSON presets.",
+        "categoryLabel": "Controls"
+      },
+      {
+        "id": "resource-packs",
+        "title": "Resource packs",
+        "description": "Load resource packs from shared storage alongside shader packs, worlds, and screenshots.",
+        "categoryLabel": "Visuals"
+      },
+      {
+        "id": "skins",
+        "title": "Skins & capes",
+        "description": "Import classic or slim skins and capes from device storage in the wardrobe.",
+        "categoryLabel": "Visuals"
+      },
+      {
+        "id": "native",
+        "title": "Native runtime",
+        "description": "Compiled natively in Rust for Android with APKs published for arm64-v8a, armeabi-v7a, x86_64, and x86. Gameplay runs without a JVM.",
+        "categoryLabel": "Play"
+      },
+      {
+        "id": "telemetry",
+        "title": "Telemetry & recovery",
+        "description": "View recent logs, export diagnostic ZIP reports locally, reset a custom GPU driver, or switch between Auto, Vulkan, and OpenGL ES on non-arm64 builds.",
+        "categoryLabel": "Play"
+      }
+    ]
+  },
+  "explore": {
+    "headline": "Getting started",
+    "description": "Read the docs for setup, accounts, controls, packs, building from source, and FAQ, or browse releases and commits.",
+    "primaryCta": "Open docs",
+    "secondaryCta": "View releases",
+    "openLink": "Open",
+    "cards": [
+      {
+        "hash": "#requirements",
+        "title": "Requirements",
+        "description": "Android version, supported ABIs, graphics requirements, and storage usage."
+      },
+      {
+        "hash": "#build",
+        "title": "Build from source",
+        "description": "Clone the repository and build the APK with Rust, cargo-ndk, the Android SDK/NDK, JDK 25, and Python."
+      },
+      {
+        "hash": "#help",
+        "title": "FAQ",
+        "description": "Ownership, accounts, shaders, touch controls, troubleshooting, and attribution."
+      }
+    ]
+  },
+  "docs": {
+    "eyebrow": "Documentation",
+    "headline": "Docs",
+    "subtitle": "Guides for installing, signing in, customizing controls, importing packs and skins, understanding how RTLauncher works, and building from source.",
+    "onThisPageLabel": "On this page",
+    "installLink": "Installation",
+    "buildLink": "Build from source",
+    "faqLink": "FAQ",
+    "guides": [
+      {
+        "id": "how-it-works",
+        "title": "How RTLauncher works",
+        "summary": "A native Rust client wrapped in a thin Android host, keeping gameplay off the JVM while using Android views for touch controls and dialogs.",
+        "steps": [
+          "The game engine (crates/android/, Cargo package horizon-client) compiles via cargo-ndk into libhorizon_android.so and runs inside Android's GameActivity (live.starexx).",
+          "Graphics render directly through Vulkan on arm64-v8a (with custom GPU driver support via libadrenotools where available). Other ABIs allow choosing Auto, Vulkan, or OpenGL ES in Telemetry.",
+          "On first setup, horizon-prepare uses a temporary Java 25 runtime downloaded to app storage to unpack official Minecraft 26.3 assets once. No JVM runs while playing.",
+          "Touch controls draw in a native Android ControlsOverlayView sub-window above the Vulkan surface using the system font, so controls stay crisp and never double-draw inside the Control Editor.",
+          "User files live in shared storage under minecraft/ (assets, worlds, shaderpacks, resourcepacks, datapack, wardrobe, mods, screenshots), config/controls/, diagnostic/, and cache/."
+        ]
+      },
+      {
+        "id": "login",
+        "title": "Logging in & managing accounts",
+        "summary": "RTLauncher supports Microsoft accounts, Ely.by, and offline profiles.",
+        "steps": [
+          "On first launch, allow storage access and pick an account type on the setup screen (Microsoft, Ely.by, or offline Add profile).",
+          "Microsoft login uses a device code flow: open the link shown on screen, enter the code in your browser, and wait for RTLauncher to finish verifying Minecraft: Java Edition ownership.",
+          "Official Mojang game file downloads and online-mode multiplayer servers require a Microsoft account that owns Java Edition.",
+          "For Ely.by or offline profiles, enter your credentials or player name and tap Add profile. You can return to account type selection with Back.",
+          "To add or switch accounts later, open Options > Skin Customization and select your current account row (Account: <Name>)."
+        ]
+      },
+      {
+        "id": "controls",
+        "title": "Customizing touch controls",
+        "summary": "Build your own button and joystick layout in the native Android Control Editor, saved as compact JSON files.",
+        "steps": [
+          "Open Options > Controls > Customize Controls. Tap any button or joystick to open its side panel, or tap empty space to open the main menu (Add Button, Add Joystick, Load, Save, Fetch default).",
+          "Drag any button or joystick directly on screen to reposition it, even while its settings panel is open. Fine-tune exact X, Y, width, and height in the sidebar.",
+          "Edit button text (any Unicode symbols or spaces), toggle state, swipeable mode, pass-through, or Aim (lets you hold a button such as bow/place and drag the same finger to turn the camera).",
+          "Assign raw keyboard, mouse, or special input mappings (F3, T, W, SPACE, MOUSE_LEFT, GUI, VIRTUAL_MOUSE, etc.). Both unprefixed (ESCAPE) and KEY_-prefixed (KEY_ESCAPE) names are accepted.",
+          "Pick HEX fill/stroke colors and corner radius, or select a custom PNG image from device storage (when an image is set, fill color, text, and stroke are hidden).",
+          "For joysticks, toggle Floating to hide the stick until you drag anywhere on the left half of the screen. Pushing past the outer circle edge triggers Auto Sprint; a hard upward push engages Forward Lock when enabled.",
+          "Presets are saved inside config/controls/<name>.json (with the selected preset recorded in config/controls/active.txt). Use Fetch default to pull the latest controls/default.json from the repository."
+        ]
+      },
+      {
+        "id": "packs",
+        "title": "Importing shader packs & resource packs",
+        "summary": "Add Iris/OptiFine shader packs or resource packs either by copying ZIPs into storage or opening them with RTLauncher.",
+        "steps": [
+          "Shader packs: place .zip packs inside minecraft/shaderpacks/ in your RTLauncher storage folder (or open/share a pack file with RTLauncher).",
+          "Enable and tune shaders in Video Settings > Shader Packs. Pick the Auto profile or adjust Shader Options, Resolution, and FPS Limit to match your GPU.",
+          "Resource packs: place .zip packs inside minecraft/resourcepacks/, then enable and order them in Options > Resource Packs.",
+          "Data packs go in minecraft/datapack/ and screenshots are saved under minecraft/screenshots/."
+        ]
+      },
+      {
+        "id": "skins",
+        "title": "Changing skins & capes",
+        "summary": "Import classic or slim skin PNGs and capes directly from your phone.",
+        "steps": [
+          "Open Options > Skin Customization to access the wardrobe and switch between Skins and Capes tabs.",
+          "Tap Import to select a PNG skin or cape from your device storage. Choose the classic (4px arms) or slim (3px arms) model as needed.",
+          "Local skins and capes are stored in minecraft/wardrobe/ as {PlayerName}_skin.png and {PlayerName}_cape.png, and 3D skin layers are enabled by default.",
+          "If signed in with a Microsoft or Ely.by account, you can also load owned account capes or sync skin changes from the wardrobe."
+        ]
+      },
+      {
+        "id": "developing",
+        "title": "Building & making changes",
+        "summary": "Key repository locations and checks for contributors modifying RTLauncher.",
+        "steps": [
+          "Clone the repository and read AGENTS/index.md and AGENTS/tree.md before editing so you follow the current crate layout.",
+          "The main Rust client lives in crates/android/ (its Cargo package name remains horizon-client so horizon_client:: imports and crate::android do not collide). Starexx modules live in crates/android/src/game/starexx/, accounts in crates/starexx-account/, and the catalog in crates/starexx-catalog/.",
+          "Android Java activities and views live in packaging/android/java/live/starexx/ (MainActivity, GameActivity, ControlEditorActivity, ControlsOverlayView, Md2Dialog, TelemetryActivity, etc.). Use Md2Dialog for dialogs and system sans-serif fonts in Android views.",
+          "Whenever you add or rename a native method in Java, update the matching Java_live_starexx_* export in crates/android/src/android_lib.rs.",
+          "If you change crates/android/ paths or assets, verify Cargo.toml, crates/horizon-mod-api-gen/, crates/horizon-client-core/src/lang.rs, and crates/horizon-client-render/src/hud.rs stay in sync.",
+          "Version numbers follow v0.1{major}{minor}{fix} in packaging/android/build_apk.py (no separator between digits). Builds in .github/workflows/android.yml run manually via workflow_dispatch, and enabling publish_release signs all 4 ABIs with the release environment secrets and publishes the GitHub Release (starting at v0.1000, VERSION_CODE = 1)."
+        ]
+      }
+    ]
+  },
+  "install": {
+    "eyebrow": "Setup",
+    "headline": "Install RTLauncher",
+    "subtitle": "Four steps from download to your first world. Check them off as you go.",
+    "progressSuffix": "done",
+    "progressMiddle": "of",
+    "resetButton": "Reset",
+    "primaryCta": "Open releases",
+    "secondaryCta": "Check requirements",
+    "steps": [
+      {
+        "id": "download",
+        "title": "Download the APK",
+        "detail": "Download the rtlauncher-v<version>_<abi>.apk for your device ABI (usually arm64-v8a) from the GitHub Releases page."
+      },
+      {
+        "id": "allow",
+        "title": "Install on Android",
+        "detail": "Open the APK and allow installation from your browser or file manager when prompted."
+      },
+      {
+        "id": "account",
+        "title": "Add your account",
+        "detail": "Sign in with a Microsoft account that owns Minecraft: Java Edition (or choose Ely.by or an offline profile where supported)."
+      },
+      {
+        "id": "prepare",
+        "title": "Prepare game files once",
+        "detail": "Allow storage access and wait while assets are downloaded and prepared on-device using a temporary Java 25 runtime."
+      }
+    ]
+  },
+  "details": {
+    "eyebrow": "Specifications",
+    "headline": "Requirements",
+    "subtitle": "Device requirements and runtime notes for RTLauncher on Android.",
+    "primaryCta": "Build from source",
+    "secondaryCta": "Read FAQ",
+    "specs": [
+      { "term": "Game version", "value": "Minecraft: Java Edition 26.3" },
+      { "term": "Package ID", "value": "live.starexx" },
+      { "term": "Android", "value": "8.0 (API 26) or newer" },
+      { "term": "Architectures", "value": "arm64-v8a (primary), armeabi-v7a, x86_64, x86" },
+      { "term": "Graphics", "value": "Vulkan required on arm64-v8a; optional on other ABIs (OpenGL ES selectable in Telemetry)" },
+      { "term": "Free storage", "value": "About 1.5–2 GB" },
+      { "term": "Runtime", "value": "Native Rust during gameplay (temporary Java 25 runtime only for one-time setup)" },
+      { "term": "License", "value": "PolyForm Shield + Starling Additional Terms 1.0 (Horizon: MIT)" },
+      { "term": "Price", "value": "Free" }
+    ]
+  },
+  "help": {
+    "eyebrow": "Questions",
+    "headline": "FAQ",
+    "subtitle": "Answers about accounts, setup, controls, packs, troubleshooting, and contributing.",
+    "cta": "Report a bug on GitHub",
+    "items": [
+      {
+        "question": "Do I need to own Minecraft?",
+        "answer": "Yes. RTLauncher contains no Minecraft code, assets, or data. You need a legally obtained copy of Minecraft: Java Edition 26.3 to download game files from Mojang and play on online-mode servers. Ely.by and offline profiles are also supported in the account menu."
+      },
+      {
+        "question": "Does it use Java at all?",
+        "answer": "No Java virtual machine runs during gameplay. A temporary Java 25 runtime is downloaded only during first-time setup to prepare the game files on your phone."
+      },
+      {
+        "question": "How do I switch accounts or change my name?",
+        "answer": "Open Options > Skin Customization and tap the Account row (Account: <Name>) to open the Accounts screen, where you can add or switch Microsoft, Ely.by, or offline profiles."
+      },
+      {
+        "question": "Where are my worlds, shader packs, resource packs, and controls saved?",
+        "answer": "In shared storage (when storage permission is granted): worlds in minecraft/worlds/, shader packs in minecraft/shaderpacks/, resource packs in minecraft/resourcepacks/, skins and capes in minecraft/wardrobe/, screenshots in minecraft/screenshots/, and touch presets in config/controls/."
+      },
+      {
+        "question": "How do I import a shader pack or resource pack?",
+        "answer": "Copy the .zip file into minecraft/shaderpacks/ or minecraft/resourcepacks/, or open/share the file directly with RTLauncher. Enable shaders in Video Settings > Shader Packs and resource packs in Options > Resource Packs."
+      },
+      {
+        "question": "How do I shoot a bow or bridge while holding a touch button?",
+        "answer": "Open Options > Controls > Customize Controls, select your action button, and turn on the Aim toggle. You can then hold that button and drag the same finger to turn the camera at the same time."
+      },
+      {
+        "question": "Why does my joystick not sprint or lock forward?",
+        "answer": "Make sure Auto Sprint with joystick is enabled in Touch Controls. Sprinting triggers when you drag past the outer circle edge and stops inside it. When Forward Lock is enabled on the joystick, push hard straight up past the edge to engage it and pull back to release."
+      },
+      {
+        "question": "Are shader packs slow?",
+        "answer": "Performance depends on your GPU, driver, and chosen shader pack. Try the Auto profile, lower shader resolution, or set an FPS limit in Video Settings > Shader Packs."
+      },
+      {
+        "question": "How do I change my skin or cape?",
+        "answer": "Open Options > Skin Customization, switch to Skins or Capes, and import a PNG file from your phone. Local files are saved in minecraft/wardrobe/ as {PlayerName}_skin.png and {PlayerName}_cape.png."
+      },
+      {
+        "question": "Why did Android refuse to install an update over an older build?",
+        "answer": "Older versions used different package IDs (com.starexx.minecraft and live.starexx.rt). Current builds use live.starexx with the same release signing key, so future live.starexx updates install in place. Your shared storage files remain untouched."
+      },
+      {
+        "question": "What should I do if the game crashes or won't start?",
+        "answer": "Open Telemetry to view the latest log, export a diagnostic ZIP report (reports stay on-device until you share them), reset a custom GPU driver if you enabled one, or switch the graphics API on supported devices."
+      },
+      {
+        "question": "Which APK should I download?",
+        "answer": "Most modern phones use arm64-v8a. Builds for armeabi-v7a, x86_64, and x86 are also published on the Releases page."
+      },
+      {
+        "question": "Is this an official app?",
+        "answer": "No. RTLauncher is an unofficial community project based on Starling and Horizon, and is not approved by or associated with Mojang or Microsoft."
+      }
+    ]
+  },
+  "build": {
+    "eyebrow": "Developers",
+    "headline": "Build from source",
+    "subtitlePrefix": "Requires Rust (pinned via tools/ci/rustup_install.sh), ",
+    "subtitleCode": "cargo-ndk",
+    "subtitleSuffix": " (3.5.4 in CI), Android SDK (build-tools 35.0.0, platform 36), NDK 28.2.13676358, JDK 25, and Python 3.10 or newer.",
+    "cardLabel": "Shell commands",
+    "copyButton": "Copy",
+    "copiedButton": "Copied",
+    "command": "git clone https://github.com/RTLauncher/android.git\ncd android\npython3 packaging/android/build_apk.py --abi arm64-v8a --profile fast",
+    "primaryCta": "Open repository",
+    "secondaryCta": "Browse recent commits"
+  },
+  "releases": {
+    "eyebrow": "Downloads & Activity",
+    "headline": "Releases",
+    "subtitle": "APK builds for arm64-v8a, armeabi-v7a, x86_64, and x86 alongside recent repository commits.",
+    "onThisPageLabel": "On this page",
+    "releasesLink": "APK releases",
+    "commitsLink": "Recent commits",
+    "loading": "Loading releases from GitHub…",
+    "errorPrefix": "Could not load releases from GitHub. Try again later, or ",
+    "errorLinkText": "open the releases page",
+    "errorSuffix": ".",
+    "retryButton": "Try again",
+    "empty": "No releases yet.",
+    "latestLabel": "Latest release",
+    "prereleaseLabel": "Pre-release",
+    "fileSingular": "file",
+    "filePlural": "files",
+    "releaseNotesLabel": "Release notes",
+    "downloadsLabel": "Downloads",
+    "downloadsSuffix": "downloads",
+    "viewOnGitHub": "View release on GitHub"
+  },
+  "commits": {
+    "eyebrow": "Activity",
+    "headline": "Commits",
+    "subtitle": "Recent commits from the RTLauncher repository on GitHub.",
+    "searchPlaceholder": "Search loaded commits",
+    "searchAriaLabel": "Search loaded commits",
+    "emptySearchPrefix": "No loaded commits match “",
+    "emptySearchSuffix": "”.",
+    "loading": "Loading commits from GitHub…",
+    "errorPrefix": "Could not load commits from GitHub. Try again later, or ",
+    "errorLinkText": "open the repository",
+    "errorSuffix": ".",
+    "retryButton": "Try again",
+    "loadMoreButton": "Load more"
+  },
+  "credits": {
+    "eyebrow": "Credits",
+    "headline": "Attribution",
+    "subtitle": "RTLauncher builds on the open-source work of Starling, Horizon Android, and Horizon.",
+    "items": [
+      {
+        "name": "RTLauncher",
+        "role": "Android client fork and maintenance",
+        "author": "Ankit Mehta (realstarexx)",
+        "url": "https://github.com/RTLauncher/android",
+        "note": "Package live.starexx, main client in crates/android/, native Android touch HUD and control editor, vanilla-style menus, and Md2Dialog UI."
+      },
+      {
+        "name": "Starling (formerly Horizon Android)",
+        "role": "Upstream Android port",
+        "author": "Co-founded by JuanLuci (Starling) and Vasysik (Horizon Android), and contributors",
+        "url": "https://github.com/starling-client/starling",
+        "note": "PolyForm Shield + Starling Additional Terms 1.0."
+      },
+      {
+        "name": "Horizon",
+        "role": "Upstream Minecraft: Java Edition engine in Rust",
+        "author": "Ludovic Marie and the Horizon contributors",
+        "url": "https://github.com/ludovic111/horizon",
+        "note": "MIT License."
+      }
+    ]
+  },
+  "footer": {
+    "navAriaLabel": "Footer navigation",
+    "links": {
+      "home": "Home",
+      "about": "About",
+      "stuff": "Features",
+      "docs": "Docs",
+      "install": "Install",
+      "build": "Build",
+      "help": "FAQ",
+      "requirements": "Requirements",
+      "releases": "Releases",
+      "commits": "Commits"
+    },
+    "lightModeButton": "Light mode",
+    "darkModeButton": "Dark mode",
+    "switchToLightAria": "Switch to light theme",
+    "switchToDarkAria": "Switch to dark theme",
+    "attributionPrefix": "Based on ",
+    "attributionStarling": "Starling",
+    "attributionMiddle": " (JuanLuci & Vasysik), a fork of ",
+    "attributionHorizon": "Horizon",
+    "attributionSuffix": " by Ludovic Marie and contributors.",
+    "disclaimer": "Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. RTLauncher contains no Minecraft code, assets, or data."
+  }
+}
