@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://starexx.live/sitemap.xml
