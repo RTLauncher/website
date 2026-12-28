@@ -47,7 +47,7 @@
       "url": "https://starexx.live/",
       "name": "RTLauncher",
       "alternateName": "starexx.live",
-      "description": "RTLauncher is an unofficial Android client for Minecraft: Java Edition 26.3, compiled natively in Rust with Vulkan graphics.",
+      "description": "RTLauncher is an unofficial Android client for Minecraft: Java Edition, compiled natively in Rust with Vulkan graphics.",
       "inLanguage": "en",
       "publisher": {
         "@id": "https://starexx.live/#organization"
@@ -79,14 +79,67 @@
       ]
     },
     {
+      "@type": "SoftwareApplication",
+      "@id": "https://starexx.live/#application",
+      "name": "RTLauncher",
+      "alternateName": "RTLauncher for Android",
+      "description": "RTLauncher is an unofficial Android client for Minecraft: Java Edition, compiled natively in Rust with Vulkan graphics, shader pack support, customizable touch controls, and controller support.",
+      "url": "https://starexx.live/",
+      "applicationCategory": "GameApplication",
+      "applicationSubCategory": "Minecraft Java Edition Launcher",
+      "operatingSystem": "Android 8.0 and later",
+      "image": "https://starexx.live/og-image.png",
+      "downloadUrl": "https://github.com/RTLauncher/android/releases/latest",
+      "installUrl": "https://github.com/RTLauncher/android/releases/latest",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock",
+        "url": "https://github.com/RTLauncher/android/releases/latest"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "Ankit Mehta",
+        "alternateName": "realstarexx",
+        "url": "https://github.com/realstarexx"
+      },
+      "publisher": {
+        "@id": "https://starexx.live/#organization"
+      },
+      "programmingLanguage": [
+        "Rust",
+        "Java"
+      ],
+      "softwareRequirements": "Android 8.0 or later, supported CPU architecture, and compatible graphics hardware.",
+      "featureList": [
+        "Minecraft Java Edition support",
+        "Native Rust gameplay without a Java Virtual Machine",
+        "Vulkan graphics rendering",
+        "Shader pack support",
+        "Resource pack support",
+        "Customizable touch controls",
+        "USB and Bluetooth controller support",
+        "Microsoft, Ely.by, and offline profiles",
+        "Singleplayer and multiplayer",
+        "Custom skins and capes",
+        "Telemetry and crash diagnostics",
+        "Multiple CPU architecture builds"
+      ],
+      "sameAs": [
+        "https://github.com/RTLauncher",
+        "https://github.com/RTLauncher/android"
+      ]
+    },
+    {
       "@type": "SoftwareSourceCode",
       "@id": "https://starexx.live/#source",
       "name": "RTLauncher",
-      "description": "RTLauncher is an unofficial Android client for Minecraft: Java Edition 26.3, compiled natively in Rust with Vulkan graphics.",
+      "description": "RTLauncher is an unofficial Android client for Minecraft: Java Edition, compiled natively in Rust with Vulkan graphics.",
       "url": "https://starexx.live/",
       "codeRepository": "https://github.com/RTLauncher/android",
       "downloadUrl": "https://github.com/RTLauncher/android/releases/latest",
-      "softwareVersion": "0.1005",
       "programmingLanguage": [
         "Rust",
         "Java"
@@ -108,14 +161,14 @@
       "@type": "WebPage",
       "@id": "https://starexx.live/#webpage",
       "url": "https://starexx.live/",
-      "name": "RTLauncher: Minecraft: Java Edition 26.3 on Android",
-      "description": "RTLauncher is an unofficial Android client for Minecraft: Java Edition 26.3, compiled natively in Rust with Vulkan graphics.",
+      "name": "RTLauncher: Minecraft Java Edition on Android",
+      "description": "An unofficial Android client for Minecraft Java Edition, built natively in Rust with Vulkan graphics and customizable touch controls.",
       "inLanguage": "en",
       "isPartOf": {
         "@id": "https://starexx.live/#website"
       },
       "about": {
-        "@id": "https://starexx.live/#source"
+        "@id": "https://starexx.live/#application"
       },
       "primaryImageOfPage": {
         "@type": "ImageObject",
@@ -138,7 +191,7 @@
           "name": "Do I need to own Minecraft?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. RTLauncher contains no Minecraft code, assets, or data. You need a legally obtained copy of Minecraft: Java Edition 26.3 to download game files from Mojang and play on online-mode servers. Ely.by and offline profiles are also supported in the account menu."
+            "text": "Yes. RTLauncher contains no Minecraft code, assets, or data. You need a legally obtained copy of Minecraft: Java Edition to download game files from Mojang and play on online-mode servers. Ely.by and offline profiles are also supported in the account menu."
           }
         },
         {
@@ -146,7 +199,7 @@
           "name": "Does it use Java at all?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No Java virtual machine runs during gameplay. A temporary Java 25 runtime is downloaded only during first-time setup to prepare the game files on your phone."
+            "text": "No Java virtual machine runs during gameplay. A temporary Java runtime is downloaded only during first-time setup to prepare the game files on your phone."
           }
         },
         {
@@ -241,8 +294,7 @@
     }
   ]
 }
-    </script>
-
+    </script>  
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
