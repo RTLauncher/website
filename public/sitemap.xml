@@ -9,22 +9,18 @@
     <image:image>
       <image:loc>https://starexx.live/images/gallary/Loading_Screen.jpg</image:loc>
       <image:title>Loading Screen</image:title>
-      <image:caption>RTLauncher loading screen on Android</image:caption>
     </image:image>
     <image:image>
       <image:loc>https://starexx.live/images/gallary/Tittle_Screen.jpg</image:loc>
       <image:title>Tittle Screen</image:title>
-      <image:caption>RTLauncher title screen running Minecraft: Java Edition 26.3 on Android</image:caption>
     </image:image>
     <image:image>
       <image:loc>https://starexx.live/images/gallary/Controls_Editor.jpg</image:loc>
       <image:title>Controls Editor</image:title>
-      <image:caption>RTLauncher native Android touch Controls Editor</image:caption>
     </image:image>
     <image:image>
       <image:loc>https://starexx.live/images/gallary/Tittle_Screen_but_Unique_Dark.jpg</image:loc>
       <image:title>Tittle Screen but Unique Dark</image:title>
-      <image:caption>RTLauncher dark theme title screen on Android</image:caption>
     </image:image>
   </url>
 </urlset>
