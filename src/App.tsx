@@ -569,6 +569,7 @@ const TOP_NAV: readonly {id: ScreenId; label: string}[] = [
   {id: 'docs', label: strings.header.topNav.docs},
   {id: 'requirements', label: strings.header.topNav.requirements},
   {id: 'releases', label: strings.header.topNav.releases},
+  {id: 'gallery', label: strings.header.topNav.gallery},
 ];
 
 const MOBILE_NAV: readonly {id: ScreenId; hash: string; label: string}[] = [
@@ -1374,7 +1375,7 @@ export default function App() {
                   aria-expanded={menuOpen}
                   aria-controls="expanded-header-menu"
                   sx={{
-                    display: 'inline-flex',
+                    display: {xs: 'inline-flex', md: 'none'},
                     position: 'relative',
                     width: 40,
                     height: 40,
@@ -1402,14 +1403,14 @@ export default function App() {
           </Container>
         </AppBar>
 
-        {/* Full-height subtly animated M2 header menu overlay (contains menu-only Gallery link) */}
+        {/* Full-height subtly animated M2 mobile header menu overlay */}
         <Box
           id="expanded-header-menu"
           component="nav"
           aria-label={strings.header.mobileNavAriaLabel}
           aria-hidden={!menuOpen}
           sx={{
-            display: 'block',
+            display: {xs: 'block', md: 'none'},
             position: 'fixed',
             inset: 0,
             pt: '64px',
@@ -2517,7 +2518,7 @@ export default function App() {
             </Container>
           )}
 
-          {/* ================= GALLERY SCREEN (MENU ONLY) ================= */}
+          {/* ================= GALLERY SCREEN ================= */}
           {route.screen === 'gallery' && (
             <Container component="section" maxWidth="lg" sx={{py: {xs: 6, sm: 8}}}>
               <Box sx={{maxWidth: '64ch', mb: 4}}>
