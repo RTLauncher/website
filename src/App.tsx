@@ -10,13 +10,17 @@ import {
   Card,
   CardActionArea,
   CardContent,
-  Checkbox,
+  Chip,
   CircularProgress,
   Collapse,
   Container,
   CssBaseline,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
   Divider,
-  Drawer,
   Grid,
   IconButton,
   InputAdornment,
@@ -24,16 +28,10 @@ import {
   List,
   ListItem,
   ListItemButton,
-  ListItemIcon,
   ListItemText,
   Paper,
   Stack,
   Tab,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableRow,
   Tabs,
   TextField,
   ThemeProvider,
@@ -70,9 +68,399 @@ import TuneIcon from '@mui/icons-material/Tune';
 import WbTwilightIcon from '@mui/icons-material/WbTwilight';
 import strings from '../strings.json';
 
+const PALETTE = {
+  bg: '#111111',
+  surface1: '#181818',
+  surface2: '#1E1E1E',
+  chipBg: '#242424',
+  chipHover: '#303030',
+  codeBg: '#151515',
+  border: '#2A2A2A',
+  borderStrong: '#3C3C3C',
+  textPrimary: '#F1F1F1',
+  textSecondary: '#A3A3A3',
+  textDisabled: '#737373',
+  accent: '#F0323E',
+  accentHover: '#D42632',
+  accentSoft: 'rgba(240, 50, 62, 0.14)',
+  accentSoftHover: 'rgba(240, 50, 62, 0.22)',
+} as const;
+
 const darkTheme = createTheme({
   palette: {
     mode: 'dark',
+    primary: {
+      main: PALETTE.accent,
+      light: '#F45B65',
+      dark: PALETTE.accentHover,
+      contrastText: '#FFFFFF',
+    },
+    secondary: {
+      main: PALETTE.chipBg,
+      light: PALETTE.chipHover,
+      dark: PALETTE.surface1,
+      contrastText: PALETTE.textPrimary,
+    },
+    error: {
+      main: PALETTE.accent,
+      light: '#F58A91',
+      dark: PALETTE.accentHover,
+      contrastText: '#FFFFFF',
+    },
+    background: {
+      default: PALETTE.bg,
+      paper: PALETTE.surface1,
+    },
+    text: {
+      primary: PALETTE.textPrimary,
+      secondary: PALETTE.textSecondary,
+      disabled: PALETTE.textDisabled,
+    },
+    divider: PALETTE.border,
+    action: {
+      active: PALETTE.textSecondary,
+      hover: 'rgba(255, 255, 255, 0.06)',
+      selected: 'rgba(255, 255, 255, 0.1)',
+      disabled: 'rgba(255, 255, 255, 0.35)',
+      disabledBackground: 'rgba(255, 255, 255, 0.08)',
+      focus: 'rgba(240, 50, 62, 0.24)',
+    },
+  },
+  shape: {
+    borderRadius: 4,
+  },
+  typography: {
+    fontFamily: '"Roboto", sans-serif',
+    button: {
+      textTransform: 'uppercase',
+      fontWeight: 500,
+      letterSpacing: '0.0892857143em',
+    },
+    overline: {
+      letterSpacing: '0.08em',
+      fontWeight: 500,
+    },
+  },
+  components: {
+    MuiCssBaseline: {
+      styleOverrides: {
+        body: {
+          backgroundColor: PALETTE.bg,
+          color: PALETTE.textPrimary,
+        },
+      },
+    },
+    MuiAppBar: {
+      styleOverrides: {
+        root: {
+          backgroundColor: PALETTE.bg,
+          backgroundImage: 'none',
+          color: PALETTE.textPrimary,
+          borderBottom: 'none',
+          boxShadow:
+            '0px 2px 4px -1px rgba(0, 0, 0, 0.46), 0px 4px 5px 0px rgba(0, 0, 0, 0.32), 0px 1px 10px 0px rgba(0, 0, 0, 0.28)',
+        },
+      },
+    },
+    MuiDialog: {
+      styleOverrides: {
+        paper: {
+          backgroundColor: PALETTE.surface2,
+          backgroundImage: 'none',
+          border: `1px solid ${PALETTE.border}`,
+        },
+      },
+    },
+    MuiPaper: {
+      styleOverrides: {
+        root: {
+          backgroundImage: 'none',
+        },
+        elevation1: {
+          backgroundColor: PALETTE.surface1,
+          border: 'none',
+          boxShadow:
+            '0px 2px 1px -1px rgba(0, 0, 0, 0.44), 0px 1px 1px 0px rgba(0, 0, 0, 0.32), 0px 1px 3px 0px rgba(0, 0, 0, 0.28)',
+        },
+        elevation2: {
+          backgroundColor: PALETTE.surface2,
+          border: 'none',
+          boxShadow:
+            '0px 2px 4px -1px rgba(0, 0, 0, 0.48), 0px 4px 5px 0px rgba(0, 0, 0, 0.34), 0px 1px 10px 0px rgba(0, 0, 0, 0.3)',
+        },
+        outlined: {
+          backgroundColor: 'transparent',
+          borderColor: PALETTE.border,
+        },
+      },
+    },
+    MuiCard: {
+      styleOverrides: {
+        root: {
+          backgroundImage: 'none',
+          borderRadius: 4,
+        },
+      },
+      variants: [
+        {
+          props: {variant: 'outlined'},
+          style: {
+            backgroundColor: 'transparent',
+            border: `1px solid ${PALETTE.border}`,
+            boxShadow: 'none',
+          },
+        },
+      ],
+    },
+    MuiAccordion: {
+      styleOverrides: {
+        root: {
+          backgroundImage: 'none',
+          borderRadius: 4,
+          '&::before': {
+            display: 'none',
+          },
+        },
+      },
+    },
+    MuiButton: {
+      styleOverrides: {
+        root: {
+          borderRadius: 4,
+          textTransform: 'uppercase',
+          fontWeight: 500,
+          letterSpacing: '0.0892857143em',
+          transition:
+            'background-color 200ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1), border-color 200ms cubic-bezier(0.4, 0, 0.2, 1)',
+        },
+        contained: {
+          border: 'none',
+          boxShadow:
+            '0px 3px 1px -2px rgba(0, 0, 0, 0.46), 0px 2px 2px 0px rgba(0, 0, 0, 0.34), 0px 1px 5px 0px rgba(0, 0, 0, 0.28)',
+          '&:hover': {
+            boxShadow:
+              '0px 2px 4px -1px rgba(0, 0, 0, 0.5), 0px 4px 5px 0px rgba(0, 0, 0, 0.36), 0px 1px 10px 0px rgba(0, 0, 0, 0.3)',
+          },
+          '&:active': {
+            boxShadow:
+              '0px 5px 5px -3px rgba(0, 0, 0, 0.52), 0px 8px 10px 1px rgba(0, 0, 0, 0.36), 0px 3px 14px 2px rgba(0, 0, 0, 0.32)',
+          },
+        },
+        outlined: {
+          borderColor: PALETTE.borderStrong,
+          color: PALETTE.textPrimary,
+          backgroundColor: 'transparent',
+          boxShadow: 'none',
+          '&:hover': {
+            borderColor: '#666666',
+            backgroundColor: 'rgba(255, 255, 255, 0.05)',
+            boxShadow: 'none',
+          },
+        },
+        text: {
+          color: PALETTE.textPrimary,
+          boxShadow: 'none',
+          '&:hover': {
+            backgroundColor: 'rgba(255, 255, 255, 0.06)',
+            boxShadow: 'none',
+          },
+        },
+      },
+      variants: [
+        {
+          props: {variant: 'contained', color: 'primary'},
+          style: {
+            backgroundColor: PALETTE.accent,
+            color: '#FFFFFF',
+            border: 'none',
+            '&:hover': {
+              backgroundColor: PALETTE.accentHover,
+            },
+          },
+        },
+        {
+          props: {variant: 'contained', color: 'secondary'},
+          style: {
+            backgroundColor: PALETTE.chipBg,
+            color: PALETTE.textPrimary,
+            border: 'none',
+            '&:hover': {
+              backgroundColor: PALETTE.chipHover,
+            },
+          },
+        },
+      ],
+    },
+    MuiChip: {
+      styleOverrides: {
+        root: {
+          border: 'none',
+          borderRadius: 16,
+          fontWeight: 500,
+        },
+      },
+    },
+    MuiTabs: {
+      styleOverrides: {
+        indicator: {
+          backgroundColor: PALETTE.accent,
+          height: 2,
+        },
+      },
+    },
+    MuiTab: {
+      styleOverrides: {
+        root: {
+          textTransform: 'uppercase',
+          fontWeight: 500,
+          letterSpacing: '0.0892857143em',
+          color: PALETTE.textSecondary,
+          '&.Mui-selected': {
+            color: '#FFFFFF',
+          },
+          '&:hover': {
+            color: PALETTE.textPrimary,
+          },
+        },
+      },
+    },
+    MuiToggleButtonGroup: {
+      styleOverrides: {
+        root: {
+          gap: 4,
+        },
+        grouped: {
+          border: 'none',
+          borderRadius: '4px !important',
+          margin: 0,
+        },
+      },
+    },
+    MuiToggleButton: {
+      styleOverrides: {
+        root: {
+          borderRadius: 4,
+          border: 'none',
+          textTransform: 'uppercase',
+          fontWeight: 500,
+          letterSpacing: '0.06em',
+          color: PALETTE.textSecondary,
+          backgroundColor: PALETTE.surface1,
+          '&:hover': {
+            backgroundColor: PALETTE.chipBg,
+            color: PALETTE.textPrimary,
+          },
+          '&.Mui-selected': {
+            color: '#FFFFFF',
+            backgroundColor: PALETTE.chipHover,
+            border: 'none',
+            '&:hover': {
+              backgroundColor: '#3A3A3A',
+            },
+          },
+        },
+      },
+    },
+    MuiOutlinedInput: {
+      styleOverrides: {
+        root: {
+          borderRadius: 4,
+          backgroundColor: 'transparent',
+          '& .MuiOutlinedInput-notchedOutline': {
+            borderColor: PALETTE.border,
+          },
+          '&:hover .MuiOutlinedInput-notchedOutline': {
+            borderColor: PALETTE.borderStrong,
+          },
+          '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+            borderColor: PALETTE.accent,
+          },
+        },
+      },
+    },
+    MuiLink: {
+      styleOverrides: {
+        root: {
+          color: '#E5E5E5',
+          textDecorationColor: 'rgba(255, 255, 255, 0.35)',
+          '&:hover': {
+            color: '#FFFFFF',
+            textDecorationColor: '#FFFFFF',
+          },
+        },
+      },
+      variants: [
+        {
+          props: {underline: 'always'},
+          style: {
+            color: PALETTE.accent,
+            textDecorationColor: 'rgba(240, 50, 62, 0.65)',
+            '&:hover': {
+              color: '#F45B65',
+              textDecorationColor: '#F45B65',
+            },
+          },
+        },
+        {
+          props: {underline: 'hover'},
+          style: {
+            color: PALETTE.accent,
+            textDecorationColor: 'rgba(240, 50, 62, 0.65)',
+            '&:hover': {
+              color: '#F45B65',
+              textDecorationColor: '#F45B65',
+            },
+          },
+        },
+      ],
+    },
+    MuiTableCell: {
+      styleOverrides: {
+        root: {
+          borderBottomColor: PALETTE.border,
+        },
+      },
+    },
+    MuiDivider: {
+      styleOverrides: {
+        root: {
+          borderColor: PALETTE.border,
+        },
+      },
+    },
+    MuiAlert: {
+      styleOverrides: {
+        root: {
+          borderRadius: 4,
+        },
+      },
+      variants: [
+        {
+          props: {variant: 'standard', severity: 'error'},
+          style: {
+            backgroundColor: PALETTE.accentSoft,
+            color: '#F5B5B9',
+            border: 'none',
+            '& .MuiAlert-icon': {
+              color: PALETTE.accent,
+            },
+          },
+        },
+      ],
+    },
+    MuiListItemButton: {
+      styleOverrides: {
+        root: {
+          '&.Mui-selected': {
+            backgroundColor: 'rgba(255, 255, 255, 0.08)',
+            color: '#FFFFFF',
+            '&:hover': {
+              backgroundColor: 'rgba(255, 255, 255, 0.12)',
+            },
+          },
+        },
+      },
+    },
   },
 });
 
@@ -81,8 +469,39 @@ const API_BASE = strings.links.apiBase;
 const RELEASES_URL = strings.links.releasesUrl;
 const ISSUES_URL = strings.links.issuesUrl;
 
-type ScreenId = 'home' | 'docs' | 'requirements' | 'releases';
-type StuffCategory = 'all' | 'play' | 'controls' | 'visuals';
+const GALLERY_REPO = 'RTLauncher/website';
+const GALLERY_PATH = 'public/images/gallary';
+const GALLERY_API_URL = `https://api.github.com/repos/${GALLERY_REPO}/contents/${GALLERY_PATH}`;
+const GALLERY_COMMITS_URL = `https://api.github.com/repos/${GALLERY_REPO}/commits`;
+
+type ScreenId = 'home' | 'docs' | 'requirements' | 'releases' | 'gallery';
+type StuffCategory = 'play' | 'controls' | 'visuals';
+
+interface GalleryItem {
+  name: string;
+  title: string;
+  url: string;
+  publishedAt: string | null;
+}
+
+const formatGalleryTitle = (filename: string) =>
+  filename
+    .replace(/\.[^.]+$/, '')
+    .replace(/_/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const DEFAULT_GALLERY_ITEMS: GalleryItem[] = [
+  'Loading_Screen.jpg',
+  'Tittle_Screen.jpg',
+  'Controls_Editor.jpg',
+  'Tittle_Screen_but_Unique_Dark.jpg',
+].map((name) => ({
+  name,
+  title: formatGalleryTitle(name),
+  url: `/images/gallary/${name}`,
+  publishedAt: '2026-12-29T05:30:36-08:00',
+}));
 
 interface GitHubAsset {
   id: number;
@@ -117,7 +536,7 @@ interface GitHubCommit {
 }
 
 interface StuffMeta {
-  category: Exclude<StuffCategory, 'all'>;
+  category: StuffCategory;
   IconComponent: React.ElementType;
 }
 
@@ -133,7 +552,7 @@ const STUFF_META: Record<string, StuffMeta> = {
   telemetry: {category: 'play', IconComponent: BugReportIcon},
 };
 
-const SCREEN_IDS: readonly ScreenId[] = ['home', 'docs', 'requirements', 'releases'];
+const SCREEN_IDS: readonly ScreenId[] = ['home', 'docs', 'requirements', 'releases', 'gallery'];
 
 const HOME_ANCHORS = new Set(['about', 'stuff']);
 const DOCS_ANCHORS = new Set([
@@ -157,6 +576,7 @@ const MOBILE_NAV: readonly {id: ScreenId; hash: string; label: string}[] = [
   {id: 'docs', hash: '#docs', label: strings.header.mobileNav.docs},
   {id: 'requirements', hash: '#requirements', label: strings.header.mobileNav.requirements},
   {id: 'releases', hash: '#releases', label: strings.header.mobileNav.releases},
+  {id: 'gallery', hash: '#gallery', label: strings.header.mobileNav.gallery},
 ];
 
 const formatDate = (value: string) => {
@@ -168,15 +588,32 @@ const formatDate = (value: string) => {
 const formatRelativeTime = (value: string) => {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  const diffMs = Math.max(0, Date.now() - date.getTime());
-  const minutes = Math.floor(diffMs / 60000);
-  if (minutes < 60) return `${Math.max(1, minutes)}m ago`;
+  const diffSeconds = Math.max(1, Math.floor((Date.now() - date.getTime()) / 1000));
+  if (diffSeconds < 60) {
+    return `${diffSeconds} ${diffSeconds === 1 ? 'second' : 'seconds'} ago`;
+  }
+  const minutes = Math.floor(diffSeconds / 60);
+  if (minutes < 60) {
+    return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'} ago`;
+  }
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) {
+    return `${hours} ${hours === 1 ? 'hour' : 'hours'} ago`;
+  }
   const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}d ago`;
+  if (days < 7) {
+    return `${days} ${days === 1 ? 'day' : 'days'} ago`;
+  }
   const weeks = Math.floor(days / 7);
-  return `${weeks}w ago`;
+  if (days < 30) {
+    return `${weeks} ${weeks === 1 ? 'week' : 'weeks'} ago`;
+  }
+  const months = Math.floor(days / 30);
+  if (days < 365) {
+    return `${months} ${months === 1 ? 'month' : 'months'} ago`;
+  }
+  const years = Math.floor(days / 365);
+  return `${years} ${years === 1 ? 'year' : 'years'} ago`;
 };
 
 const safeHref = (url: string | null | undefined, fallback: string) => {
@@ -189,6 +626,15 @@ const safeHref = (url: string | null | undefined, fallback: string) => {
   }
 };
 
+const formatExternalHost = (url: string) => {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return url;
+  }
+};
+
+/** Original monochrome RTLauncher isometric cube logo */
 function BrandIcon({height = 32}: {height?: number}) {
   return (
     <svg
@@ -203,6 +649,47 @@ function BrandIcon({height = 32}: {height?: number}) {
       <path fill="#E6E6E6" d="M29.75,40 L54,54 L54,82 L29.75,68 Z" />
       <path fill="#CCCCCC" d="M54,54 L78.25,40 L78.25,68 L54,82 Z" />
     </svg>
+  );
+}
+
+/** Borderless filled Chip button used for "On this page" jump links */
+function PageChip({
+  label,
+  href,
+  onClick,
+}: {
+  label: string;
+  href: string;
+  onClick: (e?: React.MouseEvent) => void;
+}) {
+  return (
+    <Chip
+      component="a"
+      href={href}
+      label={label}
+      clickable
+      onClick={onClick}
+      size="small"
+      sx={{
+        height: 32,
+        px: 0.75,
+        border: 'none',
+        borderRadius: '16px',
+        bgcolor: PALETTE.chipBg,
+        color: PALETTE.textPrimary,
+        textDecoration: 'none',
+        fontSize: '0.8125rem',
+        fontWeight: 500,
+        '&:hover': {
+          bgcolor: PALETTE.chipHover,
+          color: '#FFFFFF',
+        },
+        '&:focus-visible': {
+          outline: `2px solid ${PALETTE.accent}`,
+          outlineOffset: 2,
+        },
+      }}
+    />
   );
 }
 
@@ -234,7 +721,7 @@ function renderInlineMarkdown(text: string, keyPrefix: string): React.ReactNode[
             px: 0.75,
             py: 0.25,
             borderRadius: 1,
-            bgcolor: 'action.selected',
+            bgcolor: PALETTE.chipBg,
             color: 'text.primary',
             fontSize: '0.875em',
           }}
@@ -325,7 +812,8 @@ function MarkdownBody({content}: {content: string}) {
             sx={{
               overflowX: 'auto',
               borderRadius: 1,
-              bgcolor: 'background.default',
+              bgcolor: PALETTE.codeBg,
+              border: 'none',
               p: 2,
               m: 0,
               fontSize: 13,
@@ -378,7 +866,7 @@ function MarkdownBody({content}: {content: string}) {
               pl: 2,
               py: 0.75,
               borderLeft: 3,
-              borderColor: 'divider',
+              borderColor: PALETTE.borderStrong,
               color: 'text.secondary',
             }}
           >
@@ -495,18 +983,9 @@ export default function App() {
     typeof window === 'undefined' ? {screen: 'home', anchor: null} : parseHash()
   );
   const [menuOpen, setMenuOpen] = useState(false);
+  const [pendingExternalUrl, setPendingExternalUrl] = useState<string | null>(null);
 
-  const [stuffFilter, setStuffFilter] = useState<StuffCategory>('all');
-
-  const [checkedSteps, setCheckedSteps] = useState<Record<string, boolean>>(() => {
-    if (typeof window === 'undefined') return {};
-    try {
-      const stored = window.localStorage.getItem('rtlauncher-install-steps');
-      return stored ? (JSON.parse(stored) as Record<string, boolean>) : {};
-    } catch {
-      return {};
-    }
-  });
+  const [stuffFilter, setStuffFilter] = useState<StuffCategory>('play');
 
   const [copiedBuild, setCopiedBuild] = useState(false);
 
@@ -522,9 +1001,14 @@ export default function App() {
   const [comError, setComError] = useState(false);
   const [comQuery, setComQuery] = useState('');
 
+  const [galleryItems, setGalleryItems] = useState<GalleryItem[]>(DEFAULT_GALLERY_ITEMS);
+  const [galleryLoading, setGalleryLoading] = useState(false);
+  const [selectedGalleryItem, setSelectedGalleryItem] = useState<GalleryItem | null>(null);
+
   const headerRef = useRef<HTMLElement | null>(null);
   const relRequestedRef = useRef(false);
   const comRequestedRef = useRef(false);
+  const galleryRequestedRef = useRef(false);
   const scrollRafRef = useRef<number | null>(null);
   const prevScreenRef = useRef<ScreenId>(route.screen);
 
@@ -579,14 +1063,6 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem('rtlauncher-install-steps', JSON.stringify(checkedSteps));
-    } catch {
-      // Ignore storage failures
-    }
-  }, [checkedSteps]);
-
-  useEffect(() => {
     const onUserScrollIntent = () => cancelSmoothScroll();
     window.addEventListener('wheel', onUserScrollIntent, {passive: true});
     window.addEventListener('touchstart', onUserScrollIntent, {passive: true});
@@ -627,6 +1103,57 @@ export default function App() {
       setComError(true);
     } finally {
       setComLoading(false);
+    }
+  }, []);
+
+  const fetchGallery = useCallback(async () => {
+    setGalleryLoading(true);
+    try {
+      const res = await fetch(GALLERY_API_URL);
+      if (!res.ok) return;
+      const payload: unknown = await res.json();
+      if (!Array.isArray(payload)) return;
+      const entries = payload as {
+        name: string;
+        type: string;
+        download_url: string | null;
+      }[];
+      const imageFiles = entries.filter(
+        (entry) =>
+          entry.type === 'file' &&
+          Boolean(entry.download_url) &&
+          /\.(png|jpe?g|webp|gif)$/i.test(entry.name)
+      );
+      if (imageFiles.length === 0) return;
+
+      const items = await Promise.all(
+        imageFiles.map(async (file): Promise<GalleryItem> => {
+          let publishedAt: string | null = null;
+          try {
+            const commitRes = await fetch(
+              `${GALLERY_COMMITS_URL}?path=${encodeURIComponent(`${GALLERY_PATH}/${file.name}`)}&page=1&per_page=1`
+            );
+            if (commitRes.ok) {
+              const commitData = (await commitRes.json()) as GitHubCommit[];
+              publishedAt = commitData[0]?.commit?.author?.date ?? null;
+            }
+          } catch {
+            // Keep null date if commit lookup fails
+          }
+          return {
+            name: file.name,
+            title: formatGalleryTitle(file.name),
+            url: DEFAULT_GALLERY_ITEMS.some((d) => d.name === file.name) ? `/images/gallary/${file.name}` : safeHref(file.download_url, `/images/gallary/${file.name}`),
+            publishedAt,
+          };
+        })
+      );
+
+      setGalleryItems(items);
+    } catch {
+      // Fallback to bundled local gallery images in public/images/gallary/
+    } finally {
+      setGalleryLoading(false);
     }
   }, []);
 
@@ -685,10 +1212,29 @@ export default function App() {
         void fetchCommits(1);
       }
     }
-  }, [route.screen, fetchReleases, fetchCommits]);
+    if (route.screen === 'gallery' && !galleryRequestedRef.current) {
+      galleryRequestedRef.current = true;
+      void fetchGallery();
+    }
+  }, [route.screen, fetchReleases, fetchCommits, fetchGallery]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [menuOpen]);
 
   const navigate = (hash: string) => (e?: React.MouseEvent) => {
     if (e) e.preventDefault();
+    setMenuOpen(false);
     if (window.location.hash !== hash) {
       window.location.hash = hash;
     } else {
@@ -696,12 +1242,38 @@ export default function App() {
     }
   };
 
+  /** Intercept all external link clicks to show the leave-site confirmation popup */
+  const handleExternalLinkCapture = useCallback((e: React.MouseEvent<HTMLElement>) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+      return;
+    }
+    const target = e.target as HTMLElement | null;
+    const anchor = target?.closest('a[href]') as HTMLAnchorElement | null;
+    if (!anchor || anchor.dataset.skipConfirm === 'true') return;
+
+    const rawHref = anchor.getAttribute('href');
+    if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('/')) return;
+
+    try {
+      const parsed = new URL(anchor.href);
+      if (
+        (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+        parsed.hostname !== window.location.hostname
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+        setPendingExternalUrl(parsed.toString());
+      }
+    } catch {
+      // Ignore malformed URLs
+    }
+  }, []);
+
   const filteredStuff = useMemo(() => {
     const items = strings.stuff.items.map((item) => ({
       ...item,
       meta: STUFF_META[item.id] ?? {category: 'play' as const, IconComponent: SmartphoneIcon},
     }));
-    if (stuffFilter === 'all') return items;
     return items.filter((item) => item.meta.category === stuffFilter);
   }, [stuffFilter]);
 
@@ -718,15 +1290,6 @@ export default function App() {
     });
   }, [commits, comQuery]);
 
-  const completedInstallCount = useMemo(
-    () => strings.install.steps.filter((s) => checkedSteps[s.id]).length,
-    [checkedSteps]
-  );
-
-  const toggleStep = (id: string) => {
-    setCheckedSteps((prev) => ({...prev, [id]: !prev[id]}));
-  };
-
   const copyBuildCommand = async () => {
     try {
       await navigator.clipboard.writeText(strings.build.command);
@@ -740,23 +1303,40 @@ export default function App() {
   return (
     <ThemeProvider theme={darkTheme}>
       <CssBaseline />
-      <Box sx={{minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: 'background.default'}}>
-        {/* Vanilla Material UI AppBar */}
-        <AppBar ref={headerRef} position="sticky" color="default" enableColorOnDark>
+      <Box
+        onClickCapture={handleExternalLinkCapture}
+        sx={{minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: 'background.default'}}
+      >
+        {/* AppBar */}
+        <AppBar
+          ref={headerRef}
+          position="sticky"
+          color="default"
+          enableColorOnDark
+          sx={{
+            zIndex: (theme) => theme.zIndex.appBar + 10,
+            bgcolor: PALETTE.bg,
+            border: 'none',
+            boxShadow: menuOpen ? 'none' : undefined,
+            transition: 'box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1)',
+          }}
+        >
           <Container maxWidth="lg" sx={{px: {xs: 2, sm: 3}}}>
             <Toolbar disableGutters sx={{minHeight: 64, justifyContent: 'space-between', gap: 2}}>
               <Link
                 href="#home"
                 onClick={navigate('#home')}
                 aria-label={strings.site.brandName}
+                underline="none"
                 sx={{display: 'inline-flex', alignItems: 'center', flexShrink: 0}}
               >
                 <BrandIcon height={32} />
               </Link>
 
               <Tabs
-                value={route.screen}
+                value={TOP_NAV.some((item) => item.id === route.screen) ? route.screen : false}
                 onChange={(_, value: ScreenId) => {
+                  setMenuOpen(false);
                   const target = `#${value}`;
                   if (window.location.hash !== target) {
                     window.location.hash = target;
@@ -789,52 +1369,117 @@ export default function App() {
                 </Button>
                 <IconButton
                   color="inherit"
-                  onClick={() => setMenuOpen(true)}
-                  aria-label={strings.header.openMenuAria}
-                  sx={{display: {xs: 'inline-flex', md: 'none'}}}
+                  onClick={() => setMenuOpen((open) => !open)}
+                  aria-label={menuOpen ? strings.header.closeMenuAria : strings.header.openMenuAria}
+                  aria-expanded={menuOpen}
+                  aria-controls="expanded-header-menu"
+                  sx={{
+                    display: 'inline-flex',
+                    position: 'relative',
+                    width: 40,
+                    height: 40,
+                  }}
                 >
-                  <MenuIcon />
+                  <MenuIcon
+                    sx={{
+                      position: 'absolute',
+                      opacity: menuOpen ? 0 : 1,
+                      transform: menuOpen ? 'rotate(90deg) scale(0.75)' : 'rotate(0deg) scale(1)',
+                      transition: 'opacity 220ms cubic-bezier(0.2, 0, 0, 1), transform 260ms cubic-bezier(0.2, 0, 0, 1)',
+                    }}
+                  />
+                  <CloseIcon
+                    sx={{
+                      position: 'absolute',
+                      opacity: menuOpen ? 1 : 0,
+                      transform: menuOpen ? 'rotate(0deg) scale(1)' : 'rotate(-90deg) scale(0.75)',
+                      transition: 'opacity 220ms cubic-bezier(0.2, 0, 0, 1), transform 260ms cubic-bezier(0.2, 0, 0, 1)',
+                    }}
+                  />
                 </IconButton>
               </Stack>
             </Toolbar>
           </Container>
         </AppBar>
 
-        {/* Vanilla Material UI Drawer */}
-        <Drawer
-          anchor="right"
-          open={menuOpen}
-          onClose={() => setMenuOpen(false)}
-          sx={{display: {xs: 'block', md: 'none'}}}
-          slotProps={{paper: {sx: {width: 260}}}}
+        {/* Full-height subtly animated M2 header menu overlay (contains menu-only Gallery link) */}
+        <Box
+          id="expanded-header-menu"
+          component="nav"
+          aria-label={strings.header.mobileNavAriaLabel}
+          aria-hidden={!menuOpen}
+          sx={{
+            display: 'block',
+            position: 'fixed',
+            inset: 0,
+            pt: '64px',
+            bgcolor: PALETTE.bg,
+            zIndex: (theme) => theme.zIndex.appBar + 5,
+            overflowY: 'auto',
+            willChange: 'opacity, transform',
+            transform: menuOpen ? 'translateY(0)' : 'translateY(-14px)',
+            opacity: menuOpen ? 1 : 0,
+            visibility: menuOpen ? 'visible' : 'hidden',
+            pointerEvents: menuOpen ? 'auto' : 'none',
+            transition: menuOpen
+              ? 'opacity 280ms cubic-bezier(0.2, 0, 0, 1), transform 320ms cubic-bezier(0.2, 0, 0, 1), visibility 0ms linear 0ms'
+              : 'opacity 220ms cubic-bezier(0.4, 0, 0.2, 1), transform 240ms cubic-bezier(0.4, 0, 0.2, 1), visibility 0ms linear 240ms',
+          }}
         >
-          <Toolbar sx={{justifyContent: 'space-between'}}>
-            <Stack direction="row" spacing={1.25} sx={{alignItems: 'center'}}>
-              <BrandIcon height={24} />
-              <Typography variant="subtitle1" sx={{fontWeight: 500}}>
-                {strings.site.brandName}
-              </Typography>
-            </Stack>
-            <IconButton onClick={() => setMenuOpen(false)} aria-label={strings.header.closeMenuAria}>
-              <CloseIcon />
-            </IconButton>
-          </Toolbar>
-          <Divider />
-          <List aria-label={strings.header.mobileNavAriaLabel}>
-            {MOBILE_NAV.map((item) => (
-              <ListItem key={item.id} disablePadding>
-                <ListItemButton
-                  component="a"
-                  href={item.hash}
-                  onClick={navigate(item.hash)}
-                  selected={!route.anchor && route.screen === item.id}
-                >
-                  <ListItemText primary={item.label} />
-                </ListItemButton>
-              </ListItem>
-            ))}
-          </List>
-        </Drawer>
+          <Container maxWidth="lg" sx={{px: {xs: 2, sm: 3}, py: 3}}>
+            <List disablePadding>
+              {MOBILE_NAV.map((item, idx) => {
+                const selected = !route.anchor && route.screen === item.id;
+                return (
+                  <ListItem
+                    key={item.id}
+                    disablePadding
+                    sx={{
+                      willChange: 'opacity, transform',
+                      opacity: menuOpen ? 1 : 0,
+                      transform: menuOpen ? 'translateY(0)' : 'translateY(-6px)',
+                      transition: menuOpen
+                        ? `opacity 260ms cubic-bezier(0.2, 0, 0, 1) ${40 + idx * 35}ms, transform 280ms cubic-bezier(0.2, 0, 0, 1) ${40 + idx * 35}ms`
+                        : 'opacity 160ms cubic-bezier(0.4, 0, 0.2, 1) 0ms, transform 180ms cubic-bezier(0.4, 0, 0.2, 1) 0ms',
+                    }}
+                  >
+                    <ListItemButton
+                      component="a"
+                      href={item.hash}
+                      onClick={navigate(item.hash)}
+                      selected={selected}
+                      tabIndex={menuOpen ? 0 : -1}
+                      sx={{
+                        py: 2,
+                        px: 2,
+                        borderRadius: 1,
+                        '&.Mui-selected': {
+                          bgcolor: 'rgba(255, 255, 255, 0.06)',
+                          color: '#FFFFFF',
+                        },
+                      }}
+                    >
+                      <ListItemText
+                        primary={item.label}
+                        slotProps={{
+                          primary: {
+                            variant: 'button',
+                            sx: {
+                              fontSize: '0.95rem',
+                              fontWeight: 500,
+                              letterSpacing: '0.0892857143em',
+                              color: selected ? '#FFFFFF' : PALETTE.textSecondary,
+                            },
+                          },
+                        }}
+                      />
+                    </ListItemButton>
+                  </ListItem>
+                );
+              })}
+            </List>
+          </Container>
+        </Box>
 
         {/* Main Content */}
         <Box component="main" sx={{flex: 1}}>
@@ -843,7 +1488,7 @@ export default function App() {
             <Box>
               <Container component="section" id="home" maxWidth="lg" sx={{pt: {xs: 5, sm: 7}, pb: {xs: 6, sm: 8}}}>
                 <Box sx={{maxWidth: 760}}>
-                  <Typography variant="overline" color="primary" gutterBottom sx={{display: 'block'}}>
+                  <Typography variant="overline" color="text.secondary" gutterBottom sx={{display: 'block'}}>
                     {strings.home.eyebrow}
                   </Typography>
                   <Typography
@@ -899,21 +1544,18 @@ export default function App() {
                     </Button>
                   </Stack>
 
+                  {/* On this page: borderless filled Chip buttons */}
                   <Stack
                     direction="row"
-                    spacing={1.5}
+                    spacing={1}
                     useFlexGap
-                    sx={{mt: 4, flexWrap: 'wrap', alignItems: 'center', color: 'text.secondary'}}
+                    sx={{mt: 4, flexWrap: 'wrap', alignItems: 'center'}}
                   >
-                    <Typography variant="body2">{strings.home.onThisPageLabel}</Typography>
-                    <Typography variant="body2" aria-hidden="true">·</Typography>
-                    <Link href="#about" onClick={navigate('#about')} underline="hover" variant="body2">
-                      {strings.home.aboutLink}
-                    </Link>
-                    <Typography variant="body2" aria-hidden="true">·</Typography>
-                    <Link href="#stuff" onClick={navigate('#stuff')} underline="hover" variant="body2">
-                      {strings.home.stuffLink}
-                    </Link>
+                    <Typography variant="body2" color="text.secondary" sx={{mr: 0.5}}>
+                      {strings.home.onThisPageLabel}
+                    </Typography>
+                    <PageChip label={strings.home.aboutLink} href="#about" onClick={navigate('#about')} />
+                    <PageChip label={strings.home.stuffLink} href="#stuff" onClick={navigate('#stuff')} />
                   </Stack>
                 </Box>
 
@@ -941,7 +1583,7 @@ export default function App() {
                 sx={{py: {xs: 6, sm: 10}, scrollMarginTop: 80}}
               >
                 <Box sx={{maxWidth: 720}}>
-                  <Typography variant="overline" color="primary" gutterBottom sx={{display: 'block'}}>
+                  <Typography variant="overline" color="text.secondary" gutterBottom sx={{display: 'block'}}>
                     {strings.about.eyebrow}
                   </Typography>
                   <Typography variant="h4" component="h2" sx={{fontWeight: 500, textWrap: 'balance'}}>
@@ -961,6 +1603,15 @@ export default function App() {
                     </Link>
                     {strings.about.paragraph2AfterBrand}
                     <Link
+                      href={strings.links.horizonUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      underline="always"
+                    >
+                      {strings.about.paragraph2HorizonClient}
+                    </Link>
+                    {strings.about.paragraph2AfterHorizon}
+                    <Link
                       href={strings.links.maintainerUrl}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -968,46 +1619,8 @@ export default function App() {
                     >
                       {strings.about.paragraph2Maintainer}
                     </Link>
-                    {strings.about.paragraph2AfterMaintainer}
-                    <Link
-                      href={strings.links.starlingUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      underline="always"
-                    >
-                      {strings.about.paragraph2Starling}
-                    </Link>
-                    {strings.about.paragraph2Middle}
-                    <Link
-                      href={strings.links.horizonUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      underline="always"
-                    >
-                      {strings.about.paragraph2Horizon}
-                    </Link>
                     {strings.about.paragraph2Suffix}
                   </Typography>
-
-                  <Divider sx={{my: 3}} />
-                  <Grid container spacing={2}>
-                    <Grid size={{xs: 12, sm: 6}}>
-                      <Typography variant="caption" color="text.secondary" sx={{display: 'block'}}>
-                        {strings.about.stat1Label}
-                      </Typography>
-                      <Typography variant="body2" sx={{mt: 0.5, fontWeight: 500}}>
-                        {strings.about.stat1Value}
-                      </Typography>
-                    </Grid>
-                    <Grid size={{xs: 12, sm: 6}}>
-                      <Typography variant="caption" color="text.secondary" sx={{display: 'block'}}>
-                        {strings.about.stat2Label}
-                      </Typography>
-                      <Typography variant="body2" sx={{mt: 0.5, fontWeight: 500}}>
-                        {strings.about.stat2Value}
-                      </Typography>
-                    </Grid>
-                  </Grid>
                 </Box>
               </Container>
 
@@ -1029,7 +1642,7 @@ export default function App() {
                   }}
                 >
                   <Box sx={{maxWidth: 560}}>
-                    <Typography variant="overline" color="primary" gutterBottom sx={{display: 'block'}}>
+                    <Typography variant="overline" color="text.secondary" gutterBottom sx={{display: 'block'}}>
                       {strings.stuff.eyebrow}
                     </Typography>
                     <Typography variant="h4" component="h2" sx={{fontWeight: 500, textWrap: 'balance'}}>
@@ -1040,55 +1653,51 @@ export default function App() {
                   <ToggleButtonGroup
                     exclusive
                     size="small"
-                    color="primary"
                     value={stuffFilter}
                     aria-label={strings.stuff.filterAriaLabel}
                     onChange={(_, val: StuffCategory | null) => {
                       if (val) setStuffFilter(val);
                     }}
                   >
-                    <ToggleButton value="all">{strings.stuff.filters.all}</ToggleButton>
                     <ToggleButton value="play">{strings.stuff.filters.play}</ToggleButton>
                     <ToggleButton value="controls">{strings.stuff.filters.controls}</ToggleButton>
                     <ToggleButton value="visuals">{strings.stuff.filters.visuals}</ToggleButton>
                   </ToggleButtonGroup>
                 </Stack>
 
-                <Box sx={{mx: {xs: -2, sm: 0}, bgcolor: 'background.default'}}>
-                  <Grid container spacing={{xs: 0.375, sm: 2}}>
-                    {filteredStuff.map((item) => {
-                      const ItemIcon = item.meta.IconComponent;
-                      return (
-                        <Grid key={item.id} size={{xs: 12, md: 6, lg: 4}}>
-                          <Card
-                            elevation={1}
-                            sx={{
-                              height: '100%',
-                              display: 'flex',
-                              flexDirection: 'column',
-                              borderRadius: {xs: 0, sm: 1},
-                            }}
-                          >
-                            <CardContent sx={{p: 3, flex: 1}}>
-                              <Stack direction="row" sx={{mb: 1, justifyContent: 'space-between', alignItems: 'center'}}>
-                                <Typography variant="caption" color="text.secondary">
-                                  {item.categoryLabel}
-                                </Typography>
-                                <ItemIcon color="primary" fontSize="small" />
-                              </Stack>
-                              <Typography variant="h6" component="h3" gutterBottom>
-                                {item.title}
+                <Grid container spacing={2}>
+                  {filteredStuff.map((item) => {
+                    const ItemIcon = item.meta.IconComponent;
+                    return (
+                      <Grid key={item.id} size={{xs: 12, md: 6, lg: 4}}>
+                        <Card
+                          elevation={1}
+                          sx={{
+                            height: '100%',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            borderRadius: 1,
+                          }}
+                        >
+                          <CardContent sx={{p: 3, flex: 1}}>
+                            <Stack direction="row" sx={{mb: 1, justifyContent: 'space-between', alignItems: 'center'}}>
+                              <Typography variant="caption" color="text.secondary">
+                                {item.categoryLabel}
                               </Typography>
-                              <Typography variant="body2" color="text.secondary" sx={{lineHeight: 1.6}}>
-                                {item.description}
-                              </Typography>
-                            </CardContent>
-                          </Card>
-                        </Grid>
-                      );
-                    })}
-                  </Grid>
-                </Box>
+                              <ItemIcon fontSize="small" sx={{color: '#CCCCCC'}} />
+                            </Stack>
+                            <Typography variant="h6" component="h3" gutterBottom>
+                              {item.title}
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary" sx={{lineHeight: 1.6}}>
+                              {item.description}
+                            </Typography>
+                          </CardContent>
+                        </Card>
+                      </Grid>
+                    );
+                  })}
+                </Grid>
               </Container>
 
               {/* Explore Strip */}
@@ -1096,9 +1705,8 @@ export default function App() {
                 <Paper
                   elevation={2}
                   sx={{
-                    mx: {xs: -2, sm: 0},
-                    borderRadius: {xs: 0, sm: 1},
-                    px: {xs: 2.5, sm: 5},
+                    borderRadius: 1,
+                    px: {xs: 3, sm: 5},
                     py: {xs: 4, sm: 5},
                   }}
                 >
@@ -1139,11 +1747,11 @@ export default function App() {
                   </Stack>
                 </Paper>
 
-                {/* Border-only Explore Cards */}
+                {/* Outlined Explore Cards */}
                 <Grid container spacing={2} sx={{mt: 2}}>
                   {strings.explore.cards.map((link) => (
                     <Grid key={link.hash} size={{xs: 12, sm: 4}}>
-                      <Card variant="outlined" sx={{height: '100%', bgcolor: 'transparent'}}>
+                      <Card variant="outlined" sx={{height: '100%', borderRadius: 1}}>
                         <CardActionArea
                           component="a"
                           href={link.hash}
@@ -1168,8 +1776,8 @@ export default function App() {
                                 {link.description}
                               </Typography>
                             </Box>
-                            <Stack direction="row" spacing={0.5} sx={{alignItems: 'center', color: 'primary.main'}}>
-                              <Typography variant="button" sx={{textTransform: 'none'}}>
+                            <Stack direction="row" spacing={0.5} sx={{alignItems: 'center', color: PALETTE.accent}}>
+                              <Typography variant="button">
                                 {strings.explore.openLink}
                               </Typography>
                               <ArrowForwardIcon fontSize="small" />
@@ -1188,7 +1796,7 @@ export default function App() {
           {route.screen === 'docs' && (
             <Container maxWidth="md" sx={{py: {xs: 6, sm: 8}}}>
               <Box component="header" sx={{pb: 5}}>
-                <Typography variant="overline" color="primary" gutterBottom sx={{display: 'block'}}>
+                <Typography variant="overline" color="text.secondary" gutterBottom sx={{display: 'block'}}>
                   {strings.docs.eyebrow}
                 </Typography>
                 <Typography variant="h3" component="h1" sx={{fontWeight: 500}}>
@@ -1198,24 +1806,15 @@ export default function App() {
                   {strings.docs.subtitle}
                 </Typography>
 
-                <Stack direction="row" spacing={1.5} useFlexGap sx={{mt: 3, flexWrap: 'wrap', alignItems: 'center', color: 'text.secondary'}}>
-                  <Typography variant="body2">{strings.docs.onThisPageLabel}</Typography>
-                  <Typography variant="body2" aria-hidden="true">·</Typography>
-                  <Link href="#guides" onClick={navigate('#guides')} underline="hover" variant="body2">
-                    Guides
-                  </Link>
-                  <Typography variant="body2" aria-hidden="true">·</Typography>
-                  <Link href="#install" onClick={navigate('#install')} underline="hover" variant="body2">
-                    {strings.docs.installLink}
-                  </Link>
-                  <Typography variant="body2" aria-hidden="true">·</Typography>
-                  <Link href="#build" onClick={navigate('#build')} underline="hover" variant="body2">
-                    {strings.docs.buildLink}
-                  </Link>
-                  <Typography variant="body2" aria-hidden="true">·</Typography>
-                  <Link href="#help" onClick={navigate('#help')} underline="hover" variant="body2">
-                    {strings.docs.faqLink}
-                  </Link>
+                {/* On this page: borderless filled Chip buttons */}
+                <Stack direction="row" spacing={1} useFlexGap sx={{mt: 3, flexWrap: 'wrap', alignItems: 'center'}}>
+                  <Typography variant="body2" color="text.secondary" sx={{mr: 0.5}}>
+                    {strings.docs.onThisPageLabel}
+                  </Typography>
+                  <PageChip label="Guides" href="#guides" onClick={navigate('#guides')} />
+                  <PageChip label={strings.docs.installLink} href="#install" onClick={navigate('#install')} />
+                  <PageChip label={strings.docs.buildLink} href="#build" onClick={navigate('#build')} />
+                  <PageChip label={strings.docs.faqLink} href="#help" onClick={navigate('#help')} />
                 </Stack>
               </Box>
 
@@ -1223,111 +1822,84 @@ export default function App() {
 
               {/* Guides */}
               <Box component="section" id="guides" sx={{py: {xs: 4, sm: 6}, scrollMarginTop: 80}}>
-                {strings.docs.guides.map((guide, guideIndex) => (
-                  <Accordion
-                    key={guide.id}
-                    id={guide.id}
-                    defaultExpanded={guideIndex === 0 || route.anchor === guide.id}
-                    disableGutters
-                    elevation={0}
-                    square
-                    sx={{bgcolor: 'transparent', scrollMarginTop: 80}}
-                  >
-                    <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{px: 0, py: 1}}>
-                      <Box sx={{pr: 2}}>
-                        <Typography variant="h6" component="h2">
-                          {guide.title}
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary" sx={{mt: 0.5}}>
-                          {guide.summary}
-                        </Typography>
-                      </Box>
-                    </AccordionSummary>
-                    <AccordionDetails sx={{px: 0, pt: 0, pb: 3}}>
-                      <Box component="ol" sx={{m: 0, pl: 3, color: 'text.secondary'}}>
-                        {guide.steps.map((step, idx) => (
-                          <Box
-                            component="li"
-                            key={idx}
-                            sx={{mb: 1.25, typography: 'body2', lineHeight: 1.65, overflowWrap: 'anywhere'}}
-                          >
-                            {step}
-                          </Box>
-                        ))}
-                      </Box>
-                    </AccordionDetails>
-                  </Accordion>
-                ))}
+                <Stack spacing={1.25}>
+                  {strings.docs.guides.map((guide, guideIndex) => (
+                    <Accordion
+                      key={guide.id}
+                      id={guide.id}
+                      defaultExpanded={guideIndex === 0 || route.anchor === guide.id}
+                      disableGutters
+                      elevation={1}
+                      sx={{
+                        borderRadius: 1,
+                        overflow: 'hidden',
+                        scrollMarginTop: 80,
+                        '&::before': {display: 'none'},
+                      }}
+                    >
+                      <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{px: {xs: 2, sm: 2.5}, py: 1}}>
+                        <Box sx={{pr: 2}}>
+                          <Typography variant="h6" component="h2">
+                            {guide.title}
+                          </Typography>
+                          <Typography variant="body2" color="text.secondary" sx={{mt: 0.5}}>
+                            {guide.summary}
+                          </Typography>
+                        </Box>
+                      </AccordionSummary>
+                      <AccordionDetails sx={{px: {xs: 2, sm: 2.5}, pt: 0, pb: 3}}>
+                        <Box component="ol" sx={{m: 0, pl: 3, color: 'text.secondary'}}>
+                          {guide.steps.map((step, idx) => (
+                            <Box
+                              component="li"
+                              key={idx}
+                              sx={{mb: 1.25, typography: 'body2', lineHeight: 1.65, overflowWrap: 'anywhere'}}
+                            >
+                              {step}
+                            </Box>
+                          ))}
+                        </Box>
+                      </AccordionDetails>
+                    </Accordion>
+                  ))}
+                </Stack>
               </Box>
 
               <Divider />
 
               {/* Installation */}
               <Box component="section" id="install" sx={{py: {xs: 5, sm: 7}, scrollMarginTop: 80}}>
-                <Stack
-                  direction={{xs: 'column', sm: 'row'}}
-                  spacing={2}
-                  sx={{
-                    mb: 3,
-                    justifyContent: 'space-between',
-                    alignItems: {xs: 'flex-start', sm: 'flex-end'},
-                  }}
-                >
-                  <Box>
-                    <Typography variant="overline" color="primary" gutterBottom sx={{display: 'block'}}>
-                      {strings.install.eyebrow}
-                    </Typography>
-                    <Typography variant="h4" component="h2" sx={{fontWeight: 500}}>
-                      {strings.install.headline}
-                    </Typography>
-                    <Typography variant="body1" color="text.secondary" sx={{mt: 1, maxWidth: '58ch'}}>
-                      {strings.install.subtitle}
-                    </Typography>
-                  </Box>
-                  <Stack direction="row" spacing={1} sx={{alignItems: 'center', color: 'text.secondary', flexShrink: 0}}>
-                    <Typography variant="body2" sx={{fontVariantNumeric: 'tabular-nums'}}>
-                      {completedInstallCount} {strings.install.progressMiddle}{' '}
-                      {strings.install.steps.length} {strings.install.progressSuffix}
-                    </Typography>
-                    {completedInstallCount > 0 && (
-                      <Button size="small" onClick={() => setCheckedSteps({})}>
-                        {strings.install.resetButton}
-                      </Button>
-                    )}
-                  </Stack>
-                </Stack>
+                <Box sx={{mb: 3}}>
+                  <Typography variant="overline" color="text.secondary" gutterBottom sx={{display: 'block'}}>
+                    {strings.install.eyebrow}
+                  </Typography>
+                  <Typography variant="h4" component="h2" sx={{fontWeight: 500}}>
+                    {strings.install.headline}
+                  </Typography>
+                  <Typography variant="body1" color="text.secondary" sx={{mt: 1, maxWidth: '58ch'}}>
+                    {strings.install.subtitle}
+                  </Typography>
+                </Box>
 
-                <List disablePadding>
-                  {strings.install.steps.map((step, index) => {
-                    const done = Boolean(checkedSteps[step.id]);
-                    return (
-                      <React.Fragment key={step.id}>
-                        {index > 0 && <Divider />}
-                        <ListItem disablePadding>
-                          <ListItemButton onClick={() => toggleStep(step.id)} sx={{px: 0, py: 2}}>
-                            <ListItemIcon sx={{minWidth: 44}}>
-                              <Checkbox edge="start" checked={done} tabIndex={-1} disableRipple />
-                            </ListItemIcon>
-                            <ListItemText
-                              primary={`${index + 1}. ${step.title}`}
-                              secondary={step.detail}
-                              slotProps={{
-                                primary: {
-                                  variant: 'subtitle1',
-                                  sx: {
-                                    fontWeight: 500,
-                                    textDecoration: done ? 'line-through' : 'none',
-                                    color: done ? 'text.secondary' : 'text.primary',
-                                  },
-                                },
-                              }}
-                            />
-                          </ListItemButton>
-                        </ListItem>
-                      </React.Fragment>
-                    );
-                  })}
-                </List>
+                <Stack component="ol" spacing={1.25} sx={{listStyle: 'none', m: 0, p: 0}}>
+                  {strings.install.steps.map((step, index) => (
+                    <Card
+                      component="li"
+                      key={step.id}
+                      elevation={1}
+                      sx={{borderRadius: 1}}
+                    >
+                      <CardContent sx={{px: {xs: 2, sm: 2.5}, py: 2, '&:last-child': {pb: 2}}}>
+                        <Typography variant="subtitle1" sx={{fontWeight: 500}}>
+                          {index + 1}. {step.title}
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary" sx={{mt: 0.5, lineHeight: 1.6}}>
+                          {step.detail}
+                        </Typography>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </Stack>
 
                 <Stack direction="row" spacing={1.5} useFlexGap sx={{mt: 4, flexWrap: 'wrap'}}>
                   <Button
@@ -1348,7 +1920,7 @@ export default function App() {
 
               {/* Build from source */}
               <Box component="section" id="build" sx={{py: {xs: 5, sm: 7}, scrollMarginTop: 80}}>
-                <Typography variant="overline" color="primary" gutterBottom sx={{display: 'block'}}>
+                <Typography variant="overline" color="text.secondary" gutterBottom sx={{display: 'block'}}>
                   {strings.build.eyebrow}
                 </Typography>
                 <Typography variant="h4" component="h2" sx={{fontWeight: 500}}>
@@ -1362,19 +1934,18 @@ export default function App() {
                   {strings.build.subtitleSuffix}
                 </Typography>
 
-                <Box
+                <Paper
+                  variant="outlined"
                   sx={{
                     mt: 4,
-                    mx: {xs: -2, sm: 0},
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '2px',
-                    bgcolor: 'background.default',
+                    borderRadius: 1,
+                    overflow: 'hidden',
+                    bgcolor: 'transparent',
+                    border: `1px solid ${PALETTE.border}`,
+                    boxShadow: 'none',
                   }}
                 >
-                  <Paper
-                    elevation={1}
-                    square
+                  <Box
                     sx={{
                       px: 2.5,
                       py: 1.25,
@@ -1382,8 +1953,7 @@ export default function App() {
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       gap: 2,
-                      borderTopLeftRadius: {xs: 0, sm: 4},
-                      borderTopRightRadius: {xs: 0, sm: 4},
+                      borderBottom: `1px solid ${PALETTE.border}`,
                     }}
                   >
                     <Typography variant="caption" color="text.secondary">
@@ -1396,24 +1966,16 @@ export default function App() {
                     >
                       {copiedBuild ? strings.build.copiedButton : strings.build.copyButton}
                     </Button>
-                  </Paper>
-                  <Paper
-                    elevation={1}
-                    square
-                    sx={{
-                      borderBottomLeftRadius: {xs: 0, sm: 4},
-                      borderBottomRightRadius: {xs: 0, sm: 4},
-                      overflow: 'hidden',
-                    }}
-                  >
+                  </Box>
+                  <Box>
                     <Box
                       component="pre"
                       sx={{m: 0, p: 3, overflowX: 'auto', fontSize: 14, lineHeight: 1.7, color: 'text.primary'}}
                     >
                       <code>{strings.build.command}</code>
                     </Box>
-                  </Paper>
-                </Box>
+                  </Box>
+                </Paper>
 
                 <Stack direction="row" spacing={1.5} useFlexGap sx={{mt: 4, flexWrap: 'wrap'}}>
                   <Button
@@ -1440,7 +2002,7 @@ export default function App() {
 
               {/* FAQ */}
               <Box component="section" id="help" sx={{pt: {xs: 5, sm: 7}, pb: 2, scrollMarginTop: 80}}>
-                <Typography variant="overline" color="primary" gutterBottom sx={{display: 'block'}}>
+                <Typography variant="overline" color="text.secondary" gutterBottom sx={{display: 'block'}}>
                   {strings.help.eyebrow}
                 </Typography>
                 <Typography variant="h4" component="h2" sx={{fontWeight: 500}}>
@@ -1450,26 +2012,34 @@ export default function App() {
                   {strings.help.subtitle}
                 </Typography>
 
-                {strings.help.items.map((item) => (
-                  <Accordion
-                    key={item.question}
-                    disableGutters
-                    elevation={0}
-                    square
-                    sx={{bgcolor: 'transparent'}}
-                  >
-                    <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{px: 0, py: 0.5}}>
-                      <Typography variant="subtitle1" sx={{fontWeight: 500}}>
-                        {item.question}
-                      </Typography>
-                    </AccordionSummary>
-                    <AccordionDetails sx={{px: 0, pt: 0, pb: 2.5}}>
-                      <Typography variant="body2" color="text.secondary" sx={{lineHeight: 1.65, maxWidth: '65ch'}}>
-                        {item.answer}
-                      </Typography>
-                    </AccordionDetails>
-                  </Accordion>
-                ))}
+                <Stack spacing={1.25}>
+                  {strings.help.items.map((item) => (
+                    <Accordion
+                      key={item.question}
+                      disableGutters
+                      elevation={0}
+                      sx={{
+                        borderRadius: 1,
+                        overflow: 'hidden',
+                        bgcolor: 'transparent',
+                        border: `1px solid ${PALETTE.border}`,
+                        boxShadow: 'none',
+                        '&::before': {display: 'none'},
+                      }}
+                    >
+                      <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{px: {xs: 2, sm: 2.5}, py: 0.5}}>
+                        <Typography variant="subtitle1" sx={{fontWeight: 500}}>
+                          {item.question}
+                        </Typography>
+                      </AccordionSummary>
+                      <AccordionDetails sx={{px: {xs: 2, sm: 2.5}, pt: 0, pb: 2.5}}>
+                        <Typography variant="body2" color="text.secondary" sx={{lineHeight: 1.65, maxWidth: '65ch'}}>
+                          {item.answer}
+                        </Typography>
+                      </AccordionDetails>
+                    </Accordion>
+                  ))}
+                </Stack>
 
                 <Box sx={{mt: 4}}>
                   <Button
@@ -1487,96 +2057,161 @@ export default function App() {
           )}
 
           {/* ================= REQUIREMENTS SCREEN ================= */}
-          {route.screen === 'requirements' && (
-            <Container component="section" maxWidth="md" sx={{py: {xs: 6, sm: 8}}}>
-              <Typography variant="overline" color="primary" gutterBottom sx={{display: 'block'}}>
-                {strings.details.eyebrow}
-              </Typography>
-              <Typography variant="h3" component="h1" sx={{fontWeight: 500}}>
-                {strings.details.headline}
-              </Typography>
-              <Typography variant="body1" color="text.secondary" sx={{mt: 1.5, maxWidth: '58ch'}}>
-                {strings.details.subtitle}
-              </Typography>
+          {route.screen === 'requirements' && (() => {
+            const specByTerm = new Map(strings.details.specs.map((row) => [row.term, row.value]));
+            const highlights = [
+              {
+                label: 'Game version',
+                value: specByTerm.get('Game version') ?? 'Minecraft: Java Edition 26.3',
+                Icon: SportsEsportsIcon,
+              },
+              {
+                label: 'Android',
+                value: specByTerm.get('Android') ?? '8.0 (API 26) or newer',
+                Icon: SmartphoneIcon,
+              },
+              {
+                label: 'Free storage',
+                value: specByTerm.get('Free storage') ?? 'About 1.5–2 GB',
+                Icon: TuneIcon,
+              },
+              {
+                label: 'Price',
+                value: specByTerm.get('Price') ?? 'Free',
+                Icon: CheckIcon,
+              },
+            ];
+            const hardwareTerms = new Set(['Android', 'Architectures', 'Graphics', 'Free storage']);
+            const hardwareSpecs = strings.details.specs.filter((row) => hardwareTerms.has(row.term));
+            const runtimeSpecs = strings.details.specs.filter((row) => !hardwareTerms.has(row.term));
 
-              <TableContainer sx={{mt: 4}}>
-                <Table>
-                  <TableBody>
-                    {strings.details.specs.map((row) => (
-                      <TableRow key={row.term}>
-                        <TableCell component="th" scope="row" sx={{pl: 0, color: 'text.secondary', typography: 'body1'}}>
-                          {row.term}
-                        </TableCell>
-                        <TableCell align="right" sx={{pr: 0, fontWeight: 500, fontVariantNumeric: 'tabular-nums', typography: 'body1'}}>
-                          {row.value}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableContainer>
+            return (
+              <Container component="section" maxWidth="lg" sx={{py: {xs: 6, sm: 8}}}>
+                <Box sx={{maxWidth: '64ch'}}>
+                  <Typography variant="overline" color="text.secondary" gutterBottom sx={{display: 'block'}}>
+                    {strings.details.eyebrow}
+                  </Typography>
+                  <Typography variant="h3" component="h1" sx={{fontWeight: 500}}>
+                    {strings.details.headline}
+                  </Typography>
+                  <Typography variant="body1" color="text.secondary" sx={{mt: 1.5, lineHeight: 1.6}}>
+                    {strings.details.subtitle}
+                  </Typography>
+                </Box>
 
-              <Box sx={{mt: 6}}>
-                <Typography variant="overline" color="primary" gutterBottom sx={{display: 'block'}}>
-                  {strings.credits.eyebrow}
-                </Typography>
-                <Typography variant="h5" component="h2" sx={{fontWeight: 500}}>
-                  {strings.credits.headline}
-                </Typography>
-                <Typography variant="body2" color="text.secondary" sx={{mt: 1, maxWidth: '62ch'}}>
-                  {strings.credits.subtitle}
-                </Typography>
-
-                <List sx={{mt: 2}} disablePadding>
-                  {strings.credits.items.map((credit, idx) => (
-                    <React.Fragment key={credit.name}>
-                      {idx > 0 && <Divider />}
-                      <ListItem disablePadding>
-                        <ListItemButton
-                          component="a"
-                          href={safeHref(credit.url, REPO_URL)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          sx={{px: 0, py: 2, alignItems: 'flex-start'}}
-                        >
-                          <ListItemText
-                            primary={credit.name}
-                            secondary={
-                              <>
-                                <Typography variant="caption" component="span" color="text.secondary" sx={{display: 'block'}}>
-                                  {credit.role} · {credit.author}
-                                </Typography>
-                                <Typography variant="body2" component="span" color="text.secondary" sx={{display: 'block', mt: 0.5}}>
-                                  {credit.note}
-                                </Typography>
-                              </>
-                            }
-                            slotProps={{primary: {variant: 'subtitle1', sx: {fontWeight: 500}}}}
-                          />
-                          <OpenInNewIcon fontSize="small" sx={{ml: 2, mt: 0.75, color: 'text.secondary'}} />
-                        </ListItemButton>
-                      </ListItem>
-                    </React.Fragment>
+                {/* Highlight Cards */}
+                <Grid container spacing={2} sx={{mt: 4}}>
+                  {highlights.map(({label, value, Icon}) => (
+                    <Grid key={label} size={{xs: 12, sm: 6, md: 3}}>
+                      <Card elevation={1} sx={{height: '100%', borderRadius: 1}}>
+                        <CardContent sx={{p: 2.5}}>
+                          <Stack direction="row" sx={{justifyContent: 'space-between', alignItems: 'center', mb: 1.25}}>
+                            <Typography variant="caption" color="text.secondary" sx={{textTransform: 'uppercase', letterSpacing: '0.06em'}}>
+                              {label}
+                            </Typography>
+                            <Icon fontSize="small" sx={{color: PALETTE.textSecondary}} />
+                          </Stack>
+                          <Typography variant="subtitle1" sx={{fontWeight: 500, fontVariantNumeric: 'tabular-nums', lineHeight: 1.4}}>
+                            {value}
+                          </Typography>
+                        </CardContent>
+                      </Card>
+                    </Grid>
                   ))}
-                </List>
-              </Box>
+                </Grid>
 
-              <Stack direction="row" spacing={1.5} useFlexGap sx={{mt: 4, flexWrap: 'wrap'}}>
-                <Button variant="contained" startIcon={<CodeIcon />} href="#build" onClick={navigate('#build')}>
-                  {strings.details.primaryCta}
-                </Button>
-                <Button variant="outlined" startIcon={<HelpIcon />} href="#help" onClick={navigate('#help')}>
-                  {strings.details.secondaryCta}
-                </Button>
-              </Stack>
-            </Container>
-          )}
+                {/* Grouped Specifications (outlined, no background) */}
+                <Grid container spacing={2} sx={{mt: 2}}>
+                  {[
+                    {title: 'Compatibility & Hardware', items: hardwareSpecs},
+                    {title: 'Build & Runtime', items: runtimeSpecs},
+                  ].map((group) => (
+                    <Grid key={group.title} size={{xs: 12, md: 6}}>
+                      <Card variant="outlined" sx={{height: '100%', borderRadius: 1}}>
+                        <CardContent sx={{p: {xs: 2.5, sm: 3}}}>
+                          <Typography variant="subtitle1" component="h2" sx={{fontWeight: 500, mb: 1.5}}>
+                            {group.title}
+                          </Typography>
+                          <Divider />
+                          <Stack divider={<Divider />} sx={{mt: 0.5}}>
+                            {group.items.map((row) => (
+                              <Box key={row.term} sx={{py: 1.75}}>
+                                <Typography variant="caption" color="text.secondary" sx={{display: 'block', mb: 0.25}}>
+                                  {row.term}
+                                </Typography>
+                                <Typography variant="body2" sx={{fontWeight: 500, fontVariantNumeric: 'tabular-nums', lineHeight: 1.55}}>
+                                  {row.value}
+                                </Typography>
+                              </Box>
+                            ))}
+                          </Stack>
+                        </CardContent>
+                      </Card>
+                    </Grid>
+                  ))}
+                </Grid>
+
+                {/* Credits & Upstream */}
+                <Box sx={{mt: 7}}>
+                  <Typography variant="overline" color="text.secondary" gutterBottom sx={{display: 'block'}}>
+                    {strings.credits.eyebrow}
+                  </Typography>
+                  <Typography variant="h5" component="h2" sx={{fontWeight: 500}}>
+                    {strings.credits.headline}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary" sx={{mt: 1, maxWidth: '62ch'}}>
+                    {strings.credits.subtitle}
+                  </Typography>
+
+                  <Grid container spacing={2} sx={{mt: 2}}>
+                    {strings.credits.items.map((credit) => (
+                      <Grid key={credit.name} size={{xs: 12, md: 4}}>
+                        <Card elevation={1} sx={{height: '100%', borderRadius: 1}}>
+                          <CardActionArea
+                            component="a"
+                            href={safeHref(credit.url, REPO_URL)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            sx={{height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'stretch'}}
+                          >
+                            <CardContent sx={{p: 3, flex: 1, display: 'flex', flexDirection: 'column', gap: 1}}>
+                              <Stack direction="row" sx={{justifyContent: 'space-between', alignItems: 'flex-start', gap: 1}}>
+                                <Typography variant="subtitle1" component="h3" sx={{fontWeight: 500}}>
+                                  {credit.name}
+                                </Typography>
+                                <OpenInNewIcon fontSize="small" sx={{color: PALETTE.textSecondary, flexShrink: 0, mt: 0.25}} />
+                              </Stack>
+                              <Typography variant="caption" color="text.secondary">
+                                {credit.role} · {credit.author}
+                              </Typography>
+                              <Typography variant="body2" color="text.secondary" sx={{mt: 0.5, lineHeight: 1.6}}>
+                                {credit.note}
+                              </Typography>
+                            </CardContent>
+                          </CardActionArea>
+                        </Card>
+                      </Grid>
+                    ))}
+                  </Grid>
+                </Box>
+
+                <Stack direction="row" spacing={1.5} useFlexGap sx={{mt: 5, flexWrap: 'wrap'}}>
+                  <Button variant="contained" startIcon={<CodeIcon />} href="#build" onClick={navigate('#build')}>
+                    {strings.details.primaryCta}
+                  </Button>
+                  <Button variant="outlined" startIcon={<HelpIcon />} href="#help" onClick={navigate('#help')}>
+                    {strings.details.secondaryCta}
+                  </Button>
+                </Stack>
+              </Container>
+            );
+          })()}
 
           {/* ================= MERGED RELEASES & COMMITS SCREEN ================= */}
           {route.screen === 'releases' && (
             <Container maxWidth="md" sx={{py: {xs: 6, sm: 8}}}>
               <Box sx={{mb: 4}}>
-                <Typography variant="overline" color="primary" gutterBottom sx={{display: 'block'}}>
+                <Typography variant="overline" color="text.secondary" gutterBottom sx={{display: 'block'}}>
                   {strings.releases.eyebrow}
                 </Typography>
                 <Typography variant="h3" component="h1" sx={{fontWeight: 500}}>
@@ -1586,16 +2221,13 @@ export default function App() {
                   {strings.releases.subtitle}
                 </Typography>
 
-                <Stack direction="row" spacing={1.5} useFlexGap sx={{mt: 3, flexWrap: 'wrap', alignItems: 'center', color: 'text.secondary'}}>
-                  <Typography variant="body2">{strings.releases.onThisPageLabel}</Typography>
-                  <Typography variant="body2" aria-hidden="true">·</Typography>
-                  <Link href="#releases" onClick={navigate('#releases')} underline="hover" variant="body2">
-                    {strings.releases.releasesLink}
-                  </Link>
-                  <Typography variant="body2" aria-hidden="true">·</Typography>
-                  <Link href="#commits" onClick={navigate('#commits')} underline="hover" variant="body2">
-                    {strings.releases.commitsLink}
-                  </Link>
+                {/* On this page: borderless filled Chip buttons */}
+                <Stack direction="row" spacing={1} useFlexGap sx={{mt: 3, flexWrap: 'wrap', alignItems: 'center'}}>
+                  <Typography variant="body2" color="text.secondary" sx={{mr: 0.5}}>
+                    {strings.releases.onThisPageLabel}
+                  </Typography>
+                  <PageChip label={strings.releases.releasesLink} href="#releases" onClick={navigate('#releases')} />
+                  <PageChip label={strings.releases.commitsLink} href="#commits" onClick={navigate('#commits')} />
                 </Stack>
               </Box>
 
@@ -1604,8 +2236,7 @@ export default function App() {
                   <Paper
                     elevation={1}
                     sx={{
-                      mx: {xs: -2, sm: 0},
-                      borderRadius: {xs: 0, sm: 1},
+                      borderRadius: 1,
                       p: 3,
                       display: 'flex',
                       alignItems: 'center',
@@ -1622,7 +2253,7 @@ export default function App() {
                 {!relLoading && relError && (
                   <Alert
                     severity="error"
-                    sx={{mx: {xs: -2, sm: 0}, borderRadius: {xs: 0, sm: 1}}}
+                    sx={{borderRadius: 1}}
                     action={
                       <Button color="inherit" size="small" onClick={() => void fetchReleases()}>
                         {strings.releases.retryButton}
@@ -1634,7 +2265,7 @@ export default function App() {
                 )}
 
                 {!relLoading && !relError && releases && releases.length === 0 && (
-                  <Paper elevation={1} sx={{mx: {xs: -2, sm: 0}, borderRadius: {xs: 0, sm: 1}, p: 3}}>
+                  <Paper elevation={1} sx={{borderRadius: 1, p: 3}}>
                     <Typography variant="body2" color="text.secondary">
                       {strings.releases.empty}
                     </Typography>
@@ -1661,19 +2292,15 @@ export default function App() {
                               <Button
                                 key={asset.id}
                                 variant="contained"
+                                color="secondary"
                                 href={safeHref(asset.browser_download_url, RELEASES_URL)}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                startIcon={<DownloadIcon color="primary" />}
+                                startIcon={<DownloadIcon fontSize="small" />}
                                 sx={{
                                   textTransform: 'none',
-                                  bgcolor: 'background.paper',
-                                  backgroundImage: 'linear-gradient(rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.05))',
-                                  color: 'primary.main',
-                                  '&:hover': {
-                                    bgcolor: 'background.paper',
-                                    backgroundImage: 'linear-gradient(rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.09))',
-                                  },
+                                  letterSpacing: 0,
+                                  border: 'none',
                                 }}
                               >
                                 <Box component="span" sx={{fontWeight: 500, mr: 1}}>
@@ -1699,20 +2326,17 @@ export default function App() {
                           <Paper
                             elevation={1}
                             sx={{
-                              mx: {xs: -2, sm: 0},
-                              borderRadius: {xs: 0, sm: 1},
+                              borderRadius: 1,
                               p: {xs: 2.5, sm: 3},
                             }}
                           >
-                            <Typography variant="overline" color="primary" sx={{display: 'block'}}>
+                            <Typography variant="overline" color="text.secondary" sx={{display: 'block'}}>
                               {strings.releases.latestLabel}
                             </Typography>
                             <Typography variant="h5" component="h2" sx={{fontWeight: 500, overflowWrap: 'anywhere'}}>
                               {latest.name || latest.tag_name}
                             </Typography>
                             <Typography variant="caption" color="text.secondary" sx={{display: 'block', mt: 0.5, fontVariantNumeric: 'tabular-nums'}}>
-                              <Box component="code">{latest.tag_name}</Box>
-                              {' · '}
                               <span title={formatDate(latestDateStr)}>{formatRelativeTime(latestDateStr)}</span>
                               {latest.prerelease ? ` · ${strings.releases.prereleaseLabel}` : ''}
                             </Typography>
@@ -1730,19 +2354,29 @@ export default function App() {
                         {older.length > 0 && (
                           <Box sx={{mt: 3}}>
                             <Collapse in={showAllReleases} unmountOnExit>
-                              <Stack spacing={0.25} sx={{mx: {xs: -2, sm: 0}, mb: 2, bgcolor: 'background.default'}}>
+                              <Stack spacing={1.25} sx={{mb: 2}}>
                                 {older.map((rel) => {
                                   const relDateStr = rel.published_at || rel.created_at;
                                   return (
-                                    <Accordion key={rel.id} disableGutters elevation={1} square={false}>
+                                    <Accordion
+                                      key={rel.id}
+                                      disableGutters
+                                      elevation={0}
+                                      sx={{
+                                        borderRadius: 1,
+                                        bgcolor: 'transparent',
+                                        border: `1px solid ${PALETTE.border}`,
+                                        boxShadow: 'none',
+                                        '&::before': {display: 'none'},
+                                        '&:first-of-type, &:last-of-type': {borderRadius: 1},
+                                      }}
+                                    >
                                       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
                                         <Stack direction="row" spacing={1.25} useFlexGap sx={{alignItems: 'baseline', flexWrap: 'wrap'}}>
                                           <Typography variant="subtitle2" component="h2">
                                             {rel.name || rel.tag_name}
                                           </Typography>
                                           <Typography variant="caption" color="text.secondary" sx={{fontVariantNumeric: 'tabular-nums'}}>
-                                            <Box component="code">{rel.tag_name}</Box>
-                                            {' · '}
                                             <span title={formatDate(relDateStr)}>{formatRelativeTime(relDateStr)}</span>
                                             {rel.prerelease ? ` · ${strings.releases.prereleaseLabel}` : ''}
                                           </Typography>
@@ -1752,11 +2386,7 @@ export default function App() {
                                         {rel.body && rel.body.trim().length > 0 && (
                                           <MarkdownBody content={rel.body} />
                                         )}
-                                        {rel.assets.length > 0 && (
-                                          <Box sx={{mx: -2, mt: 2, px: 2, pt: 0.5, pb: 1, bgcolor: 'background.default'}}>
-                                            {renderAssets(rel)}
-                                          </Box>
-                                        )}
+                                        {rel.assets.length > 0 && renderAssets(rel)}
                                       </AccordionDetails>
                                     </Accordion>
                                   );
@@ -1786,10 +2416,10 @@ export default function App() {
                   })()}
               </Box>
 
-              {/* Commits section merged under Releases */}
+              {/* Commits section */}
               <Divider sx={{mt: 8, mb: 6}} />
               <Box component="section" id="commits" sx={{scrollMarginTop: 80}}>
-                <Typography variant="overline" color="primary" gutterBottom sx={{display: 'block'}}>
+                <Typography variant="overline" color="text.secondary" gutterBottom sx={{display: 'block'}}>
                   {strings.commits.eyebrow}
                 </Typography>
                 <Typography variant="h4" component="h2" sx={{fontWeight: 500}}>
@@ -1819,36 +2449,35 @@ export default function App() {
                   }}
                 />
 
-                <Stack
-                  aria-live="polite"
-                  spacing={0.25}
-                  sx={{mt: 3, mx: {xs: -2, sm: 0}, bgcolor: 'background.default'}}
-                >
+                <Stack aria-live="polite" spacing={1} sx={{mt: 3}}>
                   {filteredCommits.map((c) => {
                     const title = c.commit.message.split('\n')[0];
                     return (
-                      <Paper
-                        key={c.sha}
-                        elevation={1}
-                        square
-                        sx={{px: {xs: 2, sm: 3}, py: 2}}
-                      >
-                        <Typography variant="body2" sx={{fontWeight: 500, overflowWrap: 'anywhere'}}>
-                          {title}
-                        </Typography>
-                        <Typography variant="caption" color="text.secondary" sx={{fontVariantNumeric: 'tabular-nums'}}>
-                          <Box component="code">{c.sha.slice(0, 7)}</Box>
-                          {' · '}
-                          {c.commit.author.name}
-                          {' · '}
-                          {formatDate(c.commit.author.date)}
-                        </Typography>
-                      </Paper>
+                      <Card key={c.sha} elevation={1} sx={{borderRadius: 1}}>
+                        <CardActionArea
+                          component="a"
+                          href={safeHref(c.html_url, REPO_URL)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          sx={{px: {xs: 2.5, sm: 3}, py: 2, display: 'block'}}
+                        >
+                          <Typography variant="body2" sx={{fontWeight: 500, overflowWrap: 'anywhere'}}>
+                            {title}
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary" sx={{fontVariantNumeric: 'tabular-nums'}}>
+                            <Box component="code">{c.sha.slice(0, 7)}</Box>
+                            {' · '}
+                            {c.commit.author.name}
+                            {' · '}
+                            {formatDate(c.commit.author.date)}
+                          </Typography>
+                        </CardActionArea>
+                      </Card>
                     );
                   })}
 
                   {!comLoading && !comError && commits.length > 0 && filteredCommits.length === 0 && (
-                    <Paper elevation={1} square sx={{p: 3}}>
+                    <Paper elevation={1} sx={{borderRadius: 1, p: 3}}>
                       <Typography variant="body2" color="text.secondary">
                         {strings.commits.emptySearchPrefix}
                         {comQuery.trim()}
@@ -1858,7 +2487,7 @@ export default function App() {
                   )}
 
                   {comLoading && (
-                    <Paper elevation={1} square sx={{p: 3, display: 'flex', alignItems: 'center', gap: 2}}>
+                    <Paper elevation={1} sx={{borderRadius: 1, p: 3, display: 'flex', alignItems: 'center', gap: 2}}>
                       <CircularProgress size={18} />
                       <Typography variant="body2" color="text.secondary">
                         {strings.commits.loading}
@@ -1867,7 +2496,7 @@ export default function App() {
                   )}
 
                   {comError && (
-                    <Alert severity="error" sx={{borderRadius: 0}}>
+                    <Alert severity="error" sx={{borderRadius: 1}}>
                       Could not load commits from GitHub. Try again later.
                     </Alert>
                   )}
@@ -1887,10 +2516,64 @@ export default function App() {
               </Box>
             </Container>
           )}
+
+          {/* ================= GALLERY SCREEN (MENU ONLY) ================= */}
+          {route.screen === 'gallery' && (
+            <Container component="section" maxWidth="lg" sx={{py: {xs: 6, sm: 8}}}>
+              <Box sx={{maxWidth: '64ch', mb: 4}}>
+                <Typography variant="overline" color="text.secondary" gutterBottom sx={{display: 'block'}}>
+                  {strings.gallery.eyebrow}
+                </Typography>
+                <Typography variant="h3" component="h1" sx={{fontWeight: 500}}>
+                  {strings.gallery.headline}
+                </Typography>
+                <Typography variant="body1" color="text.secondary" sx={{mt: 1.5, lineHeight: 1.6}}>
+                  {strings.gallery.subtitle}
+                </Typography>
+              </Box>
+
+              {galleryLoading && (
+                <Paper elevation={1} sx={{borderRadius: 1, p: 3, mb: 3, display: 'flex', alignItems: 'center', gap: 2}}>
+                  <CircularProgress size={18} />
+                  <Typography variant="body2" color="text.secondary">
+                    {strings.gallery.loading}
+                  </Typography>
+                </Paper>
+              )}
+
+              <Grid container spacing={2}>
+                {galleryItems.map((item) => (
+                  <Grid key={item.name} size={{xs: 12, sm: 6}}>
+                    <Card elevation={1} sx={{height: '100%', borderRadius: 1, overflow: 'hidden'}}>
+                      <CardActionArea
+                        onClick={() => setSelectedGalleryItem(item)}
+                        aria-label={`Open ${item.title}`}
+                        sx={{height: '100%', display: 'block'}}
+                      >
+                        <Box
+                          component="img"
+                          src={item.url}
+                          alt={`${item.title} — RTLauncher screenshot`}
+                          loading="lazy"
+                          sx={{
+                            width: '100%',
+                            aspectRatio: '16 / 9',
+                            objectFit: 'cover',
+                            display: 'block',
+                            bgcolor: PALETTE.bg,
+                          }}
+                        />
+                      </CardActionArea>
+                    </Card>
+                  </Grid>
+                ))}
+              </Grid>
+            </Container>
+          )}
         </Box>
 
         {/* Compact Footer */}
-        <Box component="footer" sx={{mt: 4}}>
+        <Box component="footer" sx={{mt: 4, bgcolor: PALETTE.bg}}>
           <Divider />
           <Container maxWidth="lg" sx={{py: 3.5}}>
             <Stack spacing={2}>
@@ -1915,29 +2598,6 @@ export default function App() {
                   </Typography>
                 </Link>
 
-                <Box
-                  component="nav"
-                  aria-label={strings.footer.navAriaLabel}
-                  sx={{display: 'flex', flexDirection: 'row', gap: 2.5, flexWrap: 'wrap'}}
-                >
-                  {[
-                    {hash: '#home', label: strings.footer.links.home},
-                    {hash: '#docs', label: strings.footer.links.docs},
-                    {hash: '#requirements', label: strings.footer.links.requirements},
-                    {hash: '#releases', label: strings.footer.links.releases},
-                  ].map((link) => (
-                    <Link
-                      key={link.hash}
-                      href={link.hash}
-                      onClick={navigate(link.hash)}
-                      underline="always"
-                      color="text.secondary"
-                      variant="body2"
-                    >
-                      {link.label}
-                    </Link>
-                  ))}
-                </Box>
               </Stack>
 
               <Typography variant="body2" color="text.secondary">
@@ -1982,6 +2642,119 @@ export default function App() {
             </Stack>
           </Container>
         </Box>
+
+        {/* External Link Confirmation Popup (#1E1E1E bg, #FFFFFF title, text-only #F0323E buttons) */}
+        <Dialog
+          open={Boolean(pendingExternalUrl)}
+          onClose={() => setPendingExternalUrl(null)}
+          aria-labelledby="leave-site-dialog-title"
+          maxWidth="xs"
+          fullWidth
+          slotProps={{
+            paper: {
+              sx: {
+                bgcolor: '#1E1E1E',
+                backgroundImage: 'none',
+                border: `1px solid ${PALETTE.border}`,
+              },
+            },
+          }}
+        >
+          <DialogTitle id="leave-site-dialog-title" sx={{color: '#FFFFFF', fontWeight: 500}}>
+            Leaving {strings.site.brandName}
+          </DialogTitle>
+          <DialogContent>
+            <DialogContentText sx={{color: PALETTE.textSecondary, lineHeight: 1.6}}>
+              You are about to open an external link on{' '}
+              <Box component="span" sx={{color: '#FFFFFF', fontWeight: 500}}>
+                {pendingExternalUrl ? formatExternalHost(pendingExternalUrl) : ''}
+              </Box>
+              .
+            </DialogContentText>
+          </DialogContent>
+          <DialogActions sx={{px: 2, pb: 1.5}}>
+            <Button
+              variant="text"
+              onClick={() => setPendingExternalUrl(null)}
+              sx={{color: '#F0323E', '&:hover': {bgcolor: PALETTE.accentSoft}}}
+            >
+              Cancel
+            </Button>
+            {pendingExternalUrl && (
+              <Button
+                variant="text"
+                component="a"
+                href={pendingExternalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-skip-confirm="true"
+                onClick={() => setPendingExternalUrl(null)}
+                sx={{color: '#F0323E', '&:hover': {bgcolor: PALETTE.accentSoft}}}
+              >
+                Continue
+              </Button>
+            )}
+          </DialogActions>
+        </Dialog>
+
+        {/* Gallery Image Preview Dialog */}
+        <Dialog
+          open={Boolean(selectedGalleryItem)}
+          onClose={() => setSelectedGalleryItem(null)}
+          aria-labelledby="gallery-preview-title"
+          maxWidth="lg"
+          fullWidth
+          slotProps={{
+            paper: {
+              sx: {
+                bgcolor: '#1E1E1E',
+                backgroundImage: 'none',
+                border: `1px solid ${PALETTE.border}`,
+              },
+            },
+          }}
+        >
+          {selectedGalleryItem && (
+            <>
+              <DialogTitle id="gallery-preview-title" sx={{color: '#FFFFFF', fontWeight: 500}}>
+                {selectedGalleryItem.title}
+                {selectedGalleryItem.publishedAt && (
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    sx={{display: 'block', mt: 0.25, fontVariantNumeric: 'tabular-nums'}}
+                  >
+                    {formatRelativeTime(selectedGalleryItem.publishedAt)} · {formatDate(selectedGalleryItem.publishedAt)}
+                  </Typography>
+                )}
+              </DialogTitle>
+              <DialogContent sx={{pt: 0}}>
+                <Box
+                  component="img"
+                  src={selectedGalleryItem.url}
+                  alt={`${selectedGalleryItem.title} — RTLauncher screenshot`}
+                  sx={{
+                    width: '100%',
+                    maxHeight: '72vh',
+                    objectFit: 'contain',
+                    display: 'block',
+                    borderRadius: 1,
+                    bgcolor: PALETTE.bg,
+                  }}
+                />
+              </DialogContent>
+              <DialogActions sx={{px: 2, pb: 1.5}}>
+                <Button
+                  variant="text"
+                  onClick={() => setSelectedGalleryItem(null)}
+                  sx={{color: '#F0323E', '&:hover': {bgcolor: PALETTE.accentSoft}}}
+                >
+                  Close
+                </Button>
+              </DialogActions>
+            </>
+          )}
+        </Dialog>
       </Box>
     </ThemeProvider>
   );

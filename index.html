@@ -47,11 +47,23 @@
       "url": "https://starexx.live/",
       "name": "RTLauncher",
       "alternateName": "starexx.live",
-      "description": "RTLauncher is an unofficial Android client for Minecraft: Java Edition, compiled natively in Rust with Vulkan graphics.",
+      "description": "RTLauncher is an unofficial Android client for Minecraft: Java Edition 26.3, compiled natively in Rust with Vulkan graphics.",
       "inLanguage": "en",
       "publisher": {
         "@id": "https://starexx.live/#organization"
       }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://starexx.live/#creator",
+      "name": "Ankit Mehta",
+      "alternateName": "realstarexx",
+      "url": "https://github.com/realstarexx",
+      "sameAs": [
+        "https://github.com/realstarexx",
+        "https://t.me/RealStarexx",
+        "https://instagram.com/ironyholic"
+      ]
     },
     {
       "@type": "Organization",
@@ -68,107 +80,151 @@
         "caption": "RTLauncher logo"
       },
       "founder": {
-        "@type": "Person",
-        "name": "Ankit Mehta",
-        "alternateName": "realstarexx",
-        "url": "https://github.com/realstarexx"
+        "@id": "https://starexx.live/#creator"
       },
-      "sameAs": [
-        "https://github.com/RTLauncher",
-        "https://github.com/RTLauncher/android"
-      ]
-    },
-    {
-      "@type": "SoftwareApplication",
-      "@id": "https://starexx.live/#application",
-      "name": "RTLauncher",
-      "alternateName": "RTLauncher for Android",
-      "description": "RTLauncher is an unofficial Android client for Minecraft: Java Edition, compiled natively in Rust with Vulkan graphics, shader pack support, customizable touch controls, and controller support.",
-      "url": "https://starexx.live/",
-      "applicationCategory": "GameApplication",
-      "applicationSubCategory": "Minecraft Java Edition Launcher",
-      "operatingSystem": "Android 8.0 and later",
-      "image": "https://starexx.live/og-image.png",
-      "downloadUrl": "https://github.com/RTLauncher/android/releases/latest",
-      "installUrl": "https://github.com/RTLauncher/android/releases/latest",
-      "isAccessibleForFree": true,
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD",
-        "availability": "https://schema.org/InStock",
-        "url": "https://github.com/RTLauncher/android/releases/latest"
-      },
-      "author": {
-        "@type": "Person",
-        "name": "Ankit Mehta",
-        "alternateName": "realstarexx",
-        "url": "https://github.com/realstarexx"
-      },
-      "publisher": {
-        "@id": "https://starexx.live/#organization"
-      },
-      "programmingLanguage": [
-        "Rust",
-        "Java"
-      ],
-      "softwareRequirements": "Android 8.0 or later, supported CPU architecture, and compatible graphics hardware.",
-      "featureList": [
-        "Minecraft Java Edition support",
-        "Native Rust gameplay without a Java Virtual Machine",
-        "Vulkan graphics rendering",
-        "Shader pack support",
-        "Resource pack support",
-        "Customizable touch controls",
-        "USB and Bluetooth controller support",
-        "Microsoft, Ely.by, and offline profiles",
-        "Singleplayer and multiplayer",
-        "Custom skins and capes",
-        "Telemetry and crash diagnostics",
-        "Multiple CPU architecture builds"
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "contactType": "technical support",
+          "url": "https://github.com/RTLauncher/android/issues",
+          "availableLanguage": "en"
+        },
+        {
+          "@type": "ContactPoint",
+          "contactType": "community",
+          "url": "https://t.me/RealStarexx",
+          "availableLanguage": "en"
+        }
       ],
       "sameAs": [
         "https://github.com/RTLauncher",
-        "https://github.com/RTLauncher/android"
+        "https://github.com/RTLauncher/android",
+        "https://github.com/realstarexx",
+        "https://t.me/RealStarexx",
+        "https://instagram.com/ironyholic"
       ]
     },
     {
       "@type": "SoftwareSourceCode",
       "@id": "https://starexx.live/#source",
       "name": "RTLauncher",
-      "description": "RTLauncher is an unofficial Android client for Minecraft: Java Edition, compiled natively in Rust with Vulkan graphics.",
+      "description": "RTLauncher is an unofficial Android client for Minecraft: Java Edition 26.3, compiled natively in Rust with Vulkan graphics.",
       "url": "https://starexx.live/",
       "codeRepository": "https://github.com/RTLauncher/android",
       "downloadUrl": "https://github.com/RTLauncher/android/releases/latest",
+      "softwareVersion": "0.1005",
       "programmingLanguage": [
         "Rust",
         "Java"
       ],
       "runtimePlatform": "Android 8.0+",
       "isAccessibleForFree": true,
-      "image": "https://starexx.live/og-image.png",
+      "license": "https://github.com/RTLauncher/website/blob/main/LICENSE",
+      "image": [
+        "https://starexx.live/og-image.png",
+        "https://starexx.live/images/gallary/Loading_Screen.jpg",
+        "https://starexx.live/images/gallary/Tittle_Screen.jpg",
+        "https://starexx.live/images/gallary/Controls_Editor.jpg",
+        "https://starexx.live/images/gallary/Tittle_Screen_but_Unique_Dark.jpg"
+      ],
       "author": {
-        "@type": "Person",
-        "name": "Ankit Mehta",
-        "alternateName": "realstarexx",
-        "url": "https://github.com/realstarexx"
+        "@id": "https://starexx.live/#creator"
       },
       "publisher": {
         "@id": "https://starexx.live/#organization"
       }
     },
     {
+      "@type": "ImageGallery",
+      "@id": "https://starexx.live/#gallery",
+      "name": "RTLauncher Gallery",
+      "description": "Screenshots from RTLauncher on Android.",
+      "url": "https://starexx.live/#gallery",
+      "isPartOf": {
+        "@id": "https://starexx.live/#webpage"
+      },
+      "author": {
+        "@id": "https://starexx.live/#creator"
+      },
+      "associatedMedia": [
+        {
+          "@type": "ImageObject",
+          "name": "Loading Screen",
+          "caption": "RTLauncher loading screen on Android",
+          "contentUrl": "https://starexx.live/images/gallary/Loading_Screen.jpg",
+          "url": "https://starexx.live/images/gallary/Loading_Screen.jpg",
+          "encodingFormat": "image/jpeg",
+          "width": 2400,
+          "height": 1080,
+          "author": {
+            "@id": "https://starexx.live/#creator"
+          },
+          "isPartOf": {
+            "@id": "https://starexx.live/#webpage"
+          }
+        },
+        {
+          "@type": "ImageObject",
+          "name": "Tittle Screen",
+          "caption": "RTLauncher title screen running Minecraft: Java Edition 26.3 on Android",
+          "contentUrl": "https://starexx.live/images/gallary/Tittle_Screen.jpg",
+          "url": "https://starexx.live/images/gallary/Tittle_Screen.jpg",
+          "encodingFormat": "image/jpeg",
+          "width": 2400,
+          "height": 1080,
+          "author": {
+            "@id": "https://starexx.live/#creator"
+          },
+          "isPartOf": {
+            "@id": "https://starexx.live/#webpage"
+          }
+        },
+        {
+          "@type": "ImageObject",
+          "name": "Controls Editor",
+          "caption": "RTLauncher native Android touch Controls Editor",
+          "contentUrl": "https://starexx.live/images/gallary/Controls_Editor.jpg",
+          "url": "https://starexx.live/images/gallary/Controls_Editor.jpg",
+          "encodingFormat": "image/jpeg",
+          "width": 2400,
+          "height": 1080,
+          "author": {
+            "@id": "https://starexx.live/#creator"
+          },
+          "isPartOf": {
+            "@id": "https://starexx.live/#webpage"
+          }
+        },
+        {
+          "@type": "ImageObject",
+          "name": "Tittle Screen but Unique Dark",
+          "caption": "RTLauncher dark theme title screen on Android",
+          "contentUrl": "https://starexx.live/images/gallary/Tittle_Screen_but_Unique_Dark.jpg",
+          "url": "https://starexx.live/images/gallary/Tittle_Screen_but_Unique_Dark.jpg",
+          "encodingFormat": "image/jpeg",
+          "width": 2400,
+          "height": 1080,
+          "author": {
+            "@id": "https://starexx.live/#creator"
+          },
+          "isPartOf": {
+            "@id": "https://starexx.live/#webpage"
+          }
+        }
+      ]
+    },
+    {
       "@type": "WebPage",
       "@id": "https://starexx.live/#webpage",
       "url": "https://starexx.live/",
-      "name": "RTLauncher: Minecraft Java Edition on Android",
-      "description": "An unofficial Android client for Minecraft Java Edition, built natively in Rust with Vulkan graphics and customizable touch controls.",
+      "name": "RTLauncher: Minecraft: Java Edition 26.3 on Android",
+      "description": "RTLauncher is an unofficial Android client for Minecraft: Java Edition 26.3, compiled natively in Rust with Vulkan graphics.",
       "inLanguage": "en",
       "isPartOf": {
         "@id": "https://starexx.live/#website"
       },
       "about": {
-        "@id": "https://starexx.live/#application"
+        "@id": "https://starexx.live/#source"
       },
       "primaryImageOfPage": {
         "@type": "ImageObject",
@@ -176,7 +232,7 @@
         "width": 1200,
         "height": 630
       },
-      "dateModified": "2026-12-28"
+      "dateModified": "2026-12-29"
     },
     {
       "@type": "FAQPage",
@@ -191,7 +247,7 @@
           "name": "Do I need to own Minecraft?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. RTLauncher contains no Minecraft code, assets, or data. You need a legally obtained copy of Minecraft: Java Edition to download game files from Mojang and play on online-mode servers. Ely.by and offline profiles are also supported in the account menu."
+            "text": "Yes. RTLauncher contains no Minecraft code, assets, or data. You need a legally obtained copy of Minecraft: Java Edition 26.3 to download game files from Mojang and play on online-mode servers. Ely.by and offline profiles are also supported in the account menu."
           }
         },
         {
@@ -199,7 +255,7 @@
           "name": "Does it use Java at all?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No Java virtual machine runs during gameplay. A temporary Java runtime is downloaded only during first-time setup to prepare the game files on your phone."
+            "text": "No Java virtual machine runs during gameplay. A temporary Java 25 runtime is downloaded only during first-time setup to prepare the game files on your phone."
           }
         },
         {
@@ -207,7 +263,7 @@
           "name": "How do I switch accounts or change my name?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Open Options > Skin Customization and tap the Account row (Account: <Name>) to open the Accounts screen, where you can add or switch Microsoft, Ely.by, or offline profiles."
+            "text": "Open Options > Online and tap Accounts (<SelectedAccount>) to open the Accounts screen, where you can add or switch Microsoft, Ely.by, or offline profiles."
           }
         },
         {
@@ -255,7 +311,7 @@
           "name": "How do I change my skin or cape?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Open Options > Skin Customization, switch to Skins or Capes, and import a PNG file from your phone. Local files are saved in minecraft/wardrobe/ as {PlayerName}_skin.png and {PlayerName}_cape.png."
+            "text": "Open Options > Skin Customization > Wardrobe, use Import Skin or Import Cape to pick a PNG file from your phone, and switch between classic or slim models. Local files are saved in minecraft/wardrobe/ as {PlayerName}_skin.png and {PlayerName}_cape.png."
           }
         },
         {
@@ -287,14 +343,15 @@
           "name": "Is this an official app?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. RTLauncher is an unofficial community project based on Starling and Horizon, and is not approved by or associated with Mojang or Microsoft."
+            "text": "No. RTLauncher is an unofficial community project, and is not approved by or associated with Mojang or Microsoft."
           }
         }
       ]
     }
   ]
 }
-    </script>  
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
@@ -319,7 +376,27 @@
             <li>Architectures: arm64-v8a (primary), armeabi-v7a, x86_64, x86</li>
             <li>Graphics: Vulkan required on arm64-v8a; OpenGL ES option on other ABIs</li>
             <li>Free storage: About 1.5–2 GB</li>
+            <li>License: MIT License</li>
           </ul>
+        </section>
+        <section id="gallery">
+          <h2>Gallery</h2>
+          <figure>
+            <img src="/images/gallary/Loading_Screen.jpg" alt="RTLauncher loading screen on Android" width="2400" height="1080" />
+            <figcaption>Loading Screen</figcaption>
+          </figure>
+          <figure>
+            <img src="/images/gallary/Tittle_Screen.jpg" alt="RTLauncher title screen running Minecraft: Java Edition 26.3 on Android" width="2400" height="1080" />
+            <figcaption>Tittle Screen</figcaption>
+          </figure>
+          <figure>
+            <img src="/images/gallary/Controls_Editor.jpg" alt="RTLauncher native Android touch Controls Editor" width="2400" height="1080" />
+            <figcaption>Controls Editor</figcaption>
+          </figure>
+          <figure>
+            <img src="/images/gallary/Tittle_Screen_but_Unique_Dark.jpg" alt="RTLauncher dark theme title screen on Android" width="2400" height="1080" />
+            <figcaption>Tittle Screen but Unique Dark</figcaption>
+          </figure>
         </section>
         <section>
           <h2>FAQ</h2>
@@ -328,7 +405,7 @@
         <h3>Does it use Java at all?</h3>
         <p>No Java virtual machine runs during gameplay. A temporary Java 25 runtime is downloaded only during first-time setup to prepare the game files on your phone.</p>
         <h3>How do I switch accounts or change my name?</h3>
-        <p>Open Options &gt; Skin Customization and tap the Account row (Account: &lt;Name&gt;) to open the Accounts screen, where you can add or switch Microsoft, Ely.by, or offline profiles.</p>
+        <p>Open Options &gt; Online and tap Accounts (&lt;SelectedAccount&gt;) to open the Accounts screen, where you can add or switch Microsoft, Ely.by, or offline profiles.</p>
         <h3>Where are my worlds, shader packs, resource packs, and controls saved?</h3>
         <p>In shared storage (when storage permission is granted): worlds in minecraft/worlds/, shader packs in minecraft/shaderpacks/, resource packs in minecraft/resourcepacks/, skins and capes in minecraft/wardrobe/, screenshots in minecraft/screenshots/, and touch presets in config/controls/.</p>
         <h3>How do I import a shader pack or resource pack?</h3>
@@ -340,7 +417,7 @@
         <h3>Are shader packs slow?</h3>
         <p>Performance depends on your GPU, driver, and chosen shader pack. Try the Auto profile, lower shader resolution, or set an FPS limit in Video Settings &gt; Shader Packs.</p>
         <h3>How do I change my skin or cape?</h3>
-        <p>Open Options &gt; Skin Customization, switch to Skins or Capes, and import a PNG file from your phone. Local files are saved in minecraft/wardrobe/ as {PlayerName}_skin.png and {PlayerName}_cape.png.</p>
+        <p>Open Options &gt; Skin Customization &gt; Wardrobe, use Import Skin or Import Cape to pick a PNG file from your phone, and switch between classic or slim models. Local files are saved in minecraft/wardrobe/ as {PlayerName}_skin.png and {PlayerName}_cape.png.</p>
         <h3>Why did Android refuse to install an update over an older build?</h3>
         <p>Older versions used different package IDs (com.starexx.minecraft and live.starexx.rt). Current builds use live.starexx with the same release signing key, so future live.starexx updates install in place. Your shared storage files remain untouched.</p>
         <h3>What should I do if the game crashes or won&#x27;t start?</h3>
@@ -348,10 +425,19 @@
         <h3>Which APK should I download?</h3>
         <p>Most modern phones use arm64-v8a. Builds for armeabi-v7a, x86_64, and x86 are also published on the Releases page.</p>
         <h3>Is this an official app?</h3>
-        <p>No. RTLauncher is an unofficial community project based on Starling and Horizon, and is not approved by or associated with Mojang or Microsoft.</p>
+        <p>No. RTLauncher is an unofficial community project, and is not approved by or associated with Mojang or Microsoft.</p>
+        </section>
+        <section>
+          <h2>Creator &amp; Contact</h2>
+          <ul>
+            <li>Ankit Mehta (realstarexx) — <a href="https://github.com/realstarexx">GitHub</a></li>
+            <li>Telegram — <a href="https://t.me/RealStarexx">@RealStarexx</a></li>
+            <li>Instagram — <a href="https://instagram.com/ironyholic">@ironyholic</a></li>
+          </ul>
         </section>
         <footer>
           <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. RTLauncher contains no Minecraft code, assets, or data.</p>
+          <p>This website is licensed under the MIT License.</p>
         </footer>
       </main>
     </noscript>

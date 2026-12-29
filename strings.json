@@ -11,7 +11,6 @@
     "apiBase": "https://api.github.com/repos/RTLauncher/android/",
     "releasesUrl": "https://github.com/RTLauncher/android/releases",
     "issuesUrl": "https://github.com/RTLauncher/android/issues",
-    "starlingUrl": "https://github.com/starling-client/starling",
     "horizonUrl": "https://github.com/ludovic111/horizon",
     "rtLauncherUrl": "https://github.com/RTLauncher",
     "maintainerUrl": "https://github.com/realstarexx"
@@ -40,7 +39,8 @@
       "help": "FAQ",
       "build": "Build from source",
       "releases": "Releases",
-      "commits": "Commits"
+      "commits": "Commits",
+      "gallery": "Gallery"
     }
   },
   "home": {
@@ -70,17 +70,15 @@
     "headline": "Compiled natively in Rust for Android.",
     "paragraph1": "RTLauncher compiles directly to native Android machine code and renders with Vulkan instead of running Minecraft on a Java virtual machine. First-time asset preparation uses a temporary Java 25 runtime once to unpack official game files on the device; gameplay itself runs natively in Rust.",
     "paragraph2Brand": "RTLauncher",
-    "paragraph2AfterBrand": " is maintained by ",
+    "paragraph2AfterBrand": " is a ",
+    "paragraph2HorizonClient": "Horizon Client",
+    "paragraph2AfterHorizon": " created by ",
     "paragraph2Maintainer": "Ankit Mehta",
-    "paragraph2AfterMaintainer": " and is based on ",
-    "paragraph2Starling": "Starling",
-    "paragraph2Middle": ", which is a fork of ",
-    "paragraph2Horizon": "Horizon",
     "paragraph2Suffix": ".",
     "stat1Label": "Package ID",
     "stat1Value": "live.starexx",
     "stat2Label": "License",
-    "stat2Value": "PolyForm Shield + Starling Additional Terms 1.0 (Horizon: MIT)",
+    "stat2Value": "MIT License",
     "imageAlt": "Android smartphone displaying a voxel meadow world on a desk",
     "imageFallback": "Native Android client preview"
   },
@@ -191,7 +189,7 @@
         "title": "How RTLauncher works",
         "summary": "A native Rust client wrapped in a thin Android host, keeping gameplay off the JVM while using Android views for touch controls and dialogs.",
         "steps": [
-          "The game engine (crates/android/, Cargo package horizon-client) compiles via cargo-ndk into libhorizon_android.so and runs inside Android's GameActivity (live.starexx).",
+          "The game engine (crates/android/) compiles via cargo-ndk into libhorizon_android.so and runs inside Android's GameActivity (live.starexx).",
           "Graphics render directly through Vulkan on arm64-v8a (with custom GPU driver support via libadrenotools where available). Other ABIs allow choosing Auto, Vulkan, or OpenGL ES in Telemetry.",
           "On first setup, horizon-prepare uses a temporary Java 25 runtime downloaded to app storage to unpack official Minecraft 26.3 assets once. No JVM runs while playing.",
           "Touch controls draw in a native Android ControlsOverlayView sub-window above the Vulkan surface using the system font, so controls stay crisp and never double-draw inside the Control Editor.",
@@ -207,7 +205,7 @@
           "Microsoft login uses a device code flow: open the link shown on screen, enter the code in your browser, and wait for RTLauncher to finish verifying Minecraft: Java Edition ownership.",
           "Official Mojang game file downloads and online-mode multiplayer servers require a Microsoft account that owns Java Edition.",
           "For Ely.by or offline profiles, enter your credentials or player name and tap Add profile. You can return to account type selection with Back.",
-          "To add or switch accounts later, open Options > Skin Customization and select your current account row (Account: <Name>)."
+          "To add or switch accounts later, open Options > Online and tap Accounts (<SelectedAccount>)."
         ]
       },
       {
@@ -221,7 +219,7 @@
           "Assign raw keyboard, mouse, or special input mappings (F3, T, W, SPACE, MOUSE_LEFT, GUI, VIRTUAL_MOUSE, etc.). Both unprefixed (ESCAPE) and KEY_-prefixed (KEY_ESCAPE) names are accepted.",
           "Pick HEX fill/stroke colors and corner radius, or select a custom PNG image from device storage (when an image is set, fill color, text, and stroke are hidden).",
           "For joysticks, toggle Floating to hide the stick until you drag anywhere on the left half of the screen. Pushing past the outer circle edge triggers Auto Sprint; a hard upward push engages Forward Lock when enabled.",
-          "Presets are saved inside config/controls/<name>.json (with the selected preset recorded in config/controls/active.txt). Use Fetch default to pull the latest controls/default.json from the repository."
+          "Presets are saved inside config/controls/<name>.json (active preset recorded in config/controls/active.txt). General touch settings live in config/settings.json and controller settings in config/controls/controller/controller.txt. Use Fetch default to pull the latest controls/default.json from the repository."
         ]
       },
       {
@@ -240,7 +238,7 @@
         "title": "Changing skins & capes",
         "summary": "Import classic or slim skin PNGs and capes directly from your phone.",
         "steps": [
-          "Open Options > Skin Customization to access the wardrobe and switch between Skins and Capes tabs.",
+          "Open Options > Skin Customization and tap Wardrobe at the bottom to access the 3D skin preview, skin model selector, Skins, Capes, and Ely.by Skins.",
           "Tap Import to select a PNG skin or cape from your device storage. Choose the classic (4px arms) or slim (3px arms) model as needed.",
           "Local skins and capes are stored in minecraft/wardrobe/ as {PlayerName}_skin.png and {PlayerName}_cape.png, and 3D skin layers are enabled by default.",
           "If signed in with a Microsoft or Ely.by account, you can also load owned account capes or sync skin changes from the wardrobe."
@@ -252,7 +250,7 @@
         "summary": "Key repository locations and checks for contributors modifying RTLauncher.",
         "steps": [
           "Clone the repository and read AGENTS/index.md and AGENTS/tree.md before editing so you follow the current crate layout.",
-          "The main Rust client lives in crates/android/ (its Cargo package name remains horizon-client so horizon_client:: imports and crate::android do not collide). Starexx modules live in crates/android/src/game/starexx/, accounts in crates/starexx-account/, and the catalog in crates/starexx-catalog/.",
+          "The main Rust client lives in crates/android/. Starexx modules live in crates/android/src/game/starexx/, accounts in crates/starexx-account/, and the catalog in crates/starexx-catalog/.",
           "Android Java activities and views live in packaging/android/java/live/starexx/ (MainActivity, GameActivity, ControlEditorActivity, ControlsOverlayView, Md2Dialog, TelemetryActivity, etc.). Use Md2Dialog for dialogs and system sans-serif fonts in Android views.",
           "Whenever you add or rename a native method in Java, update the matching Java_live_starexx_* export in crates/android/src/android_lib.rs.",
           "If you change crates/android/ paths or assets, verify Cargo.toml, crates/horizon-mod-api-gen/, crates/horizon-client-core/src/lang.rs, and crates/horizon-client-render/src/hud.rs stay in sync.",
@@ -307,7 +305,7 @@
       { "term": "Graphics", "value": "Vulkan required on arm64-v8a; optional on other ABIs (OpenGL ES selectable in Telemetry)" },
       { "term": "Free storage", "value": "About 1.5–2 GB" },
       { "term": "Runtime", "value": "Native Rust during gameplay (temporary Java 25 runtime only for one-time setup)" },
-      { "term": "License", "value": "PolyForm Shield + Starling Additional Terms 1.0 (Horizon: MIT)" },
+      { "term": "License", "value": "MIT License" },
       { "term": "Price", "value": "Free" }
     ]
   },
@@ -327,7 +325,7 @@
       },
       {
         "question": "How do I switch accounts or change my name?",
-        "answer": "Open Options > Skin Customization and tap the Account row (Account: <Name>) to open the Accounts screen, where you can add or switch Microsoft, Ely.by, or offline profiles."
+        "answer": "Open Options > Online and tap Accounts (<SelectedAccount>) to open the Accounts screen, where you can add or switch Microsoft, Ely.by, or offline profiles."
       },
       {
         "question": "Where are my worlds, shader packs, resource packs, and controls saved?",
@@ -351,7 +349,7 @@
       },
       {
         "question": "How do I change my skin or cape?",
-        "answer": "Open Options > Skin Customization, switch to Skins or Capes, and import a PNG file from your phone. Local files are saved in minecraft/wardrobe/ as {PlayerName}_skin.png and {PlayerName}_cape.png."
+        "answer": "Open Options > Skin Customization > Wardrobe, use Import Skin or Import Cape to pick a PNG file from your phone, and switch between classic or slim models. Local files are saved in minecraft/wardrobe/ as {PlayerName}_skin.png and {PlayerName}_cape.png."
       },
       {
         "question": "Why did Android refuse to install an update over an older build?",
@@ -367,7 +365,7 @@
       },
       {
         "question": "Is this an official app?",
-        "answer": "No. RTLauncher is an unofficial community project based on Starling and Horizon, and is not approved by or associated with Mojang or Microsoft."
+        "answer": "No. RTLauncher is an unofficial community project, and is not approved by or associated with Mojang or Microsoft."
       }
     ]
   },
@@ -424,7 +422,7 @@
   "credits": {
     "eyebrow": "Credits",
     "headline": "Attribution",
-    "subtitle": "RTLauncher builds on the open-source work of Starling, Horizon Android, and Horizon.",
+    "subtitle": "RTLauncher builds on open-source community work.",
     "items": [
       {
         "name": "RTLauncher",
@@ -434,16 +432,16 @@
         "note": "Package live.starexx, main client in crates/android/, native Android touch HUD and control editor, vanilla-style menus, and Md2Dialog UI."
       },
       {
-        "name": "Starling (formerly Horizon Android)",
-        "role": "Upstream Android port",
-        "author": "Co-founded by JuanLuci (Starling) and Vasysik (Horizon Android), and contributors",
-        "url": "https://github.com/starling-client/starling",
-        "note": "PolyForm Shield + Starling Additional Terms 1.0."
+        "name": "Upstream Android port",
+        "role": "Android runtime base",
+        "author": "JuanLuci, Vasysik, and contributors",
+        "url": "https://github.com/RTLauncher/android",
+        "note": "PolyForm Shield + Additional Terms 1.0."
       },
       {
-        "name": "Horizon",
-        "role": "Upstream Minecraft: Java Edition engine in Rust",
-        "author": "Ludovic Marie and the Horizon contributors",
+        "name": "Upstream Rust engine",
+        "role": "Minecraft: Java Edition engine in Rust",
+        "author": "Ludovic Marie and contributors",
         "url": "https://github.com/ludovic111/horizon",
         "note": "MIT License."
       }
@@ -467,11 +465,18 @@
     "darkModeButton": "Dark mode",
     "switchToLightAria": "Switch to light theme",
     "switchToDarkAria": "Switch to dark theme",
-    "attributionPrefix": "Based on ",
-    "attributionStarling": "Starling",
-    "attributionMiddle": " (JuanLuci & Vasysik), a fork of ",
-    "attributionHorizon": "Horizon",
-    "attributionSuffix": " by Ludovic Marie and contributors.",
-    "disclaimer": "Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. RTLauncher contains no Minecraft code, assets, or data."
+    "attributionPrefix": "Open-source project by ",
+    "attributionHorizonClient": "RTLauncher",
+    "attributionMiddle": " and ",
+    "attributionHorizon": "contributors",
+    "attributionSuffix": ".",
+    "disclaimer": "Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. RTLauncher contains no Minecraft code, assets, or data.",
+    "websiteLicense": "This website is licensed under the MIT License."
+  },
+  "gallery": {
+    "eyebrow": "Screenshots",
+    "headline": "Gallery",
+    "subtitle": "Screenshots from RTLauncher on Android.",
+    "loading": "Checking GitHub for latest screenshots…"
   }
 }
