@@ -30,6 +30,7 @@ import {
   ListItemButton,
   ListItemText,
   Paper,
+  Skeleton,
   Stack,
   Tab,
   Tabs,
@@ -40,6 +41,7 @@ import {
   Toolbar,
   Typography,
   createTheme,
+  useMediaQuery,
 } from '@mui/material';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import BugReportIcon from '@mui/icons-material/BugReport';
@@ -569,7 +571,6 @@ const TOP_NAV: readonly {id: ScreenId; label: string}[] = [
   {id: 'docs', label: strings.header.topNav.docs},
   {id: 'requirements', label: strings.header.topNav.requirements},
   {id: 'releases', label: strings.header.topNav.releases},
-  {id: 'gallery', label: strings.header.topNav.gallery},
 ];
 
 const MOBILE_NAV: readonly {id: ScreenId; hash: string; label: string}[] = [
@@ -1004,7 +1005,11 @@ export default function App() {
 
   const [galleryItems, setGalleryItems] = useState<GalleryItem[]>(DEFAULT_GALLERY_ITEMS);
   const [galleryLoading, setGalleryLoading] = useState(false);
+  const [loadedGalleryImages, setLoadedGalleryImages] = useState<Record<string, boolean>>({});
   const [selectedGalleryItem, setSelectedGalleryItem] = useState<GalleryItem | null>(null);
+
+  // Don't mount Tabs on mobile: it measures layout even while hidden (forced reflow)
+  const isDesktop = useMediaQuery(darkTheme.breakpoints.up('md'), {noSsr: true});
 
   const headerRef = useRef<HTMLElement | null>(null);
   const relRequestedRef = useRef(false);
@@ -1112,9 +1117,7 @@ export default function App() {
     try {
       const res = await fetch(GALLERY_API_URL);
       if (!res.ok) return;
-      const payload: unknown = await res.json();
-      if (!Array.isArray(payload)) return;
-      const entries = payload as {
+      const entries = (await res.json()) as {
         name: string;
         type: string;
         download_url: string | null;
@@ -1144,7 +1147,7 @@ export default function App() {
           return {
             name: file.name,
             title: formatGalleryTitle(file.name),
-            url: DEFAULT_GALLERY_ITEMS.some((d) => d.name === file.name) ? `/images/gallary/${file.name}` : safeHref(file.download_url, `/images/gallary/${file.name}`),
+            url: safeHref(file.download_url, `/images/gallary/${file.name}`),
             publishedAt,
           };
         })
@@ -1334,35 +1337,37 @@ export default function App() {
                 <BrandIcon height={32} />
               </Link>
 
-              <Tabs
-                value={TOP_NAV.some((item) => item.id === route.screen) ? route.screen : false}
-                onChange={(_, value: ScreenId) => {
-                  setMenuOpen(false);
-                  const target = `#${value}`;
-                  if (window.location.hash !== target) {
-                    window.location.hash = target;
-                  } else {
-                    applyRoute(parseHash());
-                  }
-                }}
-                aria-label={strings.header.navAriaLabel}
-                sx={{
-                  display: {xs: 'none', md: 'flex'},
-                  minHeight: 64,
-                  '& .MuiTab-root': {minHeight: 64},
-                }}
-              >
-                {TOP_NAV.map((item) => (
-                  <Tab
-                    key={item.id}
-                    value={item.id}
-                    label={item.label}
-                    component="a"
-                    href={`#${item.id}`}
-                    onClick={navigate(`#${item.id}`)}
-                  />
-                ))}
-              </Tabs>
+              {isDesktop && (
+                <Tabs
+                  value={TOP_NAV.some((item) => item.id === route.screen) ? route.screen : false}
+                  onChange={(_, value: ScreenId) => {
+                    setMenuOpen(false);
+                    const target = `#${value}`;
+                    if (window.location.hash !== target) {
+                      window.location.hash = target;
+                    } else {
+                      applyRoute(parseHash());
+                    }
+                  }}
+                  aria-label={strings.header.navAriaLabel}
+                  sx={{
+                    display: {xs: 'none', md: 'flex'},
+                    minHeight: 64,
+                    '& .MuiTab-root': {minHeight: 64},
+                  }}
+                >
+                  {TOP_NAV.map((item) => (
+                    <Tab
+                      key={item.id}
+                      value={item.id}
+                      label={item.label}
+                      component="a"
+                      href={`#${item.id}`}
+                      onClick={navigate(`#${item.id}`)}
+                    />
+                  ))}
+                </Tabs>
+              )}
 
               <Stack direction="row" spacing={1} sx={{alignItems: 'center', flexShrink: 0}}>
                 <Button variant="contained" href="#releases" onClick={navigate('#releases')}>
@@ -1375,7 +1380,7 @@ export default function App() {
                   aria-expanded={menuOpen}
                   aria-controls="expanded-header-menu"
                   sx={{
-                    display: {xs: 'inline-flex', md: 'none'},
+                    display: 'inline-flex',
                     position: 'relative',
                     width: 40,
                     height: 40,
@@ -1403,14 +1408,14 @@ export default function App() {
           </Container>
         </AppBar>
 
-        {/* Full-height subtly animated M2 mobile header menu overlay */}
+        {/* Full-height subtly animated M2 header menu overlay (contains menu-only Gallery link) */}
         <Box
           id="expanded-header-menu"
           component="nav"
           aria-label={strings.header.mobileNavAriaLabel}
           aria-hidden={!menuOpen}
           sx={{
-            display: {xs: 'block', md: 'none'},
+            display: 'block',
             position: 'fixed',
             inset: 0,
             pt: '64px',
@@ -2232,24 +2237,21 @@ export default function App() {
                 </Stack>
               </Box>
 
+              {((relLoading && !releases) || (comLoading && commits.length === 0)) ? (
+                <Box
+                  aria-live="polite"
+                  sx={{
+                    py: 12,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <CircularProgress size={32} />
+                </Box>
+              ) : (
+                <>
               <Box aria-live="polite">
-                {relLoading && (
-                  <Paper
-                    elevation={1}
-                    sx={{
-                      borderRadius: 1,
-                      p: 3,
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 2,
-                    }}
-                  >
-                    <CircularProgress size={20} />
-                    <Typography variant="body2" color="text.secondary">
-                      {strings.releases.loading}
-                    </Typography>
-                  </Paper>
-                )}
 
                 {!relLoading && relError && (
                   <Alert
@@ -2331,15 +2333,43 @@ export default function App() {
                               p: {xs: 2.5, sm: 3},
                             }}
                           >
-                            <Typography variant="overline" color="text.secondary" sx={{display: 'block'}}>
-                              {strings.releases.latestLabel}
-                            </Typography>
+                            <Stack direction="row" spacing={1} useFlexGap sx={{mb: 1.25, flexWrap: 'wrap', alignItems: 'center'}}>
+                              <Chip
+                                label={strings.releases.latestLabel}
+                                size="small"
+                                sx={{
+                                  height: 24,
+                                  borderRadius: 1,
+                                  border: 'none',
+                                  bgcolor: 'rgba(74, 222, 128, 0.14)',
+                                  color: '#4ADE80',
+                                  fontWeight: 500,
+                                  fontSize: '0.75rem',
+                                  letterSpacing: '0.03em',
+                                }}
+                              />
+                              {latest.prerelease && (
+                                <Chip
+                                  label={strings.releases.prereleaseLabel}
+                                  size="small"
+                                  sx={{
+                                    height: 24,
+                                    borderRadius: 1,
+                                    border: 'none',
+                                    bgcolor: 'rgba(232, 121, 249, 0.14)',
+                                    color: '#E879F9',
+                                    fontWeight: 500,
+                                    fontSize: '0.75rem',
+                                    letterSpacing: '0.03em',
+                                  }}
+                                />
+                              )}
+                            </Stack>
                             <Typography variant="h5" component="h2" sx={{fontWeight: 500, overflowWrap: 'anywhere'}}>
                               {latest.name || latest.tag_name}
                             </Typography>
                             <Typography variant="caption" color="text.secondary" sx={{display: 'block', mt: 0.5, fontVariantNumeric: 'tabular-nums'}}>
                               <span title={formatDate(latestDateStr)}>{formatRelativeTime(latestDateStr)}</span>
-                              {latest.prerelease ? ` · ${strings.releases.prereleaseLabel}` : ''}
                             </Typography>
 
                             {latest.body && latest.body.trim().length > 0 && (
@@ -2373,14 +2403,29 @@ export default function App() {
                                       }}
                                     >
                                       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                                        <Stack direction="row" spacing={1.25} useFlexGap sx={{alignItems: 'baseline', flexWrap: 'wrap'}}>
+                                        <Stack direction="row" spacing={1.25} useFlexGap sx={{alignItems: 'center', flexWrap: 'wrap'}}>
                                           <Typography variant="subtitle2" component="h2">
                                             {rel.name || rel.tag_name}
                                           </Typography>
                                           <Typography variant="caption" color="text.secondary" sx={{fontVariantNumeric: 'tabular-nums'}}>
                                             <span title={formatDate(relDateStr)}>{formatRelativeTime(relDateStr)}</span>
-                                            {rel.prerelease ? ` · ${strings.releases.prereleaseLabel}` : ''}
                                           </Typography>
+                                          {rel.prerelease && (
+                                            <Chip
+                                              label={strings.releases.prereleaseLabel}
+                                              size="small"
+                                              sx={{
+                                                height: 22,
+                                                borderRadius: 1,
+                                                border: 'none',
+                                                bgcolor: 'rgba(232, 121, 249, 0.14)',
+                                                color: '#E879F9',
+                                                fontWeight: 500,
+                                                fontSize: '0.7rem',
+                                                letterSpacing: '0.03em',
+                                              }}
+                                            />
+                                          )}
                                         </Stack>
                                       </AccordionSummary>
                                       <AccordionDetails sx={{pt: 0}}>
@@ -2487,13 +2532,17 @@ export default function App() {
                     </Paper>
                   )}
 
-                  {comLoading && (
-                    <Paper elevation={1} sx={{borderRadius: 1, p: 3, display: 'flex', alignItems: 'center', gap: 2}}>
-                      <CircularProgress size={18} />
-                      <Typography variant="body2" color="text.secondary">
-                        {strings.commits.loading}
-                      </Typography>
-                    </Paper>
+                  {comLoading && commits.length > 0 && (
+                    <Box
+                      sx={{
+                        py: 3,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <CircularProgress size={24} />
+                    </Box>
                   )}
 
                   {comError && (
@@ -2515,10 +2564,12 @@ export default function App() {
                   </Box>
                 )}
               </Box>
+                </>
+              )}
             </Container>
           )}
 
-          {/* ================= GALLERY SCREEN ================= */}
+          {/* ================= GALLERY SCREEN (MENU ONLY) ================= */}
           {route.screen === 'gallery' && (
             <Container component="section" maxWidth="lg" sx={{py: {xs: 6, sm: 8}}}>
               <Box sx={{maxWidth: '64ch', mb: 4}}>
@@ -2533,41 +2584,77 @@ export default function App() {
                 </Typography>
               </Box>
 
-              {galleryLoading && (
-                <Paper elevation={1} sx={{borderRadius: 1, p: 3, mb: 3, display: 'flex', alignItems: 'center', gap: 2}}>
-                  <CircularProgress size={18} />
-                  <Typography variant="body2" color="text.secondary">
-                    {strings.gallery.loading}
-                  </Typography>
-                </Paper>
-              )}
-
               <Grid container spacing={2}>
-                {galleryItems.map((item) => (
-                  <Grid key={item.name} size={{xs: 12, sm: 6}}>
-                    <Card elevation={1} sx={{height: '100%', borderRadius: 1, overflow: 'hidden'}}>
-                      <CardActionArea
-                        onClick={() => setSelectedGalleryItem(item)}
-                        aria-label={`Open ${item.title}`}
-                        sx={{height: '100%', display: 'block'}}
-                      >
-                        <Box
-                          component="img"
-                          src={item.url}
-                          alt={`${item.title} — RTLauncher screenshot`}
-                          loading="lazy"
-                          sx={{
-                            width: '100%',
-                            aspectRatio: '16 / 9',
-                            objectFit: 'cover',
-                            display: 'block',
-                            bgcolor: PALETTE.bg,
-                          }}
-                        />
-                      </CardActionArea>
-                    </Card>
-                  </Grid>
-                ))}
+                {galleryLoading
+                  ? [0, 1, 2, 3].map((idx) => (
+                      <Grid key={`gallery-skeleton-${idx}`} size={{xs: 12, sm: 6}}>
+                        <Card elevation={1} sx={{borderRadius: 1, overflow: 'hidden'}}>
+                          <Skeleton
+                            variant="rectangular"
+                            animation="wave"
+                            sx={{
+                              width: '100%',
+                              height: 'auto',
+                              aspectRatio: '16 / 9',
+                              bgcolor: PALETTE.surface2,
+                            }}
+                          />
+                        </Card>
+                      </Grid>
+                    ))
+                  : galleryItems.map((item) => {
+                      const isLoaded = Boolean(loadedGalleryImages[item.url]);
+                      return (
+                        <Grid key={item.name} size={{xs: 12, sm: 6}}>
+                          <Card elevation={1} sx={{height: '100%', borderRadius: 1, overflow: 'hidden'}}>
+                            <CardActionArea
+                              onClick={() => setSelectedGalleryItem(item)}
+                              aria-label={`Open ${item.title}`}
+                              sx={{height: '100%', display: 'block', position: 'relative', aspectRatio: '16 / 9'}}
+                            >
+                              {!isLoaded && (
+                                <Skeleton
+                                  variant="rectangular"
+                                  animation="wave"
+                                  sx={{
+                                    position: 'absolute',
+                                    inset: 0,
+                                    width: '100%',
+                                    height: '100%',
+                                    bgcolor: PALETTE.surface2,
+                                  }}
+                                />
+                              )}
+                              <Box
+                                component="img"
+                                src={item.url}
+                                alt={`${item.title} — RTLauncher screenshot`}
+                                loading="lazy"
+                                onLoad={() =>
+                                  setLoadedGalleryImages((prev) =>
+                                    prev[item.url] ? prev : {...prev, [item.url]: true}
+                                  )
+                                }
+                                onError={() =>
+                                  setLoadedGalleryImages((prev) =>
+                                    prev[item.url] ? prev : {...prev, [item.url]: true}
+                                  )
+                                }
+                                sx={{
+                                  width: '100%',
+                                  height: '100%',
+                                  objectFit: 'cover',
+                                  display: 'block',
+                                  bgcolor: PALETTE.bg,
+                                  opacity: isLoaded ? 1 : 0,
+                                  transition: 'opacity 240ms ease',
+                                }}
+                              />
+                            </CardActionArea>
+                          </Card>
+                        </Grid>
+                      );
+                    })}
               </Grid>
             </Container>
           )}

@@ -5,6 +5,7 @@ import {defineConfig} from 'vite';
 export default defineConfig({
   base: '/',
   plugins: [react()],
+  ssr: {noExternal: [/^@mui\//]},
   resolve: {
     dedupe: ['react', 'react-dom'],
     alias: {

@@ -5,14 +5,16 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "node scripts/sync-gallery.mjs && vite build",
+    "build": "node scripts/sync-gallery.mjs && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "preview": "vite preview",
     "lint": "tsc --noEmit",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist dist-ssr"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
+    "@fontsource/jetbrains-mono": "^6.0.2",
+    "@fontsource/roboto": "^6.0.1",
     "@mui/icons-material": "^9.6.0",
     "@mui/material": "^9.6.0",
     "react": "^19.0.1",
