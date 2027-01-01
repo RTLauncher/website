@@ -34,7 +34,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import ChecklistIcon from '@mui/icons-material/Checklist';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
+import HelpIcon from '@mui/icons-material/Help';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import SearchIcon from '@mui/icons-material/Search';
 import {WIKI_ARTICLES} from './data/wikiArticles.ts';
@@ -162,7 +162,7 @@ export default function WikiView({
               <CardActionArea onClick={() => onSelectSlug('faq')} sx={{height: '100%', p: 0.5}}>
                 <CardContent>
                   <Stack direction="row" spacing={1.5} sx={{alignItems: 'center', mb: 1}}>
-                    <HelpOutlineIcon sx={{color: palette.accent}} />
+                    <HelpIcon sx={{color: palette.accent}} />
                     <Typography variant="h6" sx={{fontWeight: 600}}>
                       FAQ ({strings.help.items.length} answers)
                     </Typography>
