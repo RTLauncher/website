@@ -26,19 +26,13 @@
       "docs": "Docs",
       "requirements": "Requirements",
       "releases": "Releases",
+      "commits": "Commits",
       "gallery": "Gallery"
     },
     "mobileNav": {
       "home": "Home",
-      "about": "About",
-      "aboutGroup": "On Home",
-      "stuff": "Features",
-      "stuffGroup": "On Home",
       "docs": "Docs",
-      "install": "Install Checklist",
       "requirements": "Requirements",
-      "help": "FAQ",
-      "build": "Build from source",
       "releases": "Releases",
       "commits": "Commits",
       "gallery": "Gallery"
@@ -153,21 +147,15 @@
     ]
   },
   "explore": {
-    "headline": "Getting started",
-    "description": "Browse the unified Docs forum for player setup, controls, FAQ, and 100 technical developer reference topics.",
+    "headline": "Documentation",
+    "description": "Read detailed guides covering installation, accounts, touch controls, controllers, shaders, mods, troubleshooting, and technical reference for contributors.",
     "primaryCta": "Open Docs",
-    "secondaryCta": "View releases",
-    "openLink": "Open",
+    "openLink": "Read",
     "cards": [
       {
         "hash": "#docs",
-        "title": "Docs & Knowledge Base",
-        "description": "116 forum-style topics covering setup, controls, mods, troubleshooting, Rust crates, builds, and CI."
-      },
-      {
-        "hash": "#install",
-        "title": "Install Checklist",
-        "description": "Step-by-step interactive walkthrough from picking your APK ABI to loading your first world."
+        "title": "Docs & Wiki",
+        "description": "Full essay-style guides covering setup, controls, mods, troubleshooting, Rust crates, builds, and CI."
       },
       {
         "hash": "#requirements",
@@ -423,7 +411,7 @@
       },
       {
         "question": "Where are the technical developer guides?",
-        "answer": "Open Docs in the top navigation and click Devs (or browse Developer Reference categories in the sidebar) to view all 100 technical guides."
+        "answer": "Open Docs and scroll down the left sidebar (or tap Contents on phones) to browse all technical reference sections covering architecture, builds, modding, updater/CDN, diagnostics, and CI."
       },
       {
         "question": "Is this an official app?",
@@ -445,12 +433,9 @@
     "secondaryCta": "Browse recent commits"
   },
   "releases": {
-    "eyebrow": "Downloads & Activity",
+    "eyebrow": "Downloads",
     "headline": "Releases",
-    "subtitle": "APK builds for arm64-v8a, armeabi-v7a, x86_64, and x86 alongside recent repository commits.",
-    "onThisPageLabel": "On this page",
-    "releasesLink": "APK releases",
-    "commitsLink": "Recent commits",
+    "subtitle": "APK builds for arm64-v8a, armeabi-v7a, x86_64, and x86.",
     "loading": "Loading releases from GitHub…",
     "errorPrefix": "Could not load releases from GitHub. Try again later, or ",
     "errorLinkText": "open the releases page",

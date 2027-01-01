@@ -48,7 +48,6 @@ import BugReportIcon from '@mui/icons-material/BugReport';
 import CheckIcon from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
 import CodeIcon from '@mui/icons-material/Code';
-import CommitIcon from '@mui/icons-material/Commit';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import DownloadIcon from '@mui/icons-material/Download';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -56,7 +55,6 @@ import GitHubIcon from '@mui/icons-material/GitHub';
 import HelpIcon from '@mui/icons-material/Help';
 import InstagramIcon from '@mui/icons-material/Instagram';
 import MenuIcon from '@mui/icons-material/Menu';
-import NewReleasesIcon from '@mui/icons-material/NewReleases';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import PaletteIcon from '@mui/icons-material/Palette';
 import PersonIcon from '@mui/icons-material/Person';
@@ -478,7 +476,7 @@ const GALLERY_PATH = 'public/images/gallary';
 const GALLERY_API_URL = `https://api.github.com/repos/${GALLERY_REPO}/contents/${GALLERY_PATH}`;
 const GALLERY_COMMITS_URL = `https://api.github.com/repos/${GALLERY_REPO}/commits`;
 
-type ScreenId = 'home' | 'docs' | 'requirements' | 'releases' | 'gallery';
+type ScreenId = 'home' | 'docs' | 'requirements' | 'releases' | 'commits' | 'gallery';
 type StuffCategory = 'play' | 'controls' | 'visuals';
 
 interface GalleryItem {
@@ -556,7 +554,7 @@ const STUFF_META: Record<string, StuffMeta> = {
   telemetry: {category: 'play', IconComponent: BugReportIcon},
 };
 
-const SCREEN_IDS: readonly ScreenId[] = ['home', 'docs', 'requirements', 'releases', 'gallery'];
+const SCREEN_IDS: readonly ScreenId[] = ['home', 'docs', 'requirements', 'releases', 'commits', 'gallery'];
 
 const HOME_ANCHORS = new Set(['about', 'stuff']);
 const DOCS_ANCHORS = new Set([
@@ -566,13 +564,14 @@ const DOCS_ANCHORS = new Set([
   'help',
   ...strings.docs.guides.map((g) => g.id),
 ]);
-const RELEASES_ANCHORS = new Set(['commits']);
 
 const TOP_NAV: readonly {id: ScreenId; label: string}[] = [
   {id: 'home', label: strings.header.topNav.home},
   {id: 'docs', label: strings.header.topNav.docs},
   {id: 'requirements', label: strings.header.topNav.requirements},
   {id: 'releases', label: strings.header.topNav.releases},
+  {id: 'commits', label: strings.header.topNav.commits},
+  {id: 'gallery', label: strings.header.topNav.gallery},
 ];
 
 const MOBILE_NAV: readonly {id: ScreenId; hash: string; label: string}[] = [
@@ -580,6 +579,7 @@ const MOBILE_NAV: readonly {id: ScreenId; hash: string; label: string}[] = [
   {id: 'docs', hash: '#docs', label: strings.header.mobileNav.docs},
   {id: 'requirements', hash: '#requirements', label: strings.header.mobileNav.requirements},
   {id: 'releases', hash: '#releases', label: strings.header.mobileNav.releases},
+  {id: 'commits', hash: '#commits', label: strings.header.mobileNav.commits},
   {id: 'gallery', hash: '#gallery', label: strings.header.mobileNav.gallery},
 ];
 
@@ -980,7 +980,7 @@ function parseHash(): {screen: ScreenId; anchor: string | null} {
     return {screen: 'docs', anchor: 'overview'};
   }
   if (raw === 'install') {
-    return {screen: 'docs', anchor: 'install'};
+    return {screen: 'docs', anchor: 'install-apk'};
   }
   if (raw === 'help' || raw === 'faq') {
     return {screen: 'docs', anchor: 'faq'};
@@ -1008,9 +1008,6 @@ function parseHash(): {screen: ScreenId; anchor: string | null} {
   }
   if (DOCS_ANCHORS.has(raw)) {
     return {screen: 'docs', anchor: null};
-  }
-  if (RELEASES_ANCHORS.has(raw)) {
-    return {screen: 'releases', anchor: raw};
   }
   if (raw === 'details') {
     return {screen: 'requirements', anchor: null};
@@ -1256,15 +1253,13 @@ export default function App() {
   }, [applyRoute]);
 
   useEffect(() => {
-    if (route.screen === 'releases') {
-      if (!relRequestedRef.current) {
-        relRequestedRef.current = true;
-        void fetchReleases();
-      }
-      if (!comRequestedRef.current) {
-        comRequestedRef.current = true;
-        void fetchCommits(1);
-      }
+    if (route.screen === 'releases' && !relRequestedRef.current) {
+      relRequestedRef.current = true;
+      void fetchReleases();
+    }
+    if (route.screen === 'commits' && !comRequestedRef.current) {
+      comRequestedRef.current = true;
+      void fetchCommits(1);
     }
     if (route.screen === 'gallery' && !galleryRequestedRef.current) {
       galleryRequestedRef.current = true;
@@ -1375,8 +1370,8 @@ export default function App() {
             transition: 'box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1)',
           }}
         >
-          <Container maxWidth="lg" sx={{px: {xs: 2, sm: 3}}}>
-            <Toolbar disableGutters sx={{minHeight: 64, justifyContent: 'space-between', gap: 2}}>
+          <Container maxWidth="lg" sx={{px: {xs: 1.5, sm: 3}}}>
+            <Toolbar disableGutters sx={{minHeight: 64, justifyContent: 'space-between', gap: {xs: 1, md: 2}}}>
               <Link
                 href="#home"
                 onClick={navigate('#home')}
@@ -1384,7 +1379,7 @@ export default function App() {
                 underline="none"
                 sx={{display: 'inline-flex', alignItems: 'center', flexShrink: 0}}
               >
-                <BrandIcon height={32} />
+                <BrandIcon height={30} />
               </Link>
 
               {isDesktop && (
@@ -1403,7 +1398,12 @@ export default function App() {
                   sx={{
                     display: {xs: 'none', md: 'flex'},
                     minHeight: 64,
-                    '& .MuiTab-root': {minHeight: 64},
+                    '& .MuiTab-root': {
+                      minHeight: 64,
+                      minWidth: 0,
+                      px: {md: 1.25, lg: 1.75},
+                      fontSize: {md: '0.78rem', lg: '0.82rem'},
+                    },
                   }}
                 >
                   {TOP_NAV.map((item) => (
@@ -1419,8 +1419,17 @@ export default function App() {
                 </Tabs>
               )}
 
-              <Stack direction="row" spacing={1} sx={{alignItems: 'center', flexShrink: 0}}>
-                <Button variant="contained" href="#releases" onClick={navigate('#releases')}>
+              <Stack direction="row" spacing={{xs: 0.5, sm: 1}} sx={{alignItems: 'center', flexShrink: 0}}>
+                <Button
+                  variant="contained"
+                  href="#releases"
+                  onClick={navigate('#releases')}
+                  sx={{
+                    px: {xs: 1.5, sm: 2},
+                    py: {xs: 0.65, sm: 0.75},
+                    fontSize: {xs: '0.74rem', sm: '0.8125rem'},
+                  }}
+                >
                   {strings.header.downloadButton}
                 </Button>
                 <IconButton
@@ -1430,7 +1439,7 @@ export default function App() {
                   aria-expanded={menuOpen}
                   aria-controls="expanded-header-menu"
                   sx={{
-                    display: 'inline-flex',
+                    display: {xs: 'inline-flex', md: 'none'},
                     position: 'relative',
                     width: 40,
                     height: 40,
@@ -1458,14 +1467,14 @@ export default function App() {
           </Container>
         </AppBar>
 
-        {/* Full-height subtly animated M2 header menu overlay (contains menu-only Gallery link) */}
+        {/* Mobile-only navigation overlay */}
         <Box
           id="expanded-header-menu"
           component="nav"
           aria-label={strings.header.mobileNavAriaLabel}
           aria-hidden={!menuOpen}
           sx={{
-            display: 'block',
+            display: {xs: 'block', md: 'none'},
             position: 'fixed',
             inset: 0,
             pt: '64px',
@@ -1782,7 +1791,7 @@ export default function App() {
                         {strings.explore.description}
                       </Typography>
                     </Box>
-                    <Stack direction="row" spacing={1.5} useFlexGap sx={{flexWrap: 'wrap', flexShrink: 0}}>
+                    <Box sx={{flexShrink: 0}}>
                       <Button
                         variant="contained"
                         endIcon={<ArrowForwardIcon />}
@@ -1791,22 +1800,14 @@ export default function App() {
                       >
                         {strings.explore.primaryCta}
                       </Button>
-                      <Button
-                        variant="outlined"
-                        startIcon={<NewReleasesIcon />}
-                        href="#releases"
-                        onClick={navigate('#releases')}
-                      >
-                        {strings.explore.secondaryCta}
-                      </Button>
-                    </Stack>
+                    </Box>
                   </Stack>
                 </Paper>
 
                 {/* Outlined Explore Cards */}
                 <Grid container spacing={2} sx={{mt: 2}}>
                   {strings.explore.cards.map((link) => (
-                    <Grid key={link.hash} size={{xs: 12, sm: 4}}>
+                    <Grid key={link.hash} size={{xs: 12, sm: 6}}>
                       <Card variant="outlined" sx={{height: '100%', borderRadius: 1}}>
                         <CardActionArea
                           component="a"
@@ -1848,17 +1849,17 @@ export default function App() {
             </Box>
           )}
 
-          {/* ================= UNIFIED DOCS FORUM SCREEN ================= */}
+          {/* ================= DOCS SCREEN (FULL-WIDTH LEFT SIDEBAR) ================= */}
           {route.screen === 'docs' && (
-            <Container component="section" maxWidth="lg" sx={{py: {xs: 5, sm: 7}}}>
+            <Box component="section">
               <DocsForumView
                 activeSlug={route.anchor}
                 onSelectSlug={(slug) => {
                   window.location.hash = slug ? `#docs/${slug}` : '#docs';
-                  window.scrollTo({top: 0, behavior: 'smooth'});
+                  window.scrollTo({top: 0, behavior: 'instant'});
                 }}
               />
-            </Container>
+            </Box>
           )}
 
           {/* ================= REQUIREMENTS SCREEN ================= */}
@@ -2012,31 +2013,22 @@ export default function App() {
             );
           })()}
 
-          {/* ================= MERGED RELEASES & COMMITS SCREEN ================= */}
+          {/* ================= RELEASES SCREEN ================= */}
           {route.screen === 'releases' && (
-            <Container maxWidth="md" sx={{py: {xs: 6, sm: 8}}}>
+            <Container component="section" maxWidth="md" sx={{py: {xs: 5, sm: 8}, px: {xs: 2, sm: 3}}}>
               <Box sx={{mb: 4}}>
                 <Typography variant="overline" color="text.secondary" gutterBottom sx={{display: 'block'}}>
                   {strings.releases.eyebrow}
                 </Typography>
-                <Typography variant="h3" component="h1" sx={{fontWeight: 500}}>
+                <Typography variant="h3" component="h1" sx={{fontWeight: 500, fontSize: {xs: '2rem', sm: '2.75rem'}}}>
                   {strings.releases.headline}
                 </Typography>
                 <Typography variant="body1" color="text.secondary" sx={{mt: 1}}>
                   {strings.releases.subtitle}
                 </Typography>
-
-                {/* On this page: borderless filled Chip buttons */}
-                <Stack direction="row" spacing={1} useFlexGap sx={{mt: 3, flexWrap: 'wrap', alignItems: 'center'}}>
-                  <Typography variant="body2" color="text.secondary" sx={{mr: 0.5}}>
-                    {strings.releases.onThisPageLabel}
-                  </Typography>
-                  <PageChip label={strings.releases.releasesLink} href="#releases" onClick={navigate('#releases')} />
-                  <PageChip label={strings.releases.commitsLink} href="#commits" onClick={navigate('#commits')} />
-                </Stack>
               </Box>
 
-              {((relLoading && !releases) || (comLoading && commits.length === 0)) ? (
+              {relLoading && !releases ? (
                 <Box
                   aria-live="polite"
                   sx={{
@@ -2260,115 +2252,133 @@ export default function App() {
                     );
                   })()}
               </Box>
-
-              {/* Commits section */}
-              <Divider sx={{mt: 8, mb: 6}} />
-              <Box component="section" id="commits" sx={{scrollMarginTop: 80}}>
-                <Typography variant="overline" color="text.secondary" gutterBottom sx={{display: 'block'}}>
-                  {strings.commits.eyebrow}
-                </Typography>
-                <Typography variant="h4" component="h2" sx={{fontWeight: 500}}>
-                  {strings.commits.headline}
-                </Typography>
-                <Typography variant="body1" color="text.secondary" sx={{mt: 1}}>
-                  {strings.commits.subtitle}
-                </Typography>
-
-                <TextField
-                  fullWidth
-                  type="search"
-                  size="small"
-                  value={comQuery}
-                  onChange={(e) => setComQuery(e.target.value)}
-                  placeholder={strings.commits.searchPlaceholder}
-                  sx={{mt: 3}}
-                  slotProps={{
-                    htmlInput: {'aria-label': strings.commits.searchAriaLabel},
-                    input: {
-                      startAdornment: (
-                        <InputAdornment position="start">
-                          <SearchIcon fontSize="small" />
-                        </InputAdornment>
-                      ),
-                    },
-                  }}
-                />
-
-                <Stack aria-live="polite" spacing={1} sx={{mt: 3}}>
-                  {filteredCommits.map((c) => {
-                    const title = c.commit.message.split('\n')[0];
-                    return (
-                      <Card key={c.sha} elevation={1} sx={{borderRadius: 1}}>
-                        <CardActionArea
-                          component="a"
-                          href={safeHref(c.html_url, REPO_URL)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          sx={{px: {xs: 2.5, sm: 3}, py: 2, display: 'block'}}
-                        >
-                          <Typography variant="body2" sx={{fontWeight: 500, overflowWrap: 'anywhere'}}>
-                            {title}
-                          </Typography>
-                          <Typography variant="caption" color="text.secondary" sx={{fontVariantNumeric: 'tabular-nums'}}>
-                            <Box component="code">{c.sha.slice(0, 7)}</Box>
-                            {' · '}
-                            {c.commit.author.name}
-                            {' · '}
-                            {formatDate(c.commit.author.date)}
-                          </Typography>
-                        </CardActionArea>
-                      </Card>
-                    );
-                  })}
-
-                  {!comLoading && !comError && commits.length > 0 && filteredCommits.length === 0 && (
-                    <Paper elevation={1} sx={{borderRadius: 1, p: 3}}>
-                      <Typography variant="body2" color="text.secondary">
-                        {strings.commits.emptySearchPrefix}
-                        {comQuery.trim()}
-                        {strings.commits.emptySearchSuffix}
-                      </Typography>
-                    </Paper>
-                  )}
-
-                  {comLoading && commits.length > 0 && (
-                    <Box
-                      sx={{
-                        py: 3,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <CircularProgress size={24} />
-                    </Box>
-                  )}
-
-                  {comError && (
-                    <Alert severity="error" sx={{borderRadius: 1}}>
-                      Could not load commits from GitHub. Try again later.
-                    </Alert>
-                  )}
-                </Stack>
-
-                {(comHasMore || comError) && (
-                  <Box sx={{mt: 3}}>
-                    <Button
-                      variant="outlined"
-                      disabled={comLoading}
-                      onClick={() => void fetchCommits(comPage)}
-                    >
-                      {comError ? strings.commits.retryButton : strings.commits.loadMoreButton}
-                    </Button>
-                  </Box>
-                )}
-              </Box>
                 </>
               )}
             </Container>
           )}
 
-          {/* ================= GALLERY SCREEN (MENU ONLY) ================= */}
+          {/* ================= COMMITS SCREEN ================= */}
+          {route.screen === 'commits' && (
+            <Container component="section" maxWidth="md" sx={{py: {xs: 5, sm: 8}, px: {xs: 2, sm: 3}}}>
+              <Box sx={{mb: 4}}>
+                <Typography variant="overline" color="text.secondary" gutterBottom sx={{display: 'block'}}>
+                  {strings.commits.eyebrow}
+                </Typography>
+                <Typography variant="h3" component="h1" sx={{fontWeight: 500, fontSize: {xs: '2rem', sm: '2.75rem'}}}>
+                  {strings.commits.headline}
+                </Typography>
+                <Typography variant="body1" color="text.secondary" sx={{mt: 1}}>
+                  {strings.commits.subtitle}
+                </Typography>
+              </Box>
+
+              <TextField
+                fullWidth
+                type="search"
+                size="small"
+                value={comQuery}
+                onChange={(e) => setComQuery(e.target.value)}
+                placeholder={strings.commits.searchPlaceholder}
+                slotProps={{
+                  htmlInput: {'aria-label': strings.commits.searchAriaLabel},
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <SearchIcon fontSize="small" />
+                      </InputAdornment>
+                    ),
+                  },
+                }}
+              />
+
+              {comLoading && commits.length === 0 ? (
+                <Box
+                  aria-live="polite"
+                  sx={{
+                    py: 12,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <CircularProgress size={32} />
+                </Box>
+              ) : (
+                <>
+                  <Stack aria-live="polite" spacing={1} sx={{mt: 3}}>
+                    {filteredCommits.map((c) => {
+                      const title = c.commit.message.split('\n')[0];
+                      return (
+                        <Card key={c.sha} elevation={1} sx={{borderRadius: 1}}>
+                          <CardActionArea
+                            component="a"
+                            href={safeHref(c.html_url, REPO_URL)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            sx={{px: {xs: 2, sm: 3}, py: 2, display: 'block'}}
+                          >
+                            <Typography variant="body2" sx={{fontWeight: 500, overflowWrap: 'anywhere'}}>
+                              {title}
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary" sx={{fontVariantNumeric: 'tabular-nums'}}>
+                              <Box component="code">{c.sha.slice(0, 7)}</Box>
+                              {' · '}
+                              {c.commit.author.name}
+                              {' · '}
+                              {formatDate(c.commit.author.date)}
+                            </Typography>
+                          </CardActionArea>
+                        </Card>
+                      );
+                    })}
+
+                    {!comLoading && !comError && commits.length > 0 && filteredCommits.length === 0 && (
+                      <Paper elevation={1} sx={{borderRadius: 1, p: 3}}>
+                        <Typography variant="body2" color="text.secondary">
+                          {strings.commits.emptySearchPrefix}
+                          {comQuery.trim()}
+                          {strings.commits.emptySearchSuffix}
+                        </Typography>
+                      </Paper>
+                    )}
+
+                    {comLoading && commits.length > 0 && (
+                      <Box
+                        sx={{
+                          py: 3,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        <CircularProgress size={24} />
+                      </Box>
+                    )}
+
+                    {comError && (
+                      <Alert severity="error" sx={{borderRadius: 1}}>
+                        Could not load commits from GitHub. Try again later.
+                      </Alert>
+                    )}
+                  </Stack>
+
+                  {(comHasMore || comError) && (
+                    <Box sx={{mt: 3}}>
+                      <Button
+                        variant="outlined"
+                        disabled={comLoading}
+                        onClick={() => void fetchCommits(comPage)}
+                      >
+                        {comError ? strings.commits.retryButton : strings.commits.loadMoreButton}
+                      </Button>
+                    </Box>
+                  )}
+                </>
+              )}
+            </Container>
+          )}
+
+          {/* ================= GALLERY SCREEN ================= */}
           {route.screen === 'gallery' && (
             <Container component="section" maxWidth="lg" sx={{py: {xs: 6, sm: 8}}}>
               <Box sx={{maxWidth: '64ch', mb: 4}}>

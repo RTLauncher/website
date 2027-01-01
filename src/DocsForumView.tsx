@@ -1,48 +1,10 @@
 import React, {useCallback, useMemo, useState} from 'react';
-import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Box,
-  Button,
-  Checkbox,
-  Chip,
-  Divider,
-  FormControlLabel,
-  IconButton,
-  InputAdornment,
-  LinearProgress,
-  List,
-  ListItemButton,
-  ListItemText,
-  Pagination,
-  Paper,
-  Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  TextField,
-  Tooltip,
-  Typography,
-  useMediaQuery,
-} from '@mui/material';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
-import CheckIcon from '@mui/icons-material/Check';
-import ChecklistIcon from '@mui/icons-material/Checklist';
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import HelpIcon from '@mui/icons-material/Help';
-import PushPinIcon from '@mui/icons-material/PushPin';
-import SearchIcon from '@mui/icons-material/Search';
+import {Box, Link, TextField, Typography, useMediaQuery} from '@mui/material';
 import {
   FORUM_CATEGORIES,
   FORUM_THREADS,
   findForumThread,
-  type ForumAudience,
+  type ForumThread,
 } from './data/docsThreads.ts';
 import strings from '../strings.json';
 
@@ -51,63 +13,275 @@ interface DocsForumViewProps {
   onSelectSlug: (slug: string | null) => void;
 }
 
-const SURFACE_BG = '#161616';
-const SURFACE_ELEV = '#1D1D1D';
-const BORDER = '#2F2F2F';
-const TEXT_PRIMARY = '#F5F5F5';
-const TEXT_BODY = '#D0D0D0';
-const TEXT_META = '#B3B3B3';
+const SIDEBAR_WIDTH = 256;
+const BORDER = '#2A2A2A';
+const WELL_BG = '#151515';
+const TEXT_PRIMARY = '#F1F1F1';
+const TEXT_BODY = '#D4D4D4';
+const TEXT_META = '#9E9E9E';
 const ACCENT = '#F0323E';
-const FOCUS_RING = {
-  '&:focus-visible': {
-    outline: `2px solid ${ACCENT}`,
-    outlineOffset: '2px',
-  },
-} as const;
+const LINK_COLOR = '#F46A73';
 
-const PAGE_SIZE = 18;
+function headingId(text: string): string {
+  return (
+    text
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'section'
+  );
+}
+
+/**
+ * Minimal inline Markdown renderer supporting:
+ *   [label](#docs/slug)  — internal doc link
+ *   [label](https://...) — external link (confirmed by App.tsx capture handler)
+ *   `inline code`
+ *   **bold text**
+ */
+function renderInline(
+  text: string,
+  onSelectSlug: (slug: string | null) => void,
+  keyPrefix: string,
+): React.ReactNode[] {
+  const tokenRe = /(\[[^\]]+\]\([^)]+\)|`[^`]+`|\*\*[^*]+\*\*)/g;
+  const parts = text.split(tokenRe);
+  return parts.map((part, idx) => {
+    const key = `${keyPrefix}-${idx}`;
+    if (!part) return null;
+
+    if (part.startsWith('[') && part.includes('](') && part.endsWith(')')) {
+      const splitAt = part.indexOf('](');
+      const label = part.slice(1, splitAt);
+      const href = part.slice(splitAt + 2, -1);
+      if (href.startsWith('#docs/')) {
+        const slug = href.slice(6);
+        return (
+          <Link
+            key={key}
+            href={href}
+            onClick={(e) => {
+              e.preventDefault();
+              onSelectSlug(slug || null);
+            }}
+            sx={{
+              color: LINK_COLOR,
+              textDecoration: 'underline',
+              textDecorationColor: 'rgba(244, 106, 115, 0.45)',
+              textUnderlineOffset: '2px',
+              '&:hover': {color: '#FF8A91', textDecorationColor: '#FF8A91'},
+            }}
+          >
+            {label}
+          </Link>
+        );
+      }
+      if (href.startsWith('#')) {
+        return (
+          <Link
+            key={key}
+            href={href}
+            sx={{
+              color: LINK_COLOR,
+              textDecoration: 'underline',
+              textDecorationColor: 'rgba(244, 106, 115, 0.45)',
+              textUnderlineOffset: '2px',
+              '&:hover': {color: '#FF8A91', textDecorationColor: '#FF8A91'},
+            }}
+          >
+            {label}
+          </Link>
+        );
+      }
+      if (href.startsWith('https://') || href.startsWith('http://')) {
+        return (
+          <Link
+            key={key}
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            sx={{
+              color: LINK_COLOR,
+              textDecoration: 'underline',
+              textDecorationColor: 'rgba(244, 106, 115, 0.45)',
+              textUnderlineOffset: '2px',
+              '&:hover': {color: '#FF8A91', textDecorationColor: '#FF8A91'},
+            }}
+          >
+            {label}
+          </Link>
+        );
+      }
+    }
+
+    if (part.startsWith('`') && part.endsWith('`') && part.length >= 2) {
+      return (
+        <Box
+          key={key}
+          component="code"
+          sx={{
+            fontFamily: '"JetBrains Mono", monospace',
+            fontSize: '0.86em',
+            px: 0.6,
+            py: 0.15,
+            bgcolor: WELL_BG,
+            border: `1px solid ${BORDER}`,
+            borderRadius: '3px',
+            color: TEXT_PRIMARY,
+            overflowWrap: 'anywhere',
+          }}
+        >
+          {part.slice(1, -1)}
+        </Box>
+      );
+    }
+
+    if (part.startsWith('**') && part.endsWith('**') && part.length >= 4) {
+      return (
+        <Box key={key} component="strong" sx={{color: TEXT_PRIMARY, fontWeight: 600}}>
+          {part.slice(2, -2)}
+        </Box>
+      );
+    }
+
+    return <React.Fragment key={key}>{part}</React.Fragment>;
+  });
+}
+
+function scrollToSection(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const top = el.getBoundingClientRect().top + window.scrollY - 80;
+  window.scrollTo({top: Math.max(0, top), behavior: 'smooth'});
+}
+
+function CodeBlock({
+  label,
+  content,
+  idKey,
+  copiedKey,
+  onCopy,
+}: {
+  label: string;
+  content: string;
+  idKey: string;
+  copiedKey: string | null;
+  onCopy: (key: string, text: string) => void;
+}) {
+  const copied = copiedKey === idKey;
+  return (
+    <Box
+      sx={{
+        my: 2.5,
+        bgcolor: WELL_BG,
+        border: `1px solid ${BORDER}`,
+        borderRadius: '4px',
+        overflow: 'hidden',
+      }}
+    >
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 1,
+          px: 1.75,
+          py: 0.9,
+          borderBottom: `1px solid ${BORDER}`,
+        }}
+      >
+        <Typography
+          sx={{
+            fontSize: '0.75rem',
+            color: TEXT_META,
+            fontFamily: '"JetBrains Mono", monospace',
+            overflowWrap: 'anywhere',
+          }}
+        >
+          {label}
+        </Typography>
+        <Box
+          component="button"
+          type="button"
+          onClick={() => onCopy(idKey, content)}
+          sx={{
+            background: 'none',
+            border: `1px solid ${BORDER}`,
+            borderRadius: '3px',
+            color: copied ? TEXT_PRIMARY : TEXT_META,
+            cursor: 'pointer',
+            fontSize: '0.72rem',
+            px: 1,
+            py: 0.25,
+            fontFamily: 'inherit',
+            flexShrink: 0,
+            '&:hover': {color: TEXT_PRIMARY, borderColor: '#4A4A4A'},
+          }}
+        >
+          {copied ? 'Copied' : 'Copy'}
+        </Box>
+      </Box>
+      <Box
+        component="pre"
+        sx={{
+          m: 0,
+          px: 1.75,
+          py: 1.5,
+          overflowX: 'auto',
+          fontFamily: '"JetBrains Mono", monospace',
+          fontSize: {xs: '0.78rem', sm: '0.82rem'},
+          lineHeight: 1.6,
+          color: '#E6E6E6',
+        }}
+      >
+        <code>{content}</code>
+      </Box>
+    </Box>
+  );
+}
 
 export default function DocsForumView({activeSlug, onSelectSlug}: DocsForumViewProps) {
-  const isWide = useMediaQuery('(min-width:960px)');
-  const [audience, setAudience] = useState<'all' | ForumAudience>('all');
-  const [categoryId, setCategoryId] = useState<string>('all');
+  const isDesktop = useMediaQuery('(min-width:960px)', {noSsr: true});
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [search, setSearch] = useState('');
-  const [page, setPage] = useState(1);
-  const [checkedSteps, setCheckedSteps] = useState<Record<string, boolean>>({});
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [expandedCats, setExpandedCats] = useState<Record<string, boolean>>({});
 
-  const isChecklist = activeSlug === 'install';
   const isFaq = activeSlug === 'faq';
+  const normalizedSlug = activeSlug === 'install' ? 'install-apk' : activeSlug;
   const activeThread = useMemo(
-    () => (isChecklist || isFaq ? null : findForumThread(activeSlug)),
-    [activeSlug, isChecklist, isFaq],
+    () => (isFaq ? null : findForumThread(normalizedSlug)),
+    [normalizedSlug, isFaq],
   );
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    const list = FORUM_THREADS.filter((t) => {
-      if (audience !== 'all' && t.audience !== audience) return false;
-      if (categoryId !== 'all' && t.categoryId !== categoryId) return false;
-      if (!q) return true;
-      const hay = [
-        t.title,
-        t.summary,
-        t.categoryLabel,
-        ...t.sections.flatMap((s) => [s.heading, ...s.paragraphs, ...(s.steps ?? [])]),
-      ]
-        .join(' ')
-        .toLowerCase();
-      return hay.includes(q);
-    });
-    if (categoryId === 'all' && !q) {
-      return [...list].sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
-    }
-    return list;
-  }, [audience, categoryId, search]);
+  const q = search.trim().toLowerCase();
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const safePage = Math.min(page, totalPages);
-  const pageItems = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const groupedCategories = useMemo(() => {
+    return FORUM_CATEGORIES.map((cat) => {
+      const threads = FORUM_THREADS.filter((t) => {
+        if (t.categoryId !== cat.id) return false;
+        if (!q) return true;
+        return (
+          t.title.toLowerCase().includes(q) ||
+          t.summary.toLowerCase().includes(q) ||
+          cat.label.toLowerCase().includes(q) ||
+          t.sections.some(
+            (s) =>
+              s.heading.toLowerCase().includes(q) ||
+              s.paragraphs.some((p) => p.toLowerCase().includes(q)),
+          )
+        );
+      });
+      return {category: cat, threads};
+    }).filter((g) => g.threads.length > 0);
+  }, [q]);
+
+  const handleSelect = useCallback(
+    (slug: string | null) => {
+      setSidebarOpen(false);
+      onSelectSlug(slug);
+    },
+    [onSelectSlug],
+  );
 
   const copySnippet = useCallback(async (key: string, text: string) => {
     try {
@@ -119,904 +293,895 @@ export default function DocsForumView({activeSlug, onSelectSlug}: DocsForumViewP
     }
   }, []);
 
-  const installSteps = strings.install.steps;
-  const doneCount = installSteps.filter((s) => checkedSteps[s.id]).length;
-  const progress = installSteps.length > 0 ? Math.round((doneCount / installSteps.length) * 100) : 0;
+  const toggleCategory = useCallback((catId: string, currentlyOpen: boolean) => {
+    setExpandedCats((prev) => ({...prev, [catId]: !currentlyOpen}));
+  }, []);
 
-  const playerCats = FORUM_CATEGORIES.filter((c) => c.audience === 'player');
-  const devCats = FORUM_CATEGORIES.filter((c) => c.audience === 'developer');
+  const currentIdx = activeThread
+    ? FORUM_THREADS.findIndex((t) => t.id === activeThread.id)
+    : -1;
+  const prevThread = currentIdx > 0 ? FORUM_THREADS[currentIdx - 1] : null;
+  const nextThread =
+    currentIdx >= 0 && currentIdx < FORUM_THREADS.length - 1
+      ? FORUM_THREADS[currentIdx + 1]
+      : null;
 
-  const categoryRail = (
-    <Box component="nav" aria-label="Documentation categories">
-      <Paper
-        elevation={0}
+  const relatedThreads: ForumThread[] = useMemo(() => {
+    if (!activeThread) return [];
+    const seen = new Set<string>([activeThread.id]);
+    const list: ForumThread[] = [];
+    for (const rid of activeThread.relatedIds) {
+      const found = findForumThread(rid);
+      if (found && !seen.has(found.id)) {
+        seen.add(found.id);
+        list.push(found);
+      }
+    }
+    if (list.length < 5) {
+      for (const t of FORUM_THREADS) {
+        if (list.length >= 6) break;
+        if (t.categoryId === activeThread.categoryId && !seen.has(t.id)) {
+          seen.add(t.id);
+          list.push(t);
+        }
+      }
+    }
+    return list;
+  }, [activeThread]);
+
+  const navContent = (
+    <Box>
+      <TextField
+        fullWidth
+        size="small"
+        type="search"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        placeholder="Filter contents..."
+        slotProps={{htmlInput: {'aria-label': 'Filter documentation contents'}}}
         sx={{
-          bgcolor: SURFACE_BG,
-          border: `1px solid ${BORDER}`,
-          borderRadius: 2,
-          overflow: 'hidden',
+          mb: 2,
+          '& .MuiOutlinedInput-root': {
+            fontSize: '0.84rem',
+            bgcolor: WELL_BG,
+            borderRadius: '4px',
+          },
         }}
-      >
-        <List disablePadding>
-          <ListItemButton
-            selected={!activeSlug && categoryId === 'all' && audience === 'all'}
-            aria-current={!activeSlug && categoryId === 'all' ? 'page' : undefined}
-            onClick={() => {
-              setAudience('all');
-              setCategoryId('all');
-              setPage(1);
-              onSelectSlug(null);
+      />
+
+      <Box component="ul" sx={{listStyle: 'none', m: 0, p: 0, mb: 1.5}}>
+        <li>
+          <Link
+            href="#docs"
+            onClick={(e) => {
+              e.preventDefault();
+              handleSelect(null);
             }}
-            sx={{minHeight: 46, px: 2, ...FOCUS_RING}}
+            underline="none"
+            sx={{
+              display: 'block',
+              py: 0.6,
+              pl: 1.25,
+              borderLeft: !activeSlug ? `2px solid ${ACCENT}` : '2px solid transparent',
+              fontSize: '0.86rem',
+              fontWeight: !activeSlug ? 600 : 400,
+              color: !activeSlug ? TEXT_PRIMARY : TEXT_BODY,
+              '&:hover': {color: TEXT_PRIMARY},
+            }}
           >
-            <ListItemText
-              primary={`All Topics (${FORUM_THREADS.length})`}
-              slotProps={{primary: {sx: {fontSize: '0.92rem', fontWeight: 600, color: TEXT_PRIMARY}}}}
-            />
-          </ListItemButton>
-          <ListItemButton
-            selected={isChecklist}
-            aria-current={isChecklist ? 'page' : undefined}
-            onClick={() => onSelectSlug('install')}
-            sx={{minHeight: 44, px: 2, ...FOCUS_RING}}
+            Documentation overview
+          </Link>
+        </li>
+        <li>
+          <Link
+            href="#docs/faq"
+            onClick={(e) => {
+              e.preventDefault();
+              handleSelect('faq');
+            }}
+            underline="none"
+            sx={{
+              display: 'block',
+              py: 0.6,
+              pl: 1.25,
+              borderLeft: isFaq ? `2px solid ${ACCENT}` : '2px solid transparent',
+              fontSize: '0.86rem',
+              fontWeight: isFaq ? 600 : 400,
+              color: isFaq ? TEXT_PRIMARY : TEXT_BODY,
+              '&:hover': {color: TEXT_PRIMARY},
+            }}
           >
-            <ChecklistIcon sx={{fontSize: 18, mr: 1.25, color: ACCENT}} />
-            <ListItemText
-              primary="Install Checklist"
-              slotProps={{primary: {sx: {fontSize: '0.9rem', color: TEXT_BODY}}}}
-            />
-          </ListItemButton>
-          <ListItemButton
-            selected={isFaq}
-            aria-current={isFaq ? 'page' : undefined}
-            onClick={() => onSelectSlug('faq')}
-            sx={{minHeight: 44, px: 2, ...FOCUS_RING}}
-          >
-            <HelpIcon sx={{fontSize: 18, mr: 1.25, color: ACCENT}} />
-            <ListItemText
-              primary={`Quick FAQ (${strings.help.items.length})`}
-              slotProps={{primary: {sx: {fontSize: '0.9rem', color: TEXT_BODY}}}}
-            />
-          </ListItemButton>
-        </List>
+            Frequently asked questions
+          </Link>
+        </li>
+      </Box>
 
-        <Divider sx={{borderColor: BORDER}} />
-        <Typography
-          component="h2"
-          variant="caption"
-          sx={{
-            px: 2,
-            pt: 1.75,
-            pb: 0.75,
-            display: 'block',
-            color: TEXT_META,
-            fontWeight: 700,
-            letterSpacing: '0.06em',
-            textTransform: 'uppercase',
-            fontSize: '0.75rem',
-          }}
-        >
-          Player Handbook
-        </Typography>
-        <List disablePadding dense>
-          {playerCats.map((cat) => {
-            const active = !activeSlug && categoryId === cat.id;
-            return (
-              <ListItemButton
-                key={cat.id}
-                selected={active}
-                aria-current={active ? 'page' : undefined}
-                onClick={() => {
-                  setAudience('all');
-                  setCategoryId(cat.id);
-                  setPage(1);
-                  onSelectSlug(null);
-                }}
-                sx={{
-                  minHeight: 44,
-                  px: 2,
-                  borderLeft: active ? `3px solid ${ACCENT}` : '3px solid transparent',
-                  ...FOCUS_RING,
-                }}
-              >
-                <ListItemText
-                  primary={cat.label}
-                  slotProps={{primary: {sx: {fontSize: '0.88rem', color: active ? TEXT_PRIMARY : TEXT_BODY}}}}
-                />
-                <Typography variant="caption" sx={{color: TEXT_META, fontSize: '0.8rem', fontWeight: 600}}>
-                  {cat.count}
-                </Typography>
-              </ListItemButton>
-            );
-          })}
-        </List>
+      <Box sx={{borderTop: `1px solid ${BORDER}`, pt: 1.5}}>
+        {groupedCategories.length === 0 ? (
+          <Typography sx={{fontSize: '0.84rem', color: TEXT_META, px: 0.5}}>
+            No pages match &ldquo;{search.trim()}&rdquo;.
+          </Typography>
+        ) : (
+          groupedCategories.map(({category, threads}) => {
+            const hasActive = Boolean(activeThread && activeThread.categoryId === category.id);
+            const defaultOpen =
+              Boolean(q) || hasActive || category.id === 'player-start' || category.id === 'dev-architecture';
+            const isOpen =
+              q.length > 0 ? true : (expandedCats[category.id] ?? defaultOpen);
 
-        <Divider sx={{borderColor: BORDER}} />
-        <Typography
-          component="h2"
-          variant="caption"
-          sx={{
-            px: 2,
-            pt: 1.75,
-            pb: 0.75,
-            display: 'block',
-            color: TEXT_META,
-            fontWeight: 700,
-            letterSpacing: '0.06em',
-            textTransform: 'uppercase',
-            fontSize: '0.75rem',
-          }}
-        >
-          Developer Reference
-        </Typography>
-        <List disablePadding dense>
-          {devCats.map((cat) => {
-            const active = !activeSlug && categoryId === cat.id;
             return (
-              <ListItemButton
-                key={cat.id}
-                selected={active}
-                aria-current={active ? 'page' : undefined}
-                onClick={() => {
-                  setAudience('all');
-                  setCategoryId(cat.id);
-                  setPage(1);
-                  onSelectSlug(null);
-                }}
-                sx={{
-                  minHeight: 44,
-                  px: 2,
-                  borderLeft: active ? `3px solid ${ACCENT}` : '3px solid transparent',
-                  ...FOCUS_RING,
-                }}
-              >
-                <ListItemText
-                  primary={cat.label}
-                  slotProps={{primary: {sx: {fontSize: '0.88rem', color: active ? TEXT_PRIMARY : TEXT_BODY}}}}
-                />
-                <Typography variant="caption" sx={{color: TEXT_META, fontSize: '0.8rem', fontWeight: 600}}>
-                  {cat.count}
-                </Typography>
-              </ListItemButton>
+              <Box key={category.id} sx={{mb: 1}}>
+                <Box
+                  component="button"
+                  type="button"
+                  onClick={() => toggleCategory(category.id, isOpen)}
+                  aria-expanded={isOpen}
+                  sx={{
+                    width: '100%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 1,
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                    px: 0.5,
+                    py: 0.65,
+                    color: hasActive ? TEXT_PRIMARY : TEXT_META,
+                    fontSize: '0.73rem',
+                    fontWeight: 600,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em',
+                    fontFamily: 'inherit',
+                    '&:hover': {color: TEXT_PRIMARY},
+                  }}
+                >
+                  <span>{category.label}</span>
+                  <span style={{fontSize: '0.72rem', opacity: 0.8}}>
+                    {isOpen ? '−' : '+'}
+                  </span>
+                </Box>
+
+                {isOpen && (
+                  <Box component="ul" sx={{listStyle: 'none', m: 0, p: 0, mb: 0.75}}>
+                    {threads.map((thread) => {
+                      const active = activeThread?.id === thread.id;
+                      return (
+                        <li key={thread.id}>
+                          <Link
+                            href={`#docs/${thread.id}`}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              handleSelect(thread.id);
+                            }}
+                            underline="none"
+                            sx={{
+                              display: 'block',
+                              py: 0.5,
+                              pl: 1.5,
+                              pr: 0.5,
+                              borderLeft: active
+                                ? `2px solid ${ACCENT}`
+                                : '2px solid transparent',
+                              fontSize: '0.83rem',
+                              lineHeight: 1.4,
+                              color: active ? TEXT_PRIMARY : '#B5B5B5',
+                              fontWeight: active ? 600 : 400,
+                              '&:hover': {color: TEXT_PRIMARY},
+                            }}
+                          >
+                            {thread.title}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </Box>
+                )}
+              </Box>
             );
-          })}
-        </List>
-      </Paper>
+          })
+        )}
+      </Box>
     </Box>
   );
 
-  // ==================== THREAD / CHECKLIST / FAQ DETAIL ====================
-  if (activeThread || isChecklist || isFaq) {
-    const prevThread = activeThread && activeThread.index > 1 ? FORUM_THREADS[activeThread.index - 2] : null;
-    const nextThread =
-      activeThread && activeThread.index < FORUM_THREADS.length
-        ? FORUM_THREADS[activeThread.index]
-        : null;
-    const related = activeThread
-      ? activeThread.relatedIds
-          .map((id) => findForumThread(id))
-          .filter((t): t is NonNullable<typeof t> => Boolean(t))
-      : [];
-
-    return (
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: {xs: '1fr', md: '270px 1fr'},
-          gap: 3,
-          alignItems: 'start',
-        }}
-      >
-        {isWide && <Box sx={{position: 'sticky', top: 84}}>{categoryRail}</Box>}
-
-        <Stack spacing={2.5} sx={{minWidth: 0}}>
-          {/* Accessible Breadcrumb */}
-          <Box component="nav" aria-label="Breadcrumb">
-            <Stack direction="row" spacing={1} sx={{alignItems: 'center', flexWrap: 'wrap'}}>
-              <Button
-                size="medium"
-                startIcon={<ArrowBackIcon />}
-                onClick={() => onSelectSlug(null)}
-                sx={{minHeight: 44, color: TEXT_PRIMARY, px: 1.5, ...FOCUS_RING}}
-              >
-                All Topics
-              </Button>
-              {activeThread && (
-                <>
-                  <Typography sx={{color: TEXT_META}} aria-hidden="true">
-                    /
-                  </Typography>
-                  <Button
-                    size="medium"
-                    onClick={() => {
-                      setCategoryId(activeThread.categoryId);
-                      setAudience('all');
-                      setPage(1);
-                      onSelectSlug(null);
-                    }}
-                    sx={{minHeight: 44, color: TEXT_META, ...FOCUS_RING}}
-                  >
-                    {activeThread.categoryLabel}
-                  </Button>
-                </>
-              )}
-            </Stack>
-          </Box>
-
-          {/* Checklist Thread */}
-          {isChecklist && (
-            <Paper
-              component="article"
-              elevation={0}
-              sx={{p: {xs: 2.5, sm: 4}, borderRadius: 2, bgcolor: SURFACE_BG, border: `1px solid ${BORDER}`}}
-            >
-              <Stack spacing={3}>
-                <Box>
-                  <Chip
-                    label="Player Setup"
-                    sx={{mb: 1.5, bgcolor: '#223B29', color: '#B7F5C4', fontWeight: 600, fontSize: '0.8rem'}}
-                  />
-                  <Typography variant="h4" component="h1" sx={{fontWeight: 700, color: TEXT_PRIMARY}}>
-                    {strings.install.headline}
-                  </Typography>
-                  <Typography variant="body1" sx={{mt: 1, color: TEXT_BODY, fontSize: '1rem', lineHeight: 1.7}}>
-                    {strings.install.subtitle}
-                  </Typography>
-                </Box>
-                <Box>
-                  <Stack direction="row" sx={{justifyContent: 'space-between', alignItems: 'center', mb: 1}}>
-                    <Typography variant="body2" sx={{color: TEXT_META, fontSize: '0.9rem'}} aria-live="polite">
-                      {doneCount} {strings.install.progressMiddle} {installSteps.length} {strings.install.progressSuffix}
-                    </Typography>
-                    <Button sx={{minHeight: 44, color: TEXT_PRIMARY, ...FOCUS_RING}} onClick={() => setCheckedSteps({})}>
-                      {strings.install.resetButton}
-                    </Button>
-                  </Stack>
-                  <LinearProgress
-                    variant="determinate"
-                    value={progress}
-                    aria-label="Installation progress"
-                    sx={{height: 8, borderRadius: 1}}
-                  />
-                </Box>
-                <Stack spacing={2}>
-                  {installSteps.map((step, idx) => (
-                    <Box
-                      key={step.id}
-                      sx={{p: 2.25, borderRadius: 2, bgcolor: SURFACE_ELEV, border: `1px solid ${BORDER}`}}
-                    >
-                      <FormControlLabel
-                        sx={{alignItems: 'flex-start', m: 0}}
-                        control={
-                          <Checkbox
-                            checked={Boolean(checkedSteps[step.id])}
-                            onChange={(e) =>
-                              setCheckedSteps((prev) => ({...prev, [step.id]: e.target.checked}))
-                            }
-                            sx={{p: 1, mt: -0.5, mr: 0.5, ...FOCUS_RING}}
-                          />
-                        }
-                        label={
-                          <Box>
-                            <Typography variant="subtitle1" sx={{fontWeight: 600, color: TEXT_PRIMARY}}>
-                              {idx + 1}. {step.title}
-                            </Typography>
-                            <Typography variant="body2" sx={{mt: 0.5, color: TEXT_BODY, fontSize: '0.95rem', lineHeight: 1.65}}>
-                              {step.detail}
-                            </Typography>
-                          </Box>
-                        }
-                      />
-                    </Box>
-                  ))}
-                </Stack>
-              </Stack>
-            </Paper>
-          )}
-
-          {/* Quick FAQ Thread */}
-          {isFaq && (
-            <Paper
-              component="article"
-              elevation={0}
-              sx={{p: {xs: 2.5, sm: 4}, borderRadius: 2, bgcolor: SURFACE_BG, border: `1px solid ${BORDER}`}}
-            >
-              <Stack spacing={2.5}>
-                <Box>
-                  <Chip
-                    label="Quick Answers"
-                    sx={{mb: 1.5, bgcolor: '#223B29', color: '#B7F5C4', fontWeight: 600, fontSize: '0.8rem'}}
-                  />
-                  <Typography variant="h4" component="h1" sx={{fontWeight: 700, color: TEXT_PRIMARY}}>
-                    Frequently Asked Questions
-                  </Typography>
-                  <Typography variant="body1" sx={{mt: 1, color: TEXT_BODY, fontSize: '1rem', lineHeight: 1.7}}>
-                    Short direct answers to common questions. Use the search box in All Topics for full step-by-step
-                    threads and developer documentation.
-                  </Typography>
-                </Box>
-                <Box>
-                  {strings.help.items.map((item) => (
-                    <Accordion
-                      key={item.question}
-                      disableGutters
-                      sx={{
-                        bgcolor: SURFACE_ELEV,
-                        border: `1px solid ${BORDER}`,
-                        borderRadius: '8px !important',
-                        mb: 1.25,
-                        '&:before': {display: 'none'},
-                      }}
-                    >
-                      <AccordionSummary
-                        expandIcon={<ExpandMoreIcon sx={{color: TEXT_PRIMARY}} />}
-                        sx={{minHeight: 52, px: 2.25, ...FOCUS_RING}}
-                      >
-                        <Typography variant="subtitle1" sx={{fontWeight: 600, color: TEXT_PRIMARY, fontSize: '0.98rem'}}>
-                          {item.question}
-                        </Typography>
-                      </AccordionSummary>
-                      <AccordionDetails sx={{px: 2.25, pb: 2.25, pt: 0}}>
-                        <Typography variant="body1" sx={{color: TEXT_BODY, fontSize: '0.96rem', lineHeight: 1.75}}>
-                          {item.answer}
-                        </Typography>
-                      </AccordionDetails>
-                    </Accordion>
-                  ))}
-                </Box>
-              </Stack>
-            </Paper>
-          )}
-
-          {/* Full Forum Discussion Thread */}
-          {activeThread && (
-            <>
-              <Paper
-                component="article"
-                elevation={0}
-                sx={{
-                  borderRadius: 2,
-                  bgcolor: SURFACE_BG,
-                  border: `1px solid ${BORDER}`,
-                  overflow: 'hidden',
-                }}
-              >
-                {/* Original Post Header */}
-                <Box sx={{p: {xs: 2.5, sm: 3.5}, bgcolor: '#1B1B1B', borderBottom: `1px solid ${BORDER}`}}>
-                  <Stack direction="row" spacing={1} useFlexGap sx={{flexWrap: 'wrap', mb: 1.5, alignItems: 'center'}}>
-                    <Chip
-                      label={activeThread.audience === 'player' ? 'Player Guide' : 'Developer Reference'}
-                      sx={{
-                        fontWeight: 600,
-                        fontSize: '0.78rem',
-                        bgcolor: activeThread.audience === 'player' ? '#223B29' : '#232C47',
-                        color: activeThread.audience === 'player' ? '#B7F5C4' : '#C8D8FF',
-                      }}
-                    />
-                    <Chip
-                      label={activeThread.categoryLabel}
-                      sx={{bgcolor: '#2A2A2A', color: TEXT_PRIMARY, fontSize: '0.78rem'}}
-                    />
-                    <Typography variant="body2" sx={{color: TEXT_META, fontSize: '0.85rem'}}>
-                      Topic #{activeThread.index} · {activeThread.sections.length}{' '}
-                      {activeThread.sections.length === 1 ? 'post' : 'posts'} · {activeThread.readMinutes} min read
-                    </Typography>
-                  </Stack>
-                  <Typography
-                    variant="h4"
-                    component="h1"
-                    sx={{fontWeight: 700, color: TEXT_PRIMARY, lineHeight: 1.25, fontSize: {xs: '1.5rem', sm: '2rem'}}}
-                  >
-                    {activeThread.title}
-                  </Typography>
-                  <Typography variant="body1" sx={{mt: 1.5, color: TEXT_BODY, fontSize: '1.02rem', lineHeight: 1.72}}>
-                    {activeThread.summary}
-                  </Typography>
-                </Box>
-
-                {/* Thread Posts */}
-                <Stack divider={<Divider sx={{borderColor: BORDER}} />}>
-                  {activeThread.sections.map((section, idx) => {
-                    const codeKey = `${activeThread.id}-${idx}`;
-                    return (
-                      <Box key={section.heading} component="section" sx={{p: {xs: 2.5, sm: 3.5}}}>
-                        <Stack direction="row" spacing={1.5} sx={{alignItems: 'center', mb: 1.5}}>
-                          <Box
-                            aria-hidden="true"
-                            sx={{
-                              width: 32,
-                              height: 32,
-                              borderRadius: '50%',
-                              bgcolor: '#262626',
-                              color: TEXT_PRIMARY,
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              fontSize: '0.82rem',
-                              fontWeight: 700,
-                              flexShrink: 0,
-                            }}
-                          >
-                            {idx + 1}
-                          </Box>
-                          <Typography variant="h6" component="h2" sx={{fontWeight: 600, color: TEXT_PRIMARY}}>
-                            {section.heading}
-                          </Typography>
-                        </Stack>
-
-                        <Stack spacing={1.75} sx={{pl: {xs: 0, sm: 6}}}>
-                          {section.paragraphs.map((p, i) => (
-                            <Typography
-                              key={i}
-                              variant="body1"
-                              sx={{color: TEXT_BODY, fontSize: '0.98rem', lineHeight: 1.78}}
-                            >
-                              {p}
-                            </Typography>
-                          ))}
-
-                          {section.steps && (
-                            <Box component="ol" sx={{m: 0, pl: 3, color: TEXT_BODY}}>
-                              {section.steps.map((step, i) => (
-                                <Typography
-                                  key={i}
-                                  component="li"
-                                  variant="body1"
-                                  sx={{mb: 1.25, fontSize: '0.96rem', lineHeight: 1.72}}
-                                >
-                                  {step}
-                                </Typography>
-                              ))}
-                            </Box>
-                          )}
-
-                          {section.table && (
-                            <TableContainer
-                              sx={{
-                                border: `1px solid ${BORDER}`,
-                                borderRadius: 1.5,
-                                bgcolor: '#121212',
-                              }}
-                            >
-                              <Table size="medium">
-                                <TableHead sx={{bgcolor: '#202020'}}>
-                                  <TableRow>
-                                    {section.table.headers.map((h) => (
-                                      <TableCell
-                                        key={h}
-                                        scope="col"
-                                        sx={{fontWeight: 700, color: TEXT_PRIMARY, fontSize: '0.88rem'}}
-                                      >
-                                        {h}
-                                      </TableCell>
-                                    ))}
-                                  </TableRow>
-                                </TableHead>
-                                <TableBody>
-                                  {section.table.rows.map((row, rIdx) => (
-                                    <TableRow key={rIdx}>
-                                      {row.map((cell, cIdx) => (
-                                        <TableCell
-                                          key={cIdx}
-                                          sx={{
-                                            color: cIdx === 0 ? TEXT_PRIMARY : TEXT_BODY,
-                                            fontWeight: cIdx === 0 ? 500 : 400,
-                                            fontSize: '0.9rem',
-                                            borderColor: '#252525',
-                                          }}
-                                        >
-                                          {cell}
-                                        </TableCell>
-                                      ))}
-                                    </TableRow>
-                                  ))}
-                                </TableBody>
-                              </Table>
-                            </TableContainer>
-                          )}
-
-                          {section.code && (
-                            <Box>
-                              <Typography
-                                variant="caption"
-                                sx={{
-                                  display: 'block',
-                                  mb: 0.75,
-                                  color: TEXT_META,
-                                  fontFamily: '"JetBrains Mono", monospace',
-                                  fontSize: '0.82rem',
-                                }}
-                              >
-                                {section.code.label}
-                              </Typography>
-                              <Box
-                                sx={{
-                                  p: 2,
-                                  pr: 7,
-                                  borderRadius: 1.5,
-                                  bgcolor: '#0C0C0C',
-                                  border: `1px solid ${BORDER}`,
-                                  position: 'relative',
-                                }}
-                              >
-                                <Box
-                                  component="pre"
-                                  sx={{
-                                    m: 0,
-                                    overflowX: 'auto',
-                                    fontFamily: '"JetBrains Mono", monospace',
-                                    fontSize: '0.85rem',
-                                    lineHeight: 1.65,
-                                    color: '#F1F1F1',
-                                  }}
-                                >
-                                  {section.code.content}
-                                </Box>
-                                <Tooltip title={copiedKey === codeKey ? 'Copied' : 'Copy code'}>
-                                  <IconButton
-                                    aria-label={`Copy ${section.code.label}`}
-                                    onClick={() => void copySnippet(codeKey, section.code!.content)}
-                                    sx={{
-                                      position: 'absolute',
-                                      top: 6,
-                                      right: 6,
-                                      width: 44,
-                                      height: 44,
-                                      color: TEXT_PRIMARY,
-                                      ...FOCUS_RING,
-                                    }}
-                                  >
-                                    {copiedKey === codeKey ? (
-                                      <CheckIcon sx={{fontSize: 18, color: '#9BF0AA'}} />
-                                    ) : (
-                                      <ContentCopyIcon sx={{fontSize: 18}} />
-                                    )}
-                                  </IconButton>
-                                </Tooltip>
-                              </Box>
-                            </Box>
-                          )}
-                        </Stack>
-                      </Box>
-                    );
-                  })}
-                </Stack>
-              </Paper>
-
-              {related.length > 0 && (
-                <Paper
-                  elevation={0}
-                  sx={{borderRadius: 2, bgcolor: SURFACE_BG, border: `1px solid ${BORDER}`, overflow: 'hidden'}}
-                >
-                  <Typography
-                    variant="subtitle2"
-                    component="h2"
-                    sx={{px: 2.5, py: 1.5, bgcolor: '#1B1B1B', fontWeight: 700, color: TEXT_PRIMARY}}
-                  >
-                    Related Topics
-                  </Typography>
-                  <Divider sx={{borderColor: BORDER}} />
-                  <List disablePadding>
-                    {related.map((item, idx) => (
-                      <React.Fragment key={item.id}>
-                        {idx > 0 && <Divider sx={{borderColor: '#242424'}} />}
-                        <ListItemButton
-                          onClick={() => onSelectSlug(item.id)}
-                          sx={{minHeight: 52, px: 2.5, ...FOCUS_RING}}
-                        >
-                          <ListItemText
-                            primary={item.title}
-                            secondary={item.summary}
-                            slotProps={{
-                              primary: {sx: {fontWeight: 600, color: TEXT_PRIMARY, fontSize: '0.95rem'}},
-                              secondary: {sx: {color: TEXT_META, fontSize: '0.85rem'}},
-                            }}
-                          />
-                          <ArrowForwardIcon sx={{color: TEXT_META, ml: 1}} />
-                        </ListItemButton>
-                      </React.Fragment>
-                    ))}
-                  </List>
-                </Paper>
-              )}
-
-              <Stack direction={{xs: 'column', sm: 'row'}} spacing={1.5} sx={{justifyContent: 'space-between'}}>
-                {prevThread ? (
-                  <Button
-                    variant="outlined"
-                    startIcon={<ArrowBackIcon />}
-                    onClick={() => onSelectSlug(prevThread.id)}
-                    sx={{minHeight: 46, borderColor: BORDER, color: TEXT_PRIMARY, justifyContent: 'flex-start', ...FOCUS_RING}}
-                  >
-                    {prevThread.title}
-                  </Button>
-                ) : (
-                  <Box />
-                )}
-                {nextThread ? (
-                  <Button
-                    variant="outlined"
-                    endIcon={<ArrowForwardIcon />}
-                    onClick={() => onSelectSlug(nextThread.id)}
-                    sx={{minHeight: 46, borderColor: BORDER, color: TEXT_PRIMARY, justifyContent: 'flex-end', ...FOCUS_RING}}
-                  >
-                    {nextThread.title}
-                  </Button>
-                ) : (
-                  <Box />
-                )}
-              </Stack>
-            </>
-          )}
-        </Stack>
-      </Box>
-    );
-  }
-
-  // ==================== MAIN FORUM INDEX (#docs) ====================
-  const activeCat = FORUM_CATEGORIES.find((c) => c.id === categoryId);
-
   return (
-    <Stack spacing={3}>
-      <Box sx={{maxWidth: '70ch'}}>
-        <Typography variant="h3" component="h1" sx={{fontWeight: 700, color: TEXT_PRIMARY}}>
-          Docs &amp; Knowledge Base
-        </Typography>
-        <Typography variant="body1" sx={{mt: 1, color: TEXT_BODY, fontSize: '1.02rem', lineHeight: 1.65}}>
-          One unified forum-style reference combining player setup guides, troubleshooting, FAQ, and 100 technical
-          developer topics — with zero duplicate pages.
-        </Typography>
-      </Box>
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: {xs: '1fr', md: `${SIDEBAR_WIDTH}px minmax(0, 1fr)`},
+        alignItems: 'start',
+        minHeight: 'calc(100vh - 64px)',
+      }}
+    >
+      {/* Far-left docked sidebar on desktop */}
+      {isDesktop && (
+        <Box
+          component="aside"
+          aria-label="Documentation contents"
+          sx={{
+            position: 'sticky',
+            top: 64,
+            height: 'calc(100vh - 64px)',
+            overflowY: 'auto',
+            borderRight: `1px solid ${BORDER}`,
+            px: 2,
+            py: 3,
+            bgcolor: '#111111',
+          }}
+        >
+          {navContent}
+        </Box>
+      )}
 
+      {/* Main essay reading column */}
       <Box
         sx={{
-          display: 'grid',
-          gridTemplateColumns: {xs: '1fr', md: '270px 1fr'},
-          gap: 3,
-          alignItems: 'start',
+          px: {xs: 2, sm: 3.5, md: 5, lg: 7},
+          py: {xs: 3, sm: 4.5, md: 5},
+          minWidth: 0,
         }}
       >
-        {isWide && <Box sx={{position: 'sticky', top: 84}}>{categoryRail}</Box>}
-
-        <Stack spacing={2.5} sx={{minWidth: 0}}>
-          {/* Search & Audience Controls */}
-          <Stack direction={{xs: 'column', sm: 'row'}} spacing={1.5}>
-            <TextField
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              placeholder="Search all topics, settings, errors, crates, or flags…"
-              fullWidth
-              slotProps={{
-                htmlInput: {'aria-label': 'Search documentation topics'},
-                input: {
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchIcon sx={{color: TEXT_META}} />
-                    </InputAdornment>
-                  ),
-                },
-              }}
+        {/* Mobile collapsible contents drawer */}
+        {!isDesktop && (
+          <Box sx={{mb: 3}}>
+            <Box
+              component="button"
+              type="button"
+              onClick={() => setSidebarOpen((open) => !open)}
+              aria-expanded={sidebarOpen}
               sx={{
-                '& .MuiOutlinedInput-root': {
-                  minHeight: 46,
-                  bgcolor: SURFACE_BG,
-                  color: TEXT_PRIMARY,
-                },
+                width: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                px: 1.75,
+                py: 1.25,
+                bgcolor: WELL_BG,
+                border: `1px solid ${BORDER}`,
+                borderRadius: '4px',
+                color: TEXT_PRIMARY,
+                fontSize: '0.88rem',
+                fontWeight: 500,
+                fontFamily: 'inherit',
+                cursor: 'pointer',
               }}
-            />
-            <Stack direction="row" spacing={1} sx={{flexShrink: 0}}>
-              {(['all', 'player', 'developer'] as const).map((aud) => {
-                const selected = audience === aud;
-                const label = aud === 'all' ? 'All' : aud === 'player' ? 'Players' : 'Devs';
-                return (
-                  <Button
-                    key={aud}
-                    variant={selected ? 'contained' : 'outlined'}
-                    aria-pressed={selected}
-                    onClick={() => {
-                      setAudience(aud);
-                      setCategoryId('all');
-                      setPage(1);
-                    }}
-                    sx={{
-                      minHeight: 46,
-                      px: 2,
-                      borderColor: BORDER,
-                      color: selected ? '#FFFFFF' : TEXT_PRIMARY,
-                      fontWeight: 600,
-                      ...FOCUS_RING,
-                    }}
-                  >
-                    {label}
-                  </Button>
-                );
-              })}
-            </Stack>
-          </Stack>
-
-          {/* Mobile Quick Links */}
-          {!isWide && (
-            <Stack direction="row" spacing={1} useFlexGap sx={{flexWrap: 'wrap'}}>
-              <Button
-                variant="outlined"
-                startIcon={<ChecklistIcon />}
-                onClick={() => onSelectSlug('install')}
-                sx={{minHeight: 44, borderColor: BORDER, color: TEXT_PRIMARY, ...FOCUS_RING}}
-              >
-                Install Checklist
-              </Button>
-              <Button
-                variant="outlined"
-                startIcon={<HelpIcon />}
-                onClick={() => onSelectSlug('faq')}
-                sx={{minHeight: 44, borderColor: BORDER, color: TEXT_PRIMARY, ...FOCUS_RING}}
-              >
-                Quick FAQ ({strings.help.items.length})
-              </Button>
-              {categoryId !== 'all' && (
-                <Button
-                  variant="text"
-                  onClick={() => setCategoryId('all')}
-                  sx={{minHeight: 44, color: ACCENT, ...FOCUS_RING}}
-                >
-                  Clear filter
-                </Button>
-              )}
-            </Stack>
-          )}
-
-          {/* Live status count */}
-          <Stack direction="row" sx={{justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1}}>
-            <Typography variant="body2" sx={{color: TEXT_META, fontSize: '0.9rem'}} aria-live="polite">
-              {activeCat ? `${activeCat.label} · ` : ''}
-              Showing {pageItems.length} of {filtered.length} topics
-            </Typography>
-            {(search || categoryId !== 'all' || audience !== 'all') && (
-              <Button
-                size="small"
-                onClick={() => {
-                  setSearch('');
-                  setCategoryId('all');
-                  setAudience('all');
-                  setPage(1);
-                }}
-                sx={{minHeight: 44, color: TEXT_PRIMARY, ...FOCUS_RING}}
-              >
-                Reset filters
-              </Button>
-            )}
-          </Stack>
-
-          {/* Forum Topic List */}
-          {pageItems.length === 0 ? (
-            <Paper
-              elevation={0}
-              sx={{p: 4, textAlign: 'center', bgcolor: SURFACE_BG, border: `1px solid ${BORDER}`, borderRadius: 2}}
             >
-              <Typography variant="h6" sx={{color: TEXT_PRIMARY}}>
-                No topics matched your search
-              </Typography>
-              <Typography variant="body2" sx={{mt: 1, color: TEXT_META}}>
-                Try shorter keywords or reset filters to browse all {FORUM_THREADS.length} topics.
-              </Typography>
-            </Paper>
-          ) : (
-            <Paper
-              elevation={0}
-              sx={{bgcolor: SURFACE_BG, border: `1px solid ${BORDER}`, borderRadius: 2, overflow: 'hidden'}}
-            >
-              {/* Table Header Row (Desktop) */}
+              <span>
+                Contents ({FORUM_THREADS.length + 1} pages)
+              </span>
+              <span style={{color: TEXT_META, fontSize: '0.82rem'}}>
+                {sidebarOpen ? 'Hide' : 'Show'}
+              </span>
+            </Box>
+            {sidebarOpen && (
               <Box
                 sx={{
-                  display: {xs: 'none', sm: 'grid'},
-                  gridTemplateColumns: '1fr 165px 80px',
-                  px: 2.5,
-                  py: 1.25,
-                  bgcolor: '#1D1D1D',
+                  mt: 1,
+                  p: 2,
+                  border: `1px solid ${BORDER}`,
+                  borderRadius: '4px',
+                  bgcolor: '#131313',
+                  maxHeight: '65vh',
+                  overflowY: 'auto',
+                }}
+              >
+                {navContent}
+              </Box>
+            )}
+          </Box>
+        )}
+
+        <Box sx={{maxWidth: '72ch'}}>
+          {/* ---------- OVERVIEW / DIRECTORY ---------- */}
+          {!activeThread && !isFaq && (
+            <Box component="article">
+              <Typography
+                component="h1"
+                sx={{
+                  fontSize: {xs: '1.7rem', sm: '2.15rem'},
+                  fontWeight: 500,
+                  color: TEXT_PRIMARY,
+                  lineHeight: 1.22,
+                  pb: 1.25,
                   borderBottom: `1px solid ${BORDER}`,
                 }}
               >
-                <Typography variant="caption" sx={{color: TEXT_META, fontWeight: 700, fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.05em'}}>
-                  Topic
+                Documentation
+              </Typography>
+
+              <Typography sx={{mt: 2.5, fontSize: {xs: '0.96rem', sm: '1.02rem'}, lineHeight: 1.8, color: TEXT_BODY}}>
+                {renderInline(
+                  'This is the complete reference manual for **RTLauncher**, an unofficial native Rust client for Minecraft: Java Edition 26.3 on Android (`live.starexx`). All player handbooks and contributor reference articles live side by side in the left sidebar without separate mode switches or popups.',
+                  handleSelect,
+                  'intro-1',
+                )}
+              </Typography>
+
+              <Typography sx={{mt: 2, fontSize: {xs: '0.95rem', sm: '1rem'}, lineHeight: 1.8, color: TEXT_BODY}}>
+                {renderInline(
+                  'If you are installing the launcher for the first time, begin with [Welcome to RTLauncher](#docs/overview), then read [Choosing and Installing the APK](#docs/install-apk) and [First-Time Asset Preparation](#docs/first-time-preparation). Devices with **2 GB RAM** should review [Performance Guide for 2 GB RAM Phones](#docs/low-ram-tuning) before enabling higher render distances or shaders. For quick answers to common questions, open [Frequently asked questions](#docs/faq).',
+                  handleSelect,
+                  'intro-2',
+                )}
+              </Typography>
+
+              <Typography sx={{mt: 2, fontSize: {xs: '0.95rem', sm: '1rem'}, lineHeight: 1.8, color: TEXT_BODY}}>
+                {renderInline(
+                  'Contributors working on the Android host, Vulkan renderer, packaging scripts, or modding crates can jump straight to [Rust workspace layout and crate boundaries](#docs/workspace-layout-overview), [Setting up the Android build toolchain](#docs/build-prerequisites), or [Using packaging/android/build_apk.py](#docs/build-apk-py-flags).',
+                  handleSelect,
+                  'intro-3',
+                )}
+              </Typography>
+
+              {/* Simple Wikipedia-style Contents Index */}
+              <Box
+                sx={{
+                  mt: 3.5,
+                  mb: 4,
+                  p: {xs: 2, sm: 2.25},
+                  bgcolor: WELL_BG,
+                  border: `1px solid ${BORDER}`,
+                  borderRadius: '4px',
+                }}
+              >
+                <Typography sx={{fontSize: '0.86rem', fontWeight: 600, color: TEXT_PRIMARY, mb: 1}}>
+                  Sections
                 </Typography>
-                <Typography variant="caption" sx={{color: TEXT_META, fontWeight: 700, fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.05em'}}>
-                  Category
-                </Typography>
-                <Typography variant="caption" sx={{color: TEXT_META, fontWeight: 700, fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.05em', textAlign: 'right'}}>
-                  Read
-                </Typography>
+                <Box
+                  component="ol"
+                  sx={{
+                    m: 0,
+                    pl: 2.5,
+                    display: 'grid',
+                    gridTemplateColumns: {xs: '1fr', sm: '1fr 1fr'},
+                    columnGap: 3,
+                    rowGap: 0.4,
+                    color: TEXT_META,
+                    fontSize: '0.88rem',
+                  }}
+                >
+                  {FORUM_CATEGORIES.map((cat) => (
+                    <li key={cat.id}>
+                      <Link
+                        href={`#${cat.id}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          scrollToSection(`cat-${cat.id}`);
+                        }}
+                        underline="hover"
+                        sx={{color: LINK_COLOR}}
+                      >
+                        {cat.label}
+                      </Link>{' '}
+                      <Box component="span" sx={{color: TEXT_META, fontSize: '0.8rem'}}>
+                        ({cat.count})
+                      </Box>
+                    </li>
+                  ))}
+                  <li>
+                    <Link
+                      href="#docs/faq"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleSelect('faq');
+                      }}
+                      underline="hover"
+                      sx={{color: LINK_COLOR}}
+                    >
+                      Frequently asked questions
+                    </Link>
+                  </li>
+                </Box>
               </Box>
 
-              <List disablePadding>
-                {pageItems.map((thread, idx) => (
-                  <React.Fragment key={thread.id}>
-                    {idx > 0 && <Divider sx={{borderColor: '#262626'}} />}
-                    <ListItemButton
-                      onClick={() => onSelectSlug(thread.id)}
+              {FORUM_CATEGORIES.map((cat) => {
+                const items = FORUM_THREADS.filter((t) => t.categoryId === cat.id);
+                return (
+                  <Box key={cat.id} id={`cat-${cat.id}`} component="section" sx={{mt: 4, scrollMarginTop: 80}}>
+                    <Typography
+                      component="h2"
                       sx={{
-                        display: 'grid',
-                        gridTemplateColumns: {xs: '1fr', sm: '1fr 165px 80px'},
-                        gap: {xs: 1, sm: 2},
-                        alignItems: 'center',
-                        px: 2.5,
-                        py: 2,
-                        minHeight: 68,
-                        '&:hover': {bgcolor: SURFACE_ELEV},
-                        ...FOCUS_RING,
+                        fontSize: {xs: '1.22rem', sm: '1.38rem'},
+                        fontWeight: 500,
+                        color: TEXT_PRIMARY,
+                        pb: 0.75,
+                        borderBottom: `1px solid ${BORDER}`,
                       }}
                     >
-                      <Box sx={{minWidth: 0}}>
-                        <Stack direction="row" spacing={1} sx={{alignItems: 'center', mb: 0.5, flexWrap: 'wrap'}}>
-                          {thread.pinned && (
-                            <PushPinIcon sx={{fontSize: 16, color: ACCENT}} titleAccess="Pinned topic" />
-                          )}
-                          <Typography
-                            variant="subtitle1"
-                            sx={{fontWeight: 600, color: TEXT_PRIMARY, fontSize: '1rem', lineHeight: 1.35}}
+                      {cat.label}
+                    </Typography>
+                    <Typography sx={{mt: 1.25, mb: 1.25, fontSize: '0.92rem', color: TEXT_META, lineHeight: 1.65}}>
+                      {cat.description}
+                    </Typography>
+                    <Box
+                      component="ul"
+                      sx={{
+                        m: 0,
+                        pl: 2.5,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 0.6,
+                      }}
+                    >
+                      {items.map((thread) => (
+                        <li key={thread.id} style={{color: TEXT_META}}>
+                          <Link
+                            href={`#docs/${thread.id}`}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              handleSelect(thread.id);
+                            }}
+                            sx={{
+                              color: LINK_COLOR,
+                              fontSize: '0.94rem',
+                              textDecoration: 'none',
+                              '&:hover': {textDecoration: 'underline', color: '#FF8A91'},
+                            }}
                           >
                             {thread.title}
-                          </Typography>
-                        </Stack>
-                        <Typography variant="body2" sx={{color: TEXT_BODY, fontSize: '0.9rem', lineHeight: 1.55}}>
-                          {thread.summary}
-                        </Typography>
-                      </Box>
+                          </Link>
+                          {' — '}
+                          <Box component="span" sx={{fontSize: '0.88rem', color: TEXT_META}}>
+                            {thread.summary}
+                          </Box>
+                        </li>
+                      ))}
+                    </Box>
+                  </Box>
+                );
+              })}
+            </Box>
+          )}
 
-                      <Stack direction="row" spacing={0.75} sx={{alignItems: 'center', flexWrap: 'wrap'}}>
-                        <Chip
-                          size="small"
-                          label={thread.audience === 'player' ? 'Player' : 'Dev'}
-                          sx={{
-                            height: 24,
-                            fontSize: '0.76rem',
-                            fontWeight: 700,
-                            bgcolor: thread.audience === 'player' ? '#223B29' : '#232C47',
-                            color: thread.audience === 'player' ? '#B7F5C4' : '#C8D8FF',
+          {/* ---------- FAQ PAGE ---------- */}
+          {isFaq && (
+            <Box component="article">
+              <Typography sx={{fontSize: '0.84rem', color: TEXT_META, mb: 1.5}}>
+                <Link
+                  href="#docs"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleSelect(null);
+                  }}
+                  sx={{color: LINK_COLOR, textDecoration: 'none', '&:hover': {textDecoration: 'underline'}}}
+                >
+                  Docs
+                </Link>
+                {' / Frequently asked questions'}
+              </Typography>
+
+              <Typography
+                component="h1"
+                sx={{
+                  fontSize: {xs: '1.65rem', sm: '2.1rem'},
+                  fontWeight: 500,
+                  color: TEXT_PRIMARY,
+                  lineHeight: 1.24,
+                  pb: 1.25,
+                  borderBottom: `1px solid ${BORDER}`,
+                }}
+              >
+                {strings.help.headline}
+              </Typography>
+
+              <Typography sx={{mt: 2, fontSize: {xs: '0.95rem', sm: '1rem'}, lineHeight: 1.8, color: TEXT_BODY}}>
+                {strings.help.subtitle}
+              </Typography>
+
+              <Box
+                sx={{
+                  mt: 3,
+                  mb: 4,
+                  p: {xs: 2, sm: 2.25},
+                  bgcolor: WELL_BG,
+                  border: `1px solid ${BORDER}`,
+                  borderRadius: '4px',
+                }}
+              >
+                <Typography sx={{fontSize: '0.86rem', fontWeight: 600, color: TEXT_PRIMARY, mb: 1}}>
+                  Questions
+                </Typography>
+                <Box component="ol" sx={{m: 0, pl: 2.5, display: 'flex', flexDirection: 'column', gap: 0.35}}>
+                  {strings.help.items.map((item, idx) => (
+                    <li key={item.question} style={{color: TEXT_META, fontSize: '0.87rem'}}>
+                      <Link
+                        href={`#faq-${idx + 1}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          scrollToSection(`faq-${idx + 1}`);
+                        }}
+                        underline="hover"
+                        sx={{color: LINK_COLOR}}
+                      >
+                        {item.question}
+                      </Link>
+                    </li>
+                  ))}
+                </Box>
+              </Box>
+
+              {strings.help.items.map((item, idx) => (
+                <Box
+                  key={item.question}
+                  id={`faq-${idx + 1}`}
+                  component="section"
+                  sx={{
+                    py: 2.25,
+                    borderBottom: `1px solid ${BORDER}`,
+                    scrollMarginTop: 80,
+                  }}
+                >
+                  <Typography
+                    component="h2"
+                    sx={{
+                      fontSize: {xs: '1.04rem', sm: '1.12rem'},
+                      fontWeight: 500,
+                      color: TEXT_PRIMARY,
+                      lineHeight: 1.4,
+                      mb: 1,
+                    }}
+                  >
+                    {item.question}
+                  </Typography>
+                  <Typography sx={{fontSize: {xs: '0.94rem', sm: '0.98rem'}, lineHeight: 1.8, color: TEXT_BODY}}>
+                    {renderInline(item.answer, handleSelect, `faq-${idx}`)}
+                  </Typography>
+                </Box>
+              ))}
+
+              <Typography sx={{mt: 3.5, fontSize: '0.93rem', lineHeight: 1.7, color: TEXT_META}}>
+                Still stuck? See{' '}
+                <Link
+                  href="#docs/updates-and-troubleshooting"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleSelect('updates-and-troubleshooting');
+                  }}
+                  sx={{color: LINK_COLOR}}
+                >
+                  In-App Updates, Patch Notes & Troubleshooting
+                </Link>{' '}
+                or{' '}
+                <Link
+                  href={strings.links.issuesUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  sx={{color: LINK_COLOR}}
+                >
+                  {strings.help.cta}
+                </Link>
+                .
+              </Typography>
+            </Box>
+          )}
+
+          {/* ---------- ARTICLE / ESSAY PAGE ---------- */}
+          {activeThread && (
+            <Box component="article">
+              <Typography sx={{fontSize: '0.84rem', color: TEXT_META, mb: 1.5}}>
+                <Link
+                  href="#docs"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleSelect(null);
+                  }}
+                  sx={{color: LINK_COLOR, textDecoration: 'none', '&:hover': {textDecoration: 'underline'}}}
+                >
+                  Docs
+                </Link>
+                {' / '}
+                <span>{activeThread.categoryLabel}</span>
+              </Typography>
+
+              <Typography
+                component="h1"
+                sx={{
+                  fontSize: {xs: '1.65rem', sm: '2.1rem'},
+                  fontWeight: 500,
+                  color: TEXT_PRIMARY,
+                  lineHeight: 1.24,
+                  pb: 1.25,
+                  borderBottom: `1px solid ${BORDER}`,
+                }}
+              >
+                {activeThread.title}
+              </Typography>
+
+              <Typography
+                sx={{
+                  mt: 2,
+                  fontSize: {xs: '0.96rem', sm: '1.03rem'},
+                  lineHeight: 1.8,
+                  color: '#E0E0E0',
+                }}
+              >
+                {renderInline(activeThread.summary, handleSelect, 'summary')}
+              </Typography>
+
+              {/* Inline Table of Contents */}
+              {activeThread.sections.length > 1 && (
+                <Box
+                  component="nav"
+                  aria-label="On this page"
+                  sx={{
+                    mt: 3,
+                    mb: 3.5,
+                    p: {xs: 1.75, sm: 2},
+                    bgcolor: WELL_BG,
+                    border: `1px solid ${BORDER}`,
+                    borderRadius: '4px',
+                    display: {xs: 'block', sm: 'inline-block'},
+                    minWidth: {sm: 260},
+                  }}
+                >
+                  <Typography sx={{fontSize: '0.84rem', fontWeight: 600, color: TEXT_PRIMARY, mb: 0.75}}>
+                    Contents
+                  </Typography>
+                  <Box component="ol" sx={{m: 0, pl: 2.5, display: 'flex', flexDirection: 'column', gap: 0.35}}>
+                    {activeThread.sections.map((section) => {
+                      const secId = headingId(section.heading);
+                      return (
+                        <li key={secId} style={{color: TEXT_META, fontSize: '0.88rem'}}>
+                          <Link
+                            href={`#${secId}`}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              scrollToSection(secId);
+                            }}
+                            underline="hover"
+                            sx={{color: LINK_COLOR}}
+                          >
+                            {section.heading}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                    {relatedThreads.length > 0 && (
+                      <li style={{color: TEXT_META, fontSize: '0.88rem'}}>
+                        <Link
+                          href="#see-also"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            scrollToSection('see-also');
                           }}
-                        />
-                        <Typography variant="caption" sx={{color: TEXT_META, fontSize: '0.8rem'}}>
-                          {thread.categoryLabel}
-                        </Typography>
-                      </Stack>
+                          underline="hover"
+                          sx={{color: LINK_COLOR}}
+                        >
+                          See also
+                        </Link>
+                      </li>
+                    )}
+                  </Box>
+                </Box>
+              )}
 
+              {/* Article sections */}
+              {activeThread.sections.map((section, sIdx) => {
+                const secId = headingId(section.heading);
+                return (
+                  <Box key={secId} component="section" id={secId} sx={{mt: 3.75, scrollMarginTop: 80}}>
+                    <Typography
+                      component="h2"
+                      sx={{
+                        fontSize: {xs: '1.22rem', sm: '1.38rem'},
+                        fontWeight: 500,
+                        color: TEXT_PRIMARY,
+                        lineHeight: 1.32,
+                        pb: 0.65,
+                        borderBottom: `1px solid ${BORDER}`,
+                        mb: 1.75,
+                      }}
+                    >
+                      {section.heading}
+                    </Typography>
+
+                    {section.paragraphs.map((para, pIdx) => (
                       <Typography
-                        variant="caption"
+                        key={pIdx}
                         sx={{
-                          color: TEXT_META,
-                          fontSize: '0.85rem',
-                          textAlign: {xs: 'left', sm: 'right'},
-                          fontWeight: 500,
+                          mb: 1.75,
+                          fontSize: {xs: '0.95rem', sm: '0.99rem'},
+                          lineHeight: 1.82,
+                          color: TEXT_BODY,
                         }}
                       >
-                        {thread.readMinutes} min · {thread.sections.length}p
+                        {renderInline(para, handleSelect, `s${sIdx}-p${pIdx}`)}
                       </Typography>
-                    </ListItemButton>
-                  </React.Fragment>
-                ))}
-              </List>
-            </Paper>
-          )}
+                    ))}
 
-          {totalPages > 1 && (
-            <Stack sx={{alignItems: 'center', pt: 2}}>
-              <Pagination
-                count={totalPages}
-                page={safePage}
-                onChange={(_, value) => {
-                  setPage(value);
-                  window.scrollTo({top: 0, behavior: 'smooth'});
+                    {section.steps && section.steps.length > 0 && (
+                      <Box
+                        component="ol"
+                        sx={{
+                          my: 2,
+                          pl: 2.75,
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: 0.9,
+                          color: TEXT_BODY,
+                          fontSize: {xs: '0.94rem', sm: '0.98rem'},
+                          lineHeight: 1.72,
+                        }}
+                      >
+                        {section.steps.map((step, stIdx) => (
+                          <li key={stIdx}>
+                            {renderInline(step, handleSelect, `s${sIdx}-st${stIdx}`)}
+                          </li>
+                        ))}
+                      </Box>
+                    )}
+
+                    {section.table && (
+                      <Box
+                        sx={{
+                          my: 2.5,
+                          overflowX: 'auto',
+                          border: `1px solid ${BORDER}`,
+                          borderRadius: '4px',
+                        }}
+                      >
+                        <Box
+                          component="table"
+                          sx={{
+                            width: '100%',
+                            borderCollapse: 'collapse',
+                            fontSize: {xs: '0.84rem', sm: '0.89rem'},
+                            textAlign: 'left',
+                          }}
+                        >
+                          <thead>
+                            <Box component="tr" sx={{bgcolor: WELL_BG}}>
+                              {section.table.headers.map((h) => (
+                                <Box
+                                  component="th"
+                                  key={h}
+                                  sx={{
+                                    px: 1.5,
+                                    py: 1.1,
+                                    fontWeight: 600,
+                                    color: TEXT_PRIMARY,
+                                    borderBottom: `1px solid ${BORDER}`,
+                                    whiteSpace: 'nowrap',
+                                  }}
+                                >
+                                  {h}
+                                </Box>
+                              ))}
+                            </Box>
+                          </thead>
+                          <tbody>
+                            {section.table.rows.map((row, rIdx) => (
+                              <Box
+                                component="tr"
+                                key={rIdx}
+                                sx={{
+                                  '&:not(:last-of-type) td': {
+                                    borderBottom: `1px solid ${BORDER}`,
+                                  },
+                                }}
+                              >
+                                {row.map((cell, cIdx) => (
+                                  <Box
+                                    component="td"
+                                    key={cIdx}
+                                    sx={{
+                                      px: 1.5,
+                                      py: 1.1,
+                                      color: cIdx === 0 ? TEXT_PRIMARY : TEXT_BODY,
+                                      verticalAlign: 'top',
+                                      lineHeight: 1.55,
+                                    }}
+                                  >
+                                    {renderInline(cell, handleSelect, `s${sIdx}-r${rIdx}-c${cIdx}`)}
+                                  </Box>
+                                ))}
+                              </Box>
+                            ))}
+                          </tbody>
+                        </Box>
+                      </Box>
+                    )}
+
+                    {section.code && (
+                      <CodeBlock
+                        label={section.code.label}
+                        content={section.code.content}
+                        idKey={`${activeThread.id}-${sIdx}`}
+                        copiedKey={copiedKey}
+                        onCopy={copySnippet}
+                      />
+                    )}
+                  </Box>
+                );
+              })}
+
+              {/* See also */}
+              {relatedThreads.length > 0 && (
+                <Box component="section" id="see-also" sx={{mt: 4.5, scrollMarginTop: 80}}>
+                  <Typography
+                    component="h2"
+                    sx={{
+                      fontSize: {xs: '1.15rem', sm: '1.28rem'},
+                      fontWeight: 500,
+                      color: TEXT_PRIMARY,
+                      pb: 0.65,
+                      borderBottom: `1px solid ${BORDER}`,
+                      mb: 1.5,
+                    }}
+                  >
+                    See also
+                  </Typography>
+                  <Box component="ul" sx={{m: 0, pl: 2.5, display: 'flex', flexDirection: 'column', gap: 0.55}}>
+                    {relatedThreads.map((rel) => (
+                      <li key={rel.id} style={{color: TEXT_META}}>
+                        <Link
+                          href={`#docs/${rel.id}`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            handleSelect(rel.id);
+                          }}
+                          sx={{color: LINK_COLOR, fontSize: '0.93rem'}}
+                        >
+                          {rel.title}
+                        </Link>
+                        {' — '}
+                        <Box component="span" sx={{fontSize: '0.88rem', color: TEXT_META}}>
+                          {rel.summary}
+                        </Box>
+                      </li>
+                    ))}
+                  </Box>
+                </Box>
+              )}
+
+              {/* Plain text Previous / Next footer links */}
+              <Box
+                sx={{
+                  mt: 5,
+                  pt: 2.5,
+                  borderTop: `1px solid ${BORDER}`,
+                  display: 'flex',
+                  flexDirection: {xs: 'column', sm: 'row'},
+                  justifyContent: 'space-between',
+                  gap: 1.5,
+                  fontSize: '0.9rem',
                 }}
-                color="primary"
-                size="large"
-                sx={{'& .MuiPaginationItem-root': {minWidth: 44, minHeight: 44, ...FOCUS_RING}}}
-              />
-            </Stack>
+              >
+                <Box>
+                  {prevThread && (
+                    <Link
+                      href={`#docs/${prevThread.id}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleSelect(prevThread.id);
+                      }}
+                      sx={{color: LINK_COLOR, textDecoration: 'none', '&:hover': {textDecoration: 'underline'}}}
+                    >
+                      &larr; {prevThread.title}
+                    </Link>
+                  )}
+                </Box>
+                <Box sx={{textAlign: {xs: 'left', sm: 'right'}}}>
+                  {nextThread && (
+                    <Link
+                      href={`#docs/${nextThread.id}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleSelect(nextThread.id);
+                      }}
+                      sx={{color: LINK_COLOR, textDecoration: 'none', '&:hover': {textDecoration: 'underline'}}}
+                    >
+                      {nextThread.title} &rarr;
+                    </Link>
+                  )}
+                </Box>
+              </Box>
+            </Box>
           )}
-        </Stack>
+        </Box>
       </Box>
-    </Stack>
+    </Box>
   );
 }

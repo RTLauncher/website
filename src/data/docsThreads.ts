@@ -1,3 +1,4 @@
+import {DEV_ESSAYS} from './devEssays.ts';
 import {ALL_GUIDES, GUIDE_CATEGORIES} from './guides.ts';
 import {WIKI_ARTICLES} from './wikiArticles.ts';
 import {WIKI_CATEGORIES, type WikiTable} from './wikiTypes.ts';
@@ -79,11 +80,16 @@ const rawThreads: Omit<ForumThread, 'index' | 'relatedIds'>[] = [
   }),
   ...ALL_GUIDES.map((guide) => {
     const catMeta = GUIDE_CATEGORIES.find((c) => c.id === guide.category);
-    const sections: ForumPostSection[] = guide.sections.map((s, idx) => ({
+    const baseSections: ForumPostSection[] = guide.sections.map((s, idx) => ({
       heading: s.heading,
       paragraphs: [s.body],
       code: idx === guide.sections.length - 1 ? guide.code : undefined,
     }));
+    const extraSections: ForumPostSection[] = (DEV_ESSAYS[guide.id] ?? []).map((ext) => ({
+      heading: ext.heading,
+      paragraphs: ext.paragraphs,
+    }));
+    const sections: ForumPostSection[] = [...baseSections, ...extraSections];
     return {
       id: guide.id,
       categoryId: `dev-${guide.category}`,
