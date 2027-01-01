@@ -69,6 +69,7 @@ import TouchAppIcon from '@mui/icons-material/TouchApp';
 import TuneIcon from '@mui/icons-material/Tune';
 import WbTwilightIcon from '@mui/icons-material/WbTwilight';
 import GuidesView from './GuidesView.tsx';
+import WikiView from './WikiView.tsx';
 import strings from '../strings.json';
 
 const PALETTE = {
@@ -478,7 +479,7 @@ const GALLERY_PATH = 'public/images/gallary';
 const GALLERY_API_URL = `https://api.github.com/repos/${GALLERY_REPO}/contents/${GALLERY_PATH}`;
 const GALLERY_COMMITS_URL = `https://api.github.com/repos/${GALLERY_REPO}/commits`;
 
-type ScreenId = 'home' | 'docs' | 'guides' | 'requirements' | 'releases' | 'gallery';
+type ScreenId = 'home' | 'wiki' | 'guides' | 'requirements' | 'releases' | 'gallery';
 type StuffCategory = 'play' | 'controls' | 'visuals';
 
 interface GalleryItem {
@@ -556,7 +557,7 @@ const STUFF_META: Record<string, StuffMeta> = {
   telemetry: {category: 'play', IconComponent: BugReportIcon},
 };
 
-const SCREEN_IDS: readonly ScreenId[] = ['home', 'docs', 'guides', 'requirements', 'releases', 'gallery'];
+const SCREEN_IDS: readonly ScreenId[] = ['home', 'wiki', 'guides', 'requirements', 'releases', 'gallery'];
 
 const HOME_ANCHORS = new Set(['about', 'stuff']);
 const DOCS_ANCHORS = new Set([
@@ -570,7 +571,7 @@ const RELEASES_ANCHORS = new Set(['commits']);
 
 const TOP_NAV: readonly {id: ScreenId; label: string}[] = [
   {id: 'home', label: strings.header.topNav.home},
-  {id: 'docs', label: strings.header.topNav.docs},
+  {id: 'wiki', label: strings.header.topNav.wiki},
   {id: 'guides', label: strings.header.topNav.guides},
   {id: 'requirements', label: strings.header.topNav.requirements},
   {id: 'releases', label: strings.header.topNav.releases},
@@ -578,7 +579,7 @@ const TOP_NAV: readonly {id: ScreenId; label: string}[] = [
 
 const MOBILE_NAV: readonly {id: ScreenId; hash: string; label: string}[] = [
   {id: 'home', hash: '#home', label: strings.header.mobileNav.home},
-  {id: 'docs', hash: '#docs', label: strings.header.mobileNav.docs},
+  {id: 'wiki', hash: '#wiki', label: strings.header.mobileNav.wiki},
   {id: 'guides', hash: '#guides', label: strings.header.mobileNav.guides},
   {id: 'requirements', hash: '#requirements', label: strings.header.mobileNav.requirements},
   {id: 'releases', hash: '#releases', label: strings.header.mobileNav.releases},
@@ -969,11 +970,41 @@ function parseHash(): {screen: ScreenId; anchor: string | null} {
   if (raw.startsWith('guide/')) {
     return {screen: 'guides', anchor: raw.slice(6) || null};
   }
+  if (raw.startsWith('wiki/')) {
+    return {screen: 'wiki', anchor: raw.slice(5) || 'overview'};
+  }
+  if (raw === 'docs' || raw === 'guides-player' || raw === 'how-it-works') {
+    return {screen: 'wiki', anchor: 'overview'};
+  }
+  if (raw === 'install') {
+    return {screen: 'wiki', anchor: 'install'};
+  }
+  if (raw === 'help' || raw === 'faq') {
+    return {screen: 'wiki', anchor: 'faq'};
+  }
+  if (raw === 'login') {
+    return {screen: 'wiki', anchor: 'accounts-microsoft'};
+  }
+  if (raw === 'controls') {
+    return {screen: 'wiki', anchor: 'control-editor-full'};
+  }
+  if (raw === 'packs') {
+    return {screen: 'wiki', anchor: 'shaders-packs-video'};
+  }
+  if (raw === 'skins') {
+    return {screen: 'wiki', anchor: 'wardrobe-and-mods'};
+  }
+  if (raw === 'build') {
+    return {screen: 'guides', anchor: 'build-prerequisites'};
+  }
+  if (raw === 'developing') {
+    return {screen: 'guides', anchor: 'workspace-layout-overview'};
+  }
   if (HOME_ANCHORS.has(raw)) {
     return {screen: 'home', anchor: raw};
   }
   if (DOCS_ANCHORS.has(raw)) {
-    return {screen: 'docs', anchor: raw};
+    return {screen: 'wiki', anchor: 'overview'};
   }
   if (RELEASES_ANCHORS.has(raw)) {
     return {screen: 'releases', anchor: raw};
@@ -1752,16 +1783,16 @@ export default function App() {
                       <Button
                         variant="contained"
                         endIcon={<ArrowForwardIcon />}
-                        href="#docs"
-                        onClick={navigate('#docs')}
+                        href="#wiki"
+                        onClick={navigate('#wiki')}
                       >
                         {strings.explore.primaryCta}
                       </Button>
                       <Button
                         variant="outlined"
-                        startIcon={<NewReleasesIcon />}
-                        href="#releases"
-                        onClick={navigate('#releases')}
+                        startIcon={<CodeIcon />}
+                        href="#guides"
+                        onClick={navigate('#guides')}
                       >
                         {strings.explore.secondaryCta}
                       </Button>
@@ -1814,267 +1845,21 @@ export default function App() {
             </Box>
           )}
 
-          {/* ================= DOCS SCREEN ================= */}
-          {route.screen === 'docs' && (
-            <Container maxWidth="md" sx={{py: {xs: 6, sm: 8}}}>
-              <Box component="header" sx={{pb: 5}}>
-                <Typography variant="overline" color="text.secondary" gutterBottom sx={{display: 'block'}}>
-                  {strings.docs.eyebrow}
-                </Typography>
-                <Typography variant="h3" component="h1" sx={{fontWeight: 500}}>
-                  {strings.docs.headline}
-                </Typography>
-                <Typography variant="body1" color="text.secondary" sx={{mt: 1.5, maxWidth: '60ch', lineHeight: 1.6}}>
-                  {strings.docs.subtitle}
-                </Typography>
-
-                {/* On this page: borderless filled Chip buttons */}
-                <Stack direction="row" spacing={1} useFlexGap sx={{mt: 3, flexWrap: 'wrap', alignItems: 'center'}}>
-                  <Typography variant="body2" color="text.secondary" sx={{mr: 0.5}}>
-                    {strings.docs.onThisPageLabel}
-                  </Typography>
-                  <PageChip label="Guides" href="#guides" onClick={navigate('#guides')} />
-                  <PageChip label={strings.docs.installLink} href="#install" onClick={navigate('#install')} />
-                  <PageChip label={strings.docs.buildLink} href="#build" onClick={navigate('#build')} />
-                  <PageChip label={strings.docs.faqLink} href="#help" onClick={navigate('#help')} />
-                </Stack>
-              </Box>
-
-              <Divider />
-
-              {/* Guides */}
-              <Box component="section" id="guides" sx={{py: {xs: 4, sm: 6}, scrollMarginTop: 80}}>
-                <Stack spacing={1.25}>
-                  {strings.docs.guides.map((guide, guideIndex) => (
-                    <Accordion
-                      key={guide.id}
-                      id={guide.id}
-                      defaultExpanded={guideIndex === 0 || route.anchor === guide.id}
-                      disableGutters
-                      elevation={1}
-                      sx={{
-                        borderRadius: 1,
-                        overflow: 'hidden',
-                        scrollMarginTop: 80,
-                        '&::before': {display: 'none'},
-                      }}
-                    >
-                      <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{px: {xs: 2, sm: 2.5}, py: 1}}>
-                        <Box sx={{pr: 2}}>
-                          <Typography variant="h6" component="h2">
-                            {guide.title}
-                          </Typography>
-                          <Typography variant="body2" color="text.secondary" sx={{mt: 0.5}}>
-                            {guide.summary}
-                          </Typography>
-                        </Box>
-                      </AccordionSummary>
-                      <AccordionDetails sx={{px: {xs: 2, sm: 2.5}, pt: 0, pb: 3}}>
-                        <Box component="ol" sx={{m: 0, pl: 3, color: 'text.secondary'}}>
-                          {guide.steps.map((step, idx) => (
-                            <Box
-                              component="li"
-                              key={idx}
-                              sx={{mb: 1.25, typography: 'body2', lineHeight: 1.65, overflowWrap: 'anywhere'}}
-                            >
-                              {step}
-                            </Box>
-                          ))}
-                        </Box>
-                      </AccordionDetails>
-                    </Accordion>
-                  ))}
-                </Stack>
-              </Box>
-
-              <Divider />
-
-              {/* Installation */}
-              <Box component="section" id="install" sx={{py: {xs: 5, sm: 7}, scrollMarginTop: 80}}>
-                <Box sx={{mb: 3}}>
-                  <Typography variant="overline" color="text.secondary" gutterBottom sx={{display: 'block'}}>
-                    {strings.install.eyebrow}
-                  </Typography>
-                  <Typography variant="h4" component="h2" sx={{fontWeight: 500}}>
-                    {strings.install.headline}
-                  </Typography>
-                  <Typography variant="body1" color="text.secondary" sx={{mt: 1, maxWidth: '58ch'}}>
-                    {strings.install.subtitle}
-                  </Typography>
-                </Box>
-
-                <Stack component="ol" spacing={1.25} sx={{listStyle: 'none', m: 0, p: 0}}>
-                  {strings.install.steps.map((step, index) => (
-                    <Card
-                      component="li"
-                      key={step.id}
-                      elevation={1}
-                      sx={{borderRadius: 1}}
-                    >
-                      <CardContent sx={{px: {xs: 2, sm: 2.5}, py: 2, '&:last-child': {pb: 2}}}>
-                        <Typography variant="subtitle1" sx={{fontWeight: 500}}>
-                          {index + 1}. {step.title}
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary" sx={{mt: 0.5, lineHeight: 1.6}}>
-                          {step.detail}
-                        </Typography>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </Stack>
-
-                <Stack direction="row" spacing={1.5} useFlexGap sx={{mt: 4, flexWrap: 'wrap'}}>
-                  <Button
-                    variant="contained"
-                    startIcon={<DownloadIcon />}
-                    href="#releases"
-                    onClick={navigate('#releases')}
-                  >
-                    {strings.install.primaryCta}
-                  </Button>
-                  <Button variant="outlined" href="#requirements" onClick={navigate('#requirements')}>
-                    {strings.install.secondaryCta}
-                  </Button>
-                </Stack>
-              </Box>
-
-              <Divider />
-
-              {/* Build from source */}
-              <Box component="section" id="build" sx={{py: {xs: 5, sm: 7}, scrollMarginTop: 80}}>
-                <Typography variant="overline" color="text.secondary" gutterBottom sx={{display: 'block'}}>
-                  {strings.build.eyebrow}
-                </Typography>
-                <Typography variant="h4" component="h2" sx={{fontWeight: 500}}>
-                  {strings.build.headline}
-                </Typography>
-                <Typography variant="body1" color="text.secondary" sx={{mt: 1.5, maxWidth: '64ch', lineHeight: 1.6}}>
-                  {strings.build.subtitlePrefix}
-                  <Box component="code" sx={{fontSize: '0.9em', color: 'text.primary'}}>
-                    {strings.build.subtitleCode}
-                  </Box>
-                  {strings.build.subtitleSuffix}
-                </Typography>
-
-                <Paper
-                  variant="outlined"
-                  sx={{
-                    mt: 4,
-                    borderRadius: 1,
-                    overflow: 'hidden',
-                    bgcolor: 'transparent',
-                    border: `1px solid ${PALETTE.border}`,
-                    boxShadow: 'none',
-                  }}
-                >
-                  <Box
-                    sx={{
-                      px: 2.5,
-                      py: 1.25,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: 2,
-                      borderBottom: `1px solid ${PALETTE.border}`,
-                    }}
-                  >
-                    <Typography variant="caption" color="text.secondary">
-                      {strings.build.cardLabel}
-                    </Typography>
-                    <Button
-                      size="small"
-                      startIcon={copiedBuild ? <CheckIcon fontSize="small" /> : <ContentCopyIcon fontSize="small" />}
-                      onClick={copyBuildCommand}
-                    >
-                      {copiedBuild ? strings.build.copiedButton : strings.build.copyButton}
-                    </Button>
-                  </Box>
-                  <Box>
-                    <Box
-                      component="pre"
-                      sx={{m: 0, p: 3, overflowX: 'auto', fontSize: 14, lineHeight: 1.7, color: 'text.primary'}}
-                    >
-                      <code>{strings.build.command}</code>
-                    </Box>
-                  </Box>
-                </Paper>
-
-                <Stack direction="row" spacing={1.5} useFlexGap sx={{mt: 4, flexWrap: 'wrap'}}>
-                  <Button
-                    variant="contained"
-                    startIcon={<CodeIcon />}
-                    href={REPO_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {strings.build.primaryCta}
-                  </Button>
-                  <Button
-                    variant="outlined"
-                    startIcon={<CommitIcon />}
-                    href="#commits"
-                    onClick={navigate('#commits')}
-                  >
-                    {strings.build.secondaryCta}
-                  </Button>
-                </Stack>
-              </Box>
-
-              <Divider />
-
-              {/* FAQ */}
-              <Box component="section" id="help" sx={{pt: {xs: 5, sm: 7}, pb: 2, scrollMarginTop: 80}}>
-                <Typography variant="overline" color="text.secondary" gutterBottom sx={{display: 'block'}}>
-                  {strings.help.eyebrow}
-                </Typography>
-                <Typography variant="h4" component="h2" sx={{fontWeight: 500}}>
-                  {strings.help.headline}
-                </Typography>
-                <Typography variant="body1" color="text.secondary" sx={{mt: 1, mb: 3, maxWidth: '58ch'}}>
-                  {strings.help.subtitle}
-                </Typography>
-
-                <Stack spacing={1.25}>
-                  {strings.help.items.map((item) => (
-                    <Accordion
-                      key={item.question}
-                      disableGutters
-                      elevation={0}
-                      sx={{
-                        borderRadius: 1,
-                        overflow: 'hidden',
-                        bgcolor: 'transparent',
-                        border: `1px solid ${PALETTE.border}`,
-                        boxShadow: 'none',
-                        '&::before': {display: 'none'},
-                      }}
-                    >
-                      <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{px: {xs: 2, sm: 2.5}, py: 0.5}}>
-                        <Typography variant="subtitle1" sx={{fontWeight: 500}}>
-                          {item.question}
-                        </Typography>
-                      </AccordionSummary>
-                      <AccordionDetails sx={{px: {xs: 2, sm: 2.5}, pt: 0, pb: 2.5}}>
-                        <Typography variant="body2" color="text.secondary" sx={{lineHeight: 1.65, maxWidth: '65ch'}}>
-                          {item.answer}
-                        </Typography>
-                      </AccordionDetails>
-                    </Accordion>
-                  ))}
-                </Stack>
-
-                <Box sx={{mt: 4}}>
-                  <Button
-                    variant="outlined"
-                    endIcon={<OpenInNewIcon fontSize="small" />}
-                    href={ISSUES_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {strings.help.cta}
-                  </Button>
-                </Box>
-              </Box>
+          {/* ================= PLAYER WIKI SCREEN ================= */}
+          {route.screen === 'wiki' && (
+            <Container component="section" maxWidth="lg" sx={{py: {xs: 6, sm: 8}}}>
+              <WikiView
+                activeSlug={route.anchor}
+                palette={PALETTE}
+                onSelectSlug={(slug) => {
+                  window.location.hash = slug === 'overview' ? '#wiki' : `#wiki/${slug}`;
+                  window.scrollTo({top: 0, behavior: 'smooth'});
+                }}
+                onOpenDevGuides={() => {
+                  window.location.hash = '#guides';
+                  window.scrollTo({top: 0, behavior: 'smooth'});
+                }}
+              />
             </Container>
           )}
 
@@ -2585,7 +2370,7 @@ export default function App() {
             </Container>
           )}
 
-          {/* ================= GUIDES SCREEN (100 GUIDES) ================= */}
+          {/* ================= DEVELOPER GUIDES SCREEN (100 GUIDES) ================= */}
           {route.screen === 'guides' && (
             <Container component="section" maxWidth="lg" sx={{py: {xs: 6, sm: 8}}}>
               <GuidesView
@@ -2597,6 +2382,10 @@ export default function App() {
                 }}
                 onBackToList={() => {
                   window.location.hash = '#guides';
+                  window.scrollTo({top: 0, behavior: 'smooth'});
+                }}
+                onOpenWiki={() => {
+                  window.location.hash = '#wiki';
                   window.scrollTo({top: 0, behavior: 'smooth'});
                 }}
               />

@@ -1,11 +1,11 @@
 import {DEV_GUIDES} from './guidesDev.ts';
+import {DEV_GUIDES_EXTRA} from './guidesDevExtra.ts';
 import {GUIDE_CATEGORIES, type GuideCategoryId, type GuideEntry} from './guidesTypes.ts';
-import {USAGE_GUIDES} from './guidesUsage.ts';
 
 export {GUIDE_CATEGORIES};
 export type {GuideAudience, GuideCategoryId, GuideCategoryMeta, GuideEntry, GuideSection} from './guidesTypes.ts';
 
-export const ALL_GUIDES: readonly GuideEntry[] = [...USAGE_GUIDES, ...DEV_GUIDES];
+export const ALL_GUIDES: readonly GuideEntry[] = [...DEV_GUIDES, ...DEV_GUIDES_EXTRA];
 
 export function findGuideById(id: string | null | undefined): GuideEntry | null {
   if (!id) return null;

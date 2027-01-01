@@ -23,8 +23,8 @@
     "closeMenuAria": "Close navigation menu",
     "topNav": {
       "home": "Home",
-      "docs": "Docs",
-      "guides": "Guides",
+      "wiki": "Wiki",
+      "guides": "Dev Guides",
       "requirements": "Requirements",
       "releases": "Releases",
       "gallery": "Gallery"
@@ -35,9 +35,9 @@
       "aboutGroup": "On Home",
       "stuff": "Features",
       "stuffGroup": "On Home",
-      "docs": "Docs",
-      "guides": "Guides",
-      "install": "Installation",
+      "wiki": "Wiki",
+      "guides": "Dev Guides",
+      "install": "Install Checklist",
       "requirements": "Requirements",
       "help": "FAQ",
       "build": "Build from source",
@@ -156,25 +156,25 @@
   },
   "explore": {
     "headline": "Getting started",
-    "description": "Read the docs for setup, accounts, controls, packs, building from source, and FAQ, or browse releases and commits.",
-    "primaryCta": "Open docs",
-    "secondaryCta": "View releases",
+    "description": "Use the Player Wiki for setup, controls, mods, and FAQ, or open Dev Guides for Rust crates, builds, and CI.",
+    "primaryCta": "Open Wiki",
+    "secondaryCta": "Dev Guides",
     "openLink": "Open",
     "cards": [
       {
+        "hash": "#wiki",
+        "title": "Player Wiki",
+        "description": "Step-by-step manuals for setup, accounts, touch controls, controllers, shaders, packs, mods, and FAQ."
+      },
+      {
         "hash": "#guides",
-        "title": "Guides (100 articles)",
-        "description": "Detailed how-to-use and developer reference guides covering setup, controls, mods, builds, and recovery."
+        "title": "Developer Guides (100)",
+        "description": "Technical guides covering Rust crates, JNI, build_apk.py, mod formats, CDN proxy, diagnostics, and CI."
       },
       {
         "hash": "#requirements",
         "title": "Requirements",
-        "description": "Android version, 2 GB minimum RAM, 1.35 GB free storage, supported ABIs, and graphics notes."
-      },
-      {
-        "hash": "#help",
-        "title": "FAQ",
-        "description": "Answers covering accounts, mods, controls, shaders, updates, and troubleshooting."
+        "description": "Android 8+, 2 GB minimum RAM, 1.35 GB free storage, supported ABIs, and graphics notes."
       }
     ]
   },
