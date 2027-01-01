@@ -68,8 +68,7 @@ import TelegramIcon from '@mui/icons-material/Telegram';
 import TouchAppIcon from '@mui/icons-material/TouchApp';
 import TuneIcon from '@mui/icons-material/Tune';
 import WbTwilightIcon from '@mui/icons-material/WbTwilight';
-import GuidesView from './GuidesView.tsx';
-import WikiView from './WikiView.tsx';
+import DocsForumView from './DocsForumView.tsx';
 import strings from '../strings.json';
 
 const PALETTE = {
@@ -479,7 +478,7 @@ const GALLERY_PATH = 'public/images/gallary';
 const GALLERY_API_URL = `https://api.github.com/repos/${GALLERY_REPO}/contents/${GALLERY_PATH}`;
 const GALLERY_COMMITS_URL = `https://api.github.com/repos/${GALLERY_REPO}/commits`;
 
-type ScreenId = 'home' | 'wiki' | 'guides' | 'requirements' | 'releases' | 'gallery';
+type ScreenId = 'home' | 'docs' | 'requirements' | 'releases' | 'gallery';
 type StuffCategory = 'play' | 'controls' | 'visuals';
 
 interface GalleryItem {
@@ -557,7 +556,7 @@ const STUFF_META: Record<string, StuffMeta> = {
   telemetry: {category: 'play', IconComponent: BugReportIcon},
 };
 
-const SCREEN_IDS: readonly ScreenId[] = ['home', 'wiki', 'guides', 'requirements', 'releases', 'gallery'];
+const SCREEN_IDS: readonly ScreenId[] = ['home', 'docs', 'requirements', 'releases', 'gallery'];
 
 const HOME_ANCHORS = new Set(['about', 'stuff']);
 const DOCS_ANCHORS = new Set([
@@ -571,16 +570,14 @@ const RELEASES_ANCHORS = new Set(['commits']);
 
 const TOP_NAV: readonly {id: ScreenId; label: string}[] = [
   {id: 'home', label: strings.header.topNav.home},
-  {id: 'wiki', label: strings.header.topNav.wiki},
-  {id: 'guides', label: strings.header.topNav.guides},
+  {id: 'docs', label: strings.header.topNav.docs},
   {id: 'requirements', label: strings.header.topNav.requirements},
   {id: 'releases', label: strings.header.topNav.releases},
 ];
 
 const MOBILE_NAV: readonly {id: ScreenId; hash: string; label: string}[] = [
   {id: 'home', hash: '#home', label: strings.header.mobileNav.home},
-  {id: 'wiki', hash: '#wiki', label: strings.header.mobileNav.wiki},
-  {id: 'guides', hash: '#guides', label: strings.header.mobileNav.guides},
+  {id: 'docs', hash: '#docs', label: strings.header.mobileNav.docs},
   {id: 'requirements', hash: '#requirements', label: strings.header.mobileNav.requirements},
   {id: 'releases', hash: '#releases', label: strings.header.mobileNav.releases},
   {id: 'gallery', hash: '#gallery', label: strings.header.mobileNav.gallery},
@@ -967,44 +964,50 @@ function MarkdownBody({content}: {content: string}) {
 
 function parseHash(): {screen: ScreenId; anchor: string | null} {
   const raw = window.location.hash.slice(1).toLowerCase();
+  if (raw.startsWith('docs/')) {
+    return {screen: 'docs', anchor: raw.slice(5) || null};
+  }
   if (raw.startsWith('guide/')) {
-    return {screen: 'guides', anchor: raw.slice(6) || null};
+    return {screen: 'docs', anchor: raw.slice(6) || null};
   }
   if (raw.startsWith('wiki/')) {
-    return {screen: 'wiki', anchor: raw.slice(5) || 'overview'};
+    return {screen: 'docs', anchor: raw.slice(5) || null};
   }
-  if (raw === 'docs' || raw === 'guides-player' || raw === 'how-it-works') {
-    return {screen: 'wiki', anchor: 'overview'};
+  if (raw === 'wiki' || raw === 'guides' || raw === 'guides-player') {
+    return {screen: 'docs', anchor: null};
+  }
+  if (raw === 'how-it-works') {
+    return {screen: 'docs', anchor: 'overview'};
   }
   if (raw === 'install') {
-    return {screen: 'wiki', anchor: 'install'};
+    return {screen: 'docs', anchor: 'install'};
   }
   if (raw === 'help' || raw === 'faq') {
-    return {screen: 'wiki', anchor: 'faq'};
+    return {screen: 'docs', anchor: 'faq'};
   }
   if (raw === 'login') {
-    return {screen: 'wiki', anchor: 'accounts-microsoft'};
+    return {screen: 'docs', anchor: 'accounts-microsoft'};
   }
   if (raw === 'controls') {
-    return {screen: 'wiki', anchor: 'control-editor-full'};
+    return {screen: 'docs', anchor: 'control-editor-full'};
   }
   if (raw === 'packs') {
-    return {screen: 'wiki', anchor: 'shaders-packs-video'};
+    return {screen: 'docs', anchor: 'shaders-packs-video'};
   }
   if (raw === 'skins') {
-    return {screen: 'wiki', anchor: 'wardrobe-and-mods'};
+    return {screen: 'docs', anchor: 'wardrobe-and-mods'};
   }
   if (raw === 'build') {
-    return {screen: 'guides', anchor: 'build-prerequisites'};
+    return {screen: 'docs', anchor: 'build-prerequisites'};
   }
   if (raw === 'developing') {
-    return {screen: 'guides', anchor: 'workspace-layout-overview'};
+    return {screen: 'docs', anchor: 'workspace-layout-overview'};
   }
   if (HOME_ANCHORS.has(raw)) {
     return {screen: 'home', anchor: raw};
   }
   if (DOCS_ANCHORS.has(raw)) {
-    return {screen: 'wiki', anchor: 'overview'};
+    return {screen: 'docs', anchor: null};
   }
   if (RELEASES_ANCHORS.has(raw)) {
     return {screen: 'releases', anchor: raw};
@@ -1783,16 +1786,16 @@ export default function App() {
                       <Button
                         variant="contained"
                         endIcon={<ArrowForwardIcon />}
-                        href="#wiki"
-                        onClick={navigate('#wiki')}
+                        href="#docs"
+                        onClick={navigate('#docs')}
                       >
                         {strings.explore.primaryCta}
                       </Button>
                       <Button
                         variant="outlined"
-                        startIcon={<CodeIcon />}
-                        href="#guides"
-                        onClick={navigate('#guides')}
+                        startIcon={<NewReleasesIcon />}
+                        href="#releases"
+                        onClick={navigate('#releases')}
                       >
                         {strings.explore.secondaryCta}
                       </Button>
@@ -1845,18 +1848,13 @@ export default function App() {
             </Box>
           )}
 
-          {/* ================= PLAYER WIKI SCREEN ================= */}
-          {route.screen === 'wiki' && (
-            <Container component="section" maxWidth="lg" sx={{py: {xs: 6, sm: 8}}}>
-              <WikiView
+          {/* ================= UNIFIED DOCS FORUM SCREEN ================= */}
+          {route.screen === 'docs' && (
+            <Container component="section" maxWidth="lg" sx={{py: {xs: 5, sm: 7}}}>
+              <DocsForumView
                 activeSlug={route.anchor}
-                palette={PALETTE}
                 onSelectSlug={(slug) => {
-                  window.location.hash = slug ? `#wiki/${slug}` : '#wiki';
-                  window.scrollTo({top: 0, behavior: 'smooth'});
-                }}
-                onOpenDevGuides={() => {
-                  window.location.hash = '#guides';
+                  window.location.hash = slug ? `#docs/${slug}` : '#docs';
                   window.scrollTo({top: 0, behavior: 'smooth'});
                 }}
               />
@@ -2367,28 +2365,6 @@ export default function App() {
               </Box>
                 </>
               )}
-            </Container>
-          )}
-
-          {/* ================= DEVELOPER GUIDES SCREEN (100 GUIDES) ================= */}
-          {route.screen === 'guides' && (
-            <Container component="section" maxWidth="lg" sx={{py: {xs: 6, sm: 8}}}>
-              <GuidesView
-                activeGuideId={route.anchor}
-                palette={PALETTE}
-                onOpenGuide={(id) => {
-                  window.location.hash = `#guide/${id}`;
-                  window.scrollTo({top: 0, behavior: 'smooth'});
-                }}
-                onBackToList={() => {
-                  window.location.hash = '#guides';
-                  window.scrollTo({top: 0, behavior: 'smooth'});
-                }}
-                onOpenWiki={() => {
-                  window.location.hash = '#wiki';
-                  window.scrollTo({top: 0, behavior: 'smooth'});
-                }}
-              />
             </Container>
           )}
 

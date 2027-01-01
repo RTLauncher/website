@@ -23,8 +23,7 @@
     "closeMenuAria": "Close navigation menu",
     "topNav": {
       "home": "Home",
-      "wiki": "Wiki",
-      "guides": "Dev Guides",
+      "docs": "Docs",
       "requirements": "Requirements",
       "releases": "Releases",
       "gallery": "Gallery"
@@ -35,8 +34,7 @@
       "aboutGroup": "On Home",
       "stuff": "Features",
       "stuffGroup": "On Home",
-      "wiki": "Wiki",
-      "guides": "Dev Guides",
+      "docs": "Docs",
       "install": "Install Checklist",
       "requirements": "Requirements",
       "help": "FAQ",
@@ -156,20 +154,20 @@
   },
   "explore": {
     "headline": "Getting started",
-    "description": "Use the Player Wiki for setup, controls, mods, and FAQ, or open Dev Guides for Rust crates, builds, and CI.",
-    "primaryCta": "Open Wiki",
-    "secondaryCta": "Dev Guides",
+    "description": "Browse the unified Docs forum for player setup, controls, FAQ, and 100 technical developer reference topics.",
+    "primaryCta": "Open Docs",
+    "secondaryCta": "View releases",
     "openLink": "Open",
     "cards": [
       {
-        "hash": "#wiki",
-        "title": "Player Wiki",
-        "description": "Step-by-step manuals for setup, accounts, touch controls, controllers, shaders, packs, mods, and FAQ."
+        "hash": "#docs",
+        "title": "Docs & Knowledge Base",
+        "description": "116 forum-style topics covering setup, controls, mods, troubleshooting, Rust crates, builds, and CI."
       },
       {
-        "hash": "#guides",
-        "title": "Developer Guides (100)",
-        "description": "Technical guides covering Rust crates, JNI, build_apk.py, mod formats, CDN proxy, diagnostics, and CI."
+        "hash": "#install",
+        "title": "Install Checklist",
+        "description": "Step-by-step interactive walkthrough from picking your APK ABI to loading your first world."
       },
       {
         "hash": "#requirements",
@@ -424,8 +422,8 @@
         "answer": "Force-stop RTLauncher in Android App Info, ensure no duplicate launcher package is reading the same shared folder, back up the world directory, and remove any stale session.lock file if needed."
       },
       {
-        "question": "Where are the detailed developer guides?",
-        "answer": "Open Dev Guides in the top navigation bar to browse 100 technical guides covering source builds, Rust crates, Android integration, modding internals, and CI."
+        "question": "Where are the technical developer guides?",
+        "answer": "Open Docs in the top navigation and click Devs (or browse Developer Reference categories in the sidebar) to view all 100 technical guides."
       },
       {
         "question": "Is this an official app?",
