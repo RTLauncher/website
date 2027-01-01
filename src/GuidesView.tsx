@@ -2,14 +2,14 @@ import React, {useCallback, useMemo, useState} from 'react';
 import {
   Box,
   Button,
-  Card,
-  CardActionArea,
-  CardContent,
   Chip,
   Divider,
   Grid,
   IconButton,
   InputAdornment,
+  List,
+  ListItemButton,
+  ListItemText,
   Pagination,
   Paper,
   Stack,
@@ -20,10 +20,10 @@ import {
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import CheckIcon from '@mui/icons-material/Check';
-import CodeIcon from '@mui/icons-material/Code';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import SearchIcon from '@mui/icons-material/Search';
+import TerminalIcon from '@mui/icons-material/Terminal';
 import {
   ALL_GUIDES,
   GUIDE_CATEGORIES,
@@ -50,7 +50,7 @@ interface GuidesViewProps {
   };
 }
 
-const PAGE_SIZE = 18;
+const PAGE_SIZE = 20;
 
 export default function GuidesView({
   activeGuideId,
@@ -99,6 +99,7 @@ export default function GuidesView({
     }
   }, []);
 
+  // ========== SINGLE TECHNICAL GUIDE READER (#guide/<id>) ==========
   if (activeGuide) {
     const cat = getCategoryMeta(activeGuide.category);
     const prevGuide = activeIndex > 0 ? ALL_GUIDES[activeIndex - 1] : null;
@@ -106,6 +107,7 @@ export default function GuidesView({
       activeIndex >= 0 && activeIndex < ALL_GUIDES.length - 1
         ? ALL_GUIDES[activeIndex + 1]
         : null;
+    const guideCode = `#${String(activeIndex + 1).padStart(3, '0')}`;
 
     return (
       <Stack spacing={3}>
@@ -116,7 +118,7 @@ export default function GuidesView({
             onClick={onBackToList}
             sx={{color: palette.textSecondary, '&:hover': {color: '#FFFFFF'}}}
           >
-            All Developer Guides ({ALL_GUIDES.length})
+            All Dev Guides ({ALL_GUIDES.length})
           </Button>
           <Button
             size="small"
@@ -129,24 +131,46 @@ export default function GuidesView({
         </Stack>
 
         <Paper
-          elevation={1}
+          elevation={0}
           sx={{
             p: {xs: 2.5, sm: 4},
             borderRadius: 1,
-            bgcolor: palette.surface1,
+            bgcolor: '#141414',
+            border: `1px solid ${palette.border}`,
           }}
         >
           <Stack spacing={2.5}>
             <Box>
-              <Stack direction="row" spacing={1} useFlexGap sx={{flexWrap: 'wrap', mb: 1.5}}>
-                <Chip size="small" label={cat.label} sx={{bgcolor: palette.chipBg, color: '#FFFFFF'}} />
-                <Chip
-                  size="small"
-                  label={`Guide ${activeIndex + 1} of ${ALL_GUIDES.length}`}
-                  sx={{bgcolor: palette.surface2, color: palette.textSecondary}}
-                />
+              <Stack direction="row" spacing={1} useFlexGap sx={{flexWrap: 'wrap', mb: 1.5, alignItems: 'center'}}>
+                <Typography
+                  variant="caption"
+                  sx={{
+                    fontFamily: '"JetBrains Mono", monospace',
+                    px: 1,
+                    py: 0.3,
+                    bgcolor: '#222222',
+                    color: palette.accent,
+                    borderRadius: 0.5,
+                    fontWeight: 600,
+                  }}
+                >
+                  DEV {guideCode}
+                </Typography>
+                <Typography
+                  variant="caption"
+                  sx={{
+                    fontFamily: '"JetBrains Mono", monospace',
+                    px: 1,
+                    py: 0.3,
+                    bgcolor: '#1E1E1E',
+                    color: '#CFCFCF',
+                    borderRadius: 0.5,
+                  }}
+                >
+                  {cat.label}
+                </Typography>
               </Stack>
-              <Typography variant="h4" component="h1" sx={{fontWeight: 500, lineHeight: 1.25}}>
+              <Typography variant="h4" component="h1" sx={{fontWeight: 600, lineHeight: 1.25}}>
                 {activeGuide.title}
               </Typography>
               <Typography variant="body1" color="text.secondary" sx={{mt: 1.25, lineHeight: 1.65}}>
@@ -154,15 +178,19 @@ export default function GuidesView({
               </Typography>
             </Box>
 
-            <Divider />
+            <Divider sx={{borderColor: '#242424'}} />
 
             <Stack spacing={3}>
               {activeGuide.sections.map((section) => (
                 <Box key={section.heading}>
-                  <Typography variant="h6" component="h2" sx={{fontWeight: 500, mb: 0.75}}>
+                  <Typography
+                    variant="subtitle1"
+                    component="h2"
+                    sx={{fontWeight: 600, mb: 0.75, color: '#F1F1F1'}}
+                  >
                     {section.heading}
                   </Typography>
-                  <Typography variant="body1" color="text.secondary" sx={{lineHeight: 1.75}}>
+                  <Typography variant="body2" color="text.secondary" sx={{lineHeight: 1.8, fontSize: '0.94rem'}}>
                     {section.body}
                   </Typography>
                 </Box>
@@ -171,14 +199,18 @@ export default function GuidesView({
 
             {activeGuide.code && (
               <Box sx={{pt: 0.5}}>
-                <Typography variant="caption" color="text.secondary" sx={{display: 'block', mb: 0.75}}>
+                <Typography
+                  variant="caption"
+                  color="text.secondary"
+                  sx={{display: 'block', mb: 0.75, fontFamily: '"JetBrains Mono", monospace'}}
+                >
                   {activeGuide.code.label}
                 </Typography>
                 <Box
                   sx={{
                     p: 2,
                     borderRadius: 1,
-                    bgcolor: palette.codeBg,
+                    bgcolor: '#0D0D0D',
                     border: `1px solid ${palette.border}`,
                     position: 'relative',
                     pr: 6,
@@ -192,7 +224,7 @@ export default function GuidesView({
                       fontSize: '0.82rem',
                       lineHeight: 1.6,
                       fontFamily: '"JetBrains Mono", monospace',
-                      color: '#F1F1F1',
+                      color: '#E5E5E5',
                     }}
                   >
                     {activeGuide.code.content}
@@ -217,11 +249,7 @@ export default function GuidesView({
           </Stack>
         </Paper>
 
-        <Stack
-          direction={{xs: 'column', sm: 'row'}}
-          spacing={1.5}
-          sx={{justifyContent: 'space-between'}}
-        >
+        <Stack direction={{xs: 'column', sm: 'row'}} spacing={1.5} sx={{justifyContent: 'space-between'}}>
           {prevGuide ? (
             <Button
               variant="outlined"
@@ -251,35 +279,47 @@ export default function GuidesView({
     );
   }
 
+  // ========== DEVELOPER SUBSYSTEM INDEX (#guides) ==========
+  const showDirectory = category === 'all' && !search.trim();
+
   return (
-    <Stack spacing={3}>
+    <Stack spacing={3.5}>
       <Stack
         direction={{xs: 'column', sm: 'row'}}
         spacing={2}
         sx={{justifyContent: 'space-between', alignItems: {xs: 'flex-start', sm: 'flex-end'}}}
       >
         <Box sx={{maxWidth: '68ch'}}>
-          <Stack direction="row" spacing={1} sx={{alignItems: 'center', mb: 0.5}}>
-            <CodeIcon sx={{fontSize: 18, color: palette.textSecondary}} />
-            <Typography variant="overline" color="text.secondary">
-              Developer Documentation
+          <Stack direction="row" spacing={1} sx={{alignItems: 'center', mb: 0.75}}>
+            <TerminalIcon sx={{fontSize: 18, color: palette.accent}} />
+            <Typography
+              variant="caption"
+              sx={{
+                fontFamily: '"JetBrains Mono", monospace',
+                color: palette.accent,
+                letterSpacing: '0.08em',
+                fontWeight: 600,
+              }}
+            >
+              DEV // {ALL_GUIDES.length} TECHNICAL GUIDES
             </Typography>
           </Stack>
-          <Typography variant="h3" component="h1" sx={{fontWeight: 500}}>
-            Dev Guides
+          <Typography variant="h3" component="h1" sx={{fontWeight: 600}}>
+            Developer Guides
           </Typography>
           <Typography variant="body1" color="text.secondary" sx={{mt: 1, lineHeight: 1.6}}>
-            {ALL_GUIDES.length} engineering guides covering RTLauncher’s Rust crates, Android JNI host, APK builds,
-            mod formats, CDN proxy, diagnostics, and CI. Looking for player instructions? Visit the Wiki.
+            Source-level reference for contributors: Rust workspace crates, Android JNI/Java host, APK builds,
+            mod formats, Cloudflare CDN proxy, diagnostics, and GitHub Actions workflows.
           </Typography>
         </Box>
         <Button
           variant="outlined"
+          size="small"
           startIcon={<MenuBookIcon fontSize="small" />}
           onClick={onOpenWiki}
           sx={{borderColor: palette.border, color: '#F1F1F1', flexShrink: 0}}
         >
-          Open Player Wiki
+          Player Wiki
         </Button>
       </Stack>
 
@@ -289,7 +329,7 @@ export default function GuidesView({
           setSearch(e.target.value);
           setPage(1);
         }}
-        placeholder="Search developer guides by crate, file path, flag, or API…"
+        placeholder="Filter by crate, Java class, CLI flag, or path (e.g. build_apk.py, JNI, RTPATCH1)…"
         size="small"
         fullWidth
         slotProps={{
@@ -312,7 +352,9 @@ export default function GuidesView({
             setPage(1);
           }}
           sx={{
-            bgcolor: category === 'all' ? palette.accent : palette.chipBg,
+            fontFamily: '"JetBrains Mono", monospace',
+            fontSize: '0.75rem',
+            bgcolor: category === 'all' ? palette.accent : '#1F1F1F',
             color: category === 'all' ? '#FFFFFF' : palette.textSecondary,
           }}
         />
@@ -329,7 +371,9 @@ export default function GuidesView({
                 setPage(1);
               }}
               sx={{
-                bgcolor: active ? palette.accent : palette.chipBg,
+                fontFamily: '"JetBrains Mono", monospace',
+                fontSize: '0.75rem',
+                bgcolor: active ? palette.accent : '#1F1F1F',
                 color: active ? '#FFFFFF' : palette.textSecondary,
               }}
             />
@@ -337,63 +381,154 @@ export default function GuidesView({
         })}
       </Stack>
 
-      {pageItems.length === 0 ? (
-        <Paper elevation={1} sx={{p: 4, textAlign: 'center', borderRadius: 1}}>
-          <Typography variant="body1">No developer guides matched your search.</Typography>
+      {showDirectory ? (
+        <Grid container spacing={2.5}>
+          {GUIDE_CATEGORIES.map((cat) => {
+            const items = ALL_GUIDES.filter((g) => g.category === cat.id);
+            return (
+              <Grid key={cat.id} size={{xs: 12, lg: 6}}>
+                <Paper
+                  elevation={0}
+                  sx={{
+                    height: '100%',
+                    bgcolor: '#141414',
+                    border: `1px solid ${palette.border}`,
+                    borderRadius: 1,
+                    overflow: 'hidden',
+                  }}
+                >
+                  <Box
+                    sx={{
+                      px: 2.5,
+                      py: 2,
+                      bgcolor: '#1A1A1A',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: 1,
+                    }}
+                  >
+                    <Box>
+                      <Typography variant="subtitle1" sx={{fontWeight: 600}}>
+                        {cat.label}
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        {cat.description}
+                      </Typography>
+                    </Box>
+                    <Button
+                      size="small"
+                      onClick={() => {
+                        setCategory(cat.id);
+                        setPage(1);
+                      }}
+                      sx={{fontFamily: '"JetBrains Mono", monospace', flexShrink: 0, color: palette.accent}}
+                    >
+                      {items.length}
+                    </Button>
+                  </Box>
+                  <Divider sx={{borderColor: '#242424'}} />
+                  <List dense disablePadding>
+                    {items.slice(0, 5).map((g, idx) => (
+                      <React.Fragment key={g.id}>
+                        {idx > 0 && <Divider sx={{borderColor: '#1E1E1E'}} />}
+                        <ListItemButton onClick={() => onOpenGuide(g.id)} sx={{px: 2.5, py: 1}}>
+                          <Typography
+                            variant="caption"
+                            sx={{
+                              fontFamily: '"JetBrains Mono", monospace',
+                              color: '#737373',
+                              mr: 1.5,
+                              flexShrink: 0,
+                            }}
+                          >
+                            #{String(ALL_GUIDES.indexOf(g) + 1).padStart(3, '0')}
+                          </Typography>
+                          <ListItemText
+                            primary={g.title}
+                            slotProps={{primary: {variant: 'body2', noWrap: true, sx: {color: '#E5E5E5'}}}}
+                          />
+                        </ListItemButton>
+                      </React.Fragment>
+                    ))}
+                  </List>
+                  {items.length > 5 && (
+                    <>
+                      <Divider sx={{borderColor: '#242424'}} />
+                      <Box sx={{px: 2.5, py: 1.25}}>
+                        <Button
+                          size="small"
+                          endIcon={<ArrowForwardIcon fontSize="small" />}
+                          onClick={() => {
+                            setCategory(cat.id);
+                            setPage(1);
+                          }}
+                          sx={{color: palette.textSecondary, '&:hover': {color: '#FFFFFF'}}}
+                        >
+                          View all {items.length} {cat.label} guides
+                        </Button>
+                      </Box>
+                    </>
+                  )}
+                </Paper>
+              </Grid>
+            );
+          })}
+        </Grid>
+      ) : pageItems.length === 0 ? (
+        <Paper elevation={0} sx={{p: 4, textAlign: 'center', bgcolor: '#141414', border: `1px solid ${palette.border}`}}>
+          <Typography variant="body1">No developer guides matched your filter.</Typography>
         </Paper>
       ) : (
         <>
-          <Grid container spacing={2}>
-            {pageItems.map((guide) => {
-              const cat = getCategoryMeta(guide.category);
-              return (
-                <Grid key={guide.id} size={{xs: 12, sm: 6, lg: 4}}>
-                  <Card elevation={1} sx={{height: '100%', borderRadius: 1}}>
-                    <CardActionArea
-                      onClick={() => onOpenGuide(guide.id)}
-                      sx={{
-                        height: '100%',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'stretch',
-                        justifyContent: 'flex-start',
-                      }}
-                    >
-                      <CardContent sx={{flex: 1, width: '100%'}}>
-                        <Chip
-                          size="small"
-                          label={cat.label}
-                          sx={{
-                            mb: 1.25,
-                            height: 22,
-                            fontSize: '0.7rem',
-                            bgcolor: palette.surface2,
-                            color: palette.textSecondary,
-                          }}
-                        />
-                        <Typography variant="subtitle1" sx={{fontWeight: 500, mb: 0.75, lineHeight: 1.35}}>
-                          {guide.title}
-                        </Typography>
-                        <Typography
-                          variant="body2"
-                          color="text.secondary"
-                          sx={{
-                            lineHeight: 1.55,
-                            display: '-webkit-box',
-                            WebkitLineClamp: 3,
-                            WebkitBoxOrient: 'vertical',
-                            overflow: 'hidden',
-                          }}
-                        >
-                          {guide.summary}
-                        </Typography>
-                      </CardContent>
-                    </CardActionArea>
-                  </Card>
-                </Grid>
-              );
-            })}
-          </Grid>
+          <Paper
+            elevation={0}
+            sx={{bgcolor: '#141414', border: `1px solid ${palette.border}`, borderRadius: 1, overflow: 'hidden'}}
+          >
+            <List disablePadding>
+              {pageItems.map((guide, idx) => {
+                const cat = getCategoryMeta(guide.category);
+                const num = ALL_GUIDES.indexOf(guide) + 1;
+                return (
+                  <React.Fragment key={guide.id}>
+                    {idx > 0 && <Divider sx={{borderColor: '#222222'}} />}
+                    <ListItemButton onClick={() => onOpenGuide(guide.id)} sx={{px: 2.5, py: 1.5}}>
+                      <Typography
+                        variant="caption"
+                        sx={{
+                          fontFamily: '"JetBrains Mono", monospace',
+                          color: palette.accent,
+                          mr: 2,
+                          flexShrink: 0,
+                        }}
+                      >
+                        #{String(num).padStart(3, '0')}
+                      </Typography>
+                      <ListItemText
+                        primary={guide.title}
+                        secondary={guide.summary}
+                        slotProps={{
+                          primary: {variant: 'body2', sx: {fontWeight: 600, color: '#F1F1F1'}},
+                          secondary: {variant: 'caption', sx: {color: palette.textSecondary}},
+                        }}
+                      />
+                      <Chip
+                        size="small"
+                        label={cat.label}
+                        sx={{
+                          ml: 1.5,
+                          display: {xs: 'none', sm: 'inline-flex'},
+                          bgcolor: '#1F1F1F',
+                          color: '#A3A3A3',
+                          fontSize: '0.68rem',
+                        }}
+                      />
+                    </ListItemButton>
+                  </React.Fragment>
+                );
+              })}
+            </List>
+          </Paper>
 
           {totalPages > 1 && (
             <Stack sx={{alignItems: 'center', pt: 2}}>

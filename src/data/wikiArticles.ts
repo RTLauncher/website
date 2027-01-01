@@ -10,7 +10,7 @@ export const WIKI_ARTICLES: readonly WikiArticle[] = [
       {
         heading: 'What RTLauncher is',
         paragraphs: [
-          'RTLauncher is an unofficial Android client for Minecraft: Java Edition 26.3 compiled directly to native machine code in Rust. World simulation, chunk meshing, lighting, audio, input, and Vulkan graphics run natively inside libhorizon_android.so instead of inside a Java virtual machine.',
+          'RTLauncher is an unofficial Android client for Minecraft: Java Edition 26.3 built natively in Rust. World simulation, graphics, audio, and controls run directly on your phone without running a Java virtual machine during gameplay.',
           'You still need your own legally obtained copy of Minecraft: Java Edition 26.3 to download official game files from Mojang servers and join online-mode multiplayer servers. RTLauncher distributes zero Minecraft code, textures, sounds, or data files.',
         ],
       },
@@ -92,7 +92,7 @@ export const WIKI_ARTICLES: readonly WikiArticle[] = [
       {
         heading: 'Why Java 25 appears during setup',
         paragraphs: [
-          'Minecraft: Java Edition ships resources and data files in Java packaging formats. During first-time setup, RTLauncher downloads a temporary Java 25 runtime into app-private storage, runs horizon-prepare once to fetch and unpack official 26.3 files on your phone, and exits.',
+          'Minecraft: Java Edition ships resources and data files in Java packaging formats. During first-time setup, RTLauncher downloads a temporary Java 25 tool inside app storage, unpacks official 26.3 game files once on your phone, and exits.',
           'No Java virtual machine runs during normal gameplay. Every frame, tick, packet, and sound is handled natively by Rust.',
         ],
       },
@@ -455,7 +455,7 @@ export const WIKI_ARTICLES: readonly WikiArticle[] = [
       {
         heading: 'Custom GPU drivers (Adreno)',
         paragraphs: [
-          'Supported Qualcomm Adreno phones can load custom .adpkg/.zip drivers via the GPU Drivers page. Restart after changing drivers; if a driver fails to initialize, reset to the system driver from Telemetry or StartupRecovery.',
+          'Supported Qualcomm Adreno phones can load custom .adpkg/.zip drivers via the GPU Drivers page. Restart after changing drivers; if a driver fails to initialize, reset to the system driver from Telemetry or recovery mode.',
         ],
       },
     ],
@@ -480,17 +480,17 @@ export const WIKI_ARTICLES: readonly WikiArticle[] = [
         table: {
           headers: ['Mod type', 'Supported directly?', 'Reason / note'],
           rows: [
-            ['Pure content .hmod (API 0.2)', 'Yes', 'Blocks, items, data, and assets without executable code'],
-            ['[ported_from] 26.3 content .hmod', 'Yes (latest source)', 'Optional provenance metadata stripped in Manifest::parse'],
-            ['WASM .hmod (ships mod.wasm)', 'No', 'Executable components refused inside content mods on Android'],
-            ['Native .hnmod (Rust mixins)', 'Not on-device', 'Must be compiled into libhorizon_android.so via CI/source build'],
+            ['Pure content .hmod (26.3)', 'Yes', 'Blocks, items, data, and assets without executable code'],
+            ['Ported 26.3 content .hmod', 'Yes (latest builds)', 'Community content ports with extra info headers load cleanly'],
+            ['Code mods (.hmod with code)', 'No', 'Executable code mods cannot run inside content mods on Android'],
+            ['Native mods (.hnmod)', 'Not on-device', 'Must be built into the app itself instead of dropped in mods/'],
           ],
         },
       },
       {
         heading: 'Reading mod load errors',
         paragraphs: [
-          'Updated source shows the actual Package::read error message (for example TOML syntax error, missing field, or unsupported mod.wasm) instead of hiding every failure under "Made for another version: needs an update".',
+          'Latest builds show the exact reason a file could not be loaded (for example a broken file or unsupported code mod) instead of always blaming another game version.',
         ],
       },
     ],
@@ -504,8 +504,8 @@ export const WIKI_ARTICLES: readonly WikiArticle[] = [
       {
         heading: 'Updating inside RTLauncher',
         paragraphs: [
-          'RTLauncher checks https://cdn.starexx.live/releases (falling back to GitHub API releases/latest). When a newer release exists, a dark Material 2 prompt offers PATCH NOTES, NOT NOW, and UPDATE. Patch Notes displays the cleaned release summary with CLOSE and UPDATE.',
-          'When an RTPATCH1 delta patch matches your exact installed version and ABI, the app downloads the smaller patch, verifies your installed APK SHA-256, reconstructs the signed APK locally, checks its digest, and falls back to the full APK on any mismatch.',
+          'RTLauncher checks for newer releases automatically on the title screen. When an update is available, a dark prompt offers PATCH NOTES, NOT NOW, and UPDATE. Patch Notes displays a clean summary of what changed with CLOSE and UPDATE buttons.',
+          'When a smaller patch update matches your installed version and device type, the app downloads the patch instead of the full APK, verifies everything safely on your phone, and automatically falls back to the full APK if anything fails.',
         ],
       },
       {
@@ -517,7 +517,7 @@ export const WIKI_ARTICLES: readonly WikiArticle[] = [
           headers: ['Problem', 'Fix'],
           rows: [
             ['World already opened in another instance', 'Force-stop RTLauncher, ensure no duplicate package shares the folder, back up world, and remove stale session.lock if needed.'],
-            ['Black screen after custom GPU driver', 'Open Telemetry or StartupRecovery and reset GPU driver to system default.'],
+            ['Black screen after custom GPU driver', 'Open Telemetry or startup recovery and reset the GPU driver to system default.'],
             ['App closes on 2 GB RAM phone', 'Close background apps, set resolution to 50–75%, disable shaders, lower render distance to 6–8 chunks.'],
             ['Soft keyboard freezes / overlay prompt', 'Update to latest release and disable third-party floating screen overlay apps while typing.'],
             ['Mods or worlds missing after reinstall', 'Grant All Files Access in Android Settings > Apps > RTLauncher > Permissions.'],

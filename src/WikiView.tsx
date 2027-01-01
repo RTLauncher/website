@@ -5,10 +5,14 @@ import {
   AccordionSummary,
   Box,
   Button,
+  Card,
+  CardActionArea,
+  CardContent,
   Checkbox,
   Chip,
   Divider,
   FormControlLabel,
+  Grid,
   InputAdornment,
   LinearProgress,
   List,
@@ -26,8 +30,11 @@ import {
   Typography,
   useMediaQuery,
 } from '@mui/material';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import ChecklistIcon from '@mui/icons-material/Checklist';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import SearchIcon from '@mui/icons-material/Search';
 import {WIKI_ARTICLES} from './data/wikiArticles.ts';
@@ -36,7 +43,7 @@ import strings from '../strings.json';
 
 interface WikiViewProps {
   activeSlug: string | null;
-  onSelectSlug: (slug: string) => void;
+  onSelectSlug: (slug: string | null) => void;
   onOpenDevGuides: () => void;
   palette: {
     bg: string;
@@ -60,12 +67,11 @@ export default function WikiView({
   const [search, setSearch] = useState('');
   const [checkedSteps, setCheckedSteps] = useState<Record<string, boolean>>({});
 
-  const slug = activeSlug === 'faq' || activeSlug === 'install' ? activeSlug : activeSlug || 'overview';
-
+  const showHub = !activeSlug;
   const article = useMemo(() => {
-    if (slug === 'faq' || slug === 'install') return null;
-    return WIKI_ARTICLES.find((a) => a.id === slug) ?? WIKI_ARTICLES[0];
-  }, [slug]);
+    if (!activeSlug || activeSlug === 'faq' || activeSlug === 'install') return null;
+    return WIKI_ARTICLES.find((a) => a.id === activeSlug) ?? WIKI_ARTICLES[0];
+  }, [activeSlug]);
 
   const filteredArticles = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -83,7 +89,7 @@ export default function WikiView({
   }, [search]);
 
   const grouped = useMemo(() => {
-    const map = new Map<WikiCategoryId, typeof WIKI_ARTICLES[number][]>();
+    const map = new Map<WikiCategoryId, (typeof WIKI_ARTICLES)[number][]>();
     for (const cat of WIKI_CATEGORIES) map.set(cat.id, []);
     for (const item of filteredArticles) {
       map.get(item.category)?.push(item);
@@ -95,168 +101,263 @@ export default function WikiView({
   const doneCount = installSteps.filter((s) => checkedSteps[s.id]).length;
   const progress = installSteps.length > 0 ? Math.round((doneCount / installSteps.length) * 100) : 0;
 
-  const sidebar = (
-    <Stack spacing={2}>
-      <TextField
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        placeholder="Search player wiki…"
-        size="small"
-        fullWidth
-        slotProps={{
-          input: {
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon fontSize="small" color="action" />
-              </InputAdornment>
-            ),
-          },
-        }}
-      />
-
-      <Paper elevation={1} sx={{borderRadius: 1, overflow: 'hidden', bgcolor: palette.surface1}}>
-        <List dense disablePadding>
-          <ListItemButton selected={slug === 'install'} onClick={() => onSelectSlug('install')}>
-            <ListItemText
-              primary="Install Checklist"
-              slotProps={{primary: {variant: 'body2', sx: {fontWeight: slug === 'install' ? 600 : 400}}}}
-            />
-          </ListItemButton>
-          <ListItemButton selected={slug === 'faq'} onClick={() => onSelectSlug('faq')}>
-            <ListItemText
-              primary={`FAQ (${strings.help.items.length})`}
-              slotProps={{primary: {variant: 'body2', sx: {fontWeight: slug === 'faq' ? 600 : 400}}}}
-            />
-          </ListItemButton>
-        </List>
-        <Divider />
-        {WIKI_CATEGORIES.map((cat) => {
-          const items = grouped.get(cat.id) ?? [];
-          if (items.length === 0) return null;
-          return (
-            <Box key={cat.id} sx={{py: 1}}>
-              <Typography
-                variant="caption"
-                sx={{
-                  px: 2,
-                  py: 0.5,
-                  display: 'block',
-                  color: palette.textSecondary,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.06em',
-                  fontWeight: 600,
-                }}
-              >
-                {cat.label}
-              </Typography>
-              <List dense disablePadding>
-                {items.map((item) => {
-                  const selected = article?.id === item.id;
-                  return (
-                    <ListItemButton
-                      key={item.id}
-                      selected={selected}
-                      onClick={() => onSelectSlug(item.id)}
-                      sx={{
-                        borderLeft: selected ? `3px solid ${palette.accent}` : '3px solid transparent',
-                        pl: 1.75,
-                      }}
-                    >
-                      <ListItemText
-                        primary={item.title}
-                        slotProps={{
-                          primary: {
-                            variant: 'body2',
-                            sx: {fontWeight: selected ? 600 : 400, color: selected ? '#FFFFFF' : '#CFCFCF'},
-                          },
-                        }}
-                      />
-                    </ListItemButton>
-                  );
-                })}
-              </List>
-            </Box>
-          );
-        })}
-        <Divider />
-        <Box sx={{p: 1.5}}>
-          <Button
-            size="small"
-            fullWidth
-            endIcon={<ArrowForwardIcon fontSize="small" />}
-            onClick={onOpenDevGuides}
-            sx={{justifyContent: 'space-between', color: '#E5E5E5'}}
-          >
-            Developer Guides (100)
-          </Button>
+  // ========== PLAYER WIKI LANDING HUB (#wiki) ==========
+  if (showHub) {
+    return (
+      <Stack spacing={4}>
+        <Box sx={{maxWidth: '68ch'}}>
+          <Stack direction="row" spacing={1} sx={{alignItems: 'center', mb: 0.75}}>
+            <MenuBookIcon sx={{fontSize: 18, color: palette.accent}} />
+            <Typography variant="overline" sx={{color: palette.accent, letterSpacing: '0.08em'}}>
+              Player Handbook
+            </Typography>
+          </Stack>
+          <Typography variant="h3" component="h1" sx={{fontWeight: 600}}>
+            RTLauncher Player Wiki
+          </Typography>
+          <Typography variant="body1" color="text.secondary" sx={{mt: 1.25, lineHeight: 1.65}}>
+            Plain-language help for players: installing the APK, signing in, setting up touch controls and
+            controllers, importing shaders/packs/mods, and fixing common problems.
+          </Typography>
         </Box>
-      </Paper>
-    </Stack>
+
+        <TextField
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search the player wiki (e.g. controls, shaders, Microsoft, 2 GB RAM)…"
+          size="small"
+          fullWidth
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon fontSize="small" color="action" />
+                </InputAdornment>
+              ),
+            },
+          }}
+        />
+
+        {/* Quick Player Actions */}
+        <Grid container spacing={2}>
+          <Grid size={{xs: 12, sm: 6}}>
+            <Card elevation={1} sx={{height: '100%', borderRadius: 2, bgcolor: palette.surface1, border: `1px solid ${palette.border}`}}>
+              <CardActionArea onClick={() => onSelectSlug('install')} sx={{height: '100%', p: 0.5}}>
+                <CardContent>
+                  <Stack direction="row" spacing={1.5} sx={{alignItems: 'center', mb: 1}}>
+                    <ChecklistIcon sx={{color: palette.accent}} />
+                    <Typography variant="h6" sx={{fontWeight: 600}}>
+                      Install Checklist
+                    </Typography>
+                  </Stack>
+                  <Typography variant="body2" color="text.secondary" sx={{lineHeight: 1.6}}>
+                    Interactive 4-step walkthrough from downloading your APK to loading your first world.
+                  </Typography>
+                </CardContent>
+              </CardActionArea>
+            </Card>
+          </Grid>
+          <Grid size={{xs: 12, sm: 6}}>
+            <Card elevation={1} sx={{height: '100%', borderRadius: 2, bgcolor: palette.surface1, border: `1px solid ${palette.border}`}}>
+              <CardActionArea onClick={() => onSelectSlug('faq')} sx={{height: '100%', p: 0.5}}>
+                <CardContent>
+                  <Stack direction="row" spacing={1.5} sx={{alignItems: 'center', mb: 1}}>
+                    <HelpOutlineIcon sx={{color: palette.accent}} />
+                    <Typography variant="h6" sx={{fontWeight: 600}}>
+                      FAQ ({strings.help.items.length} answers)
+                    </Typography>
+                  </Stack>
+                  <Typography variant="body2" color="text.secondary" sx={{lineHeight: 1.6}}>
+                    Quick answers about ownership, RAM/storage minimums, accounts, controls, packs, mods, and fixes.
+                  </Typography>
+                </CardContent>
+              </CardActionArea>
+            </Card>
+          </Grid>
+        </Grid>
+
+        {/* Handbook Categories */}
+        <Grid container spacing={2.5}>
+          {WIKI_CATEGORIES.map((cat) => {
+            const items = grouped.get(cat.id) ?? [];
+            if (items.length === 0) return null;
+            return (
+              <Grid key={cat.id} size={{xs: 12, md: 6}}>
+                <Paper
+                  elevation={0}
+                  sx={{
+                    height: '100%',
+                    borderRadius: 2,
+                    bgcolor: palette.surface1,
+                    border: `1px solid ${palette.border}`,
+                    overflow: 'hidden',
+                  }}
+                >
+                  <Box sx={{px: 2.5, pt: 2.25, pb: 1.5}}>
+                    <Typography variant="subtitle1" sx={{fontWeight: 600}}>
+                      {cat.label}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      {cat.description}
+                    </Typography>
+                  </Box>
+                  <Divider />
+                  <List dense disablePadding>
+                    {items.map((item, idx) => (
+                      <React.Fragment key={item.id}>
+                        {idx > 0 && <Divider sx={{borderColor: '#222222'}} />}
+                        <ListItemButton onClick={() => onSelectSlug(item.id)} sx={{px: 2.5, py: 1.25}}>
+                          <ListItemText
+                            primary={item.title}
+                            secondary={item.summary}
+                            slotProps={{
+                              primary: {variant: 'body2', sx: {fontWeight: 500, color: '#F1F1F1'}},
+                              secondary: {variant: 'caption', sx: {color: palette.textSecondary}},
+                            }}
+                          />
+                          <ArrowForwardIcon sx={{fontSize: 16, color: palette.textSecondary, ml: 1}} />
+                        </ListItemButton>
+                      </React.Fragment>
+                    ))}
+                  </List>
+                </Paper>
+              </Grid>
+            );
+          })}
+        </Grid>
+
+        <Paper
+          elevation={0}
+          sx={{
+            p: 2.5,
+            borderRadius: 2,
+            bgcolor: palette.surface2,
+            border: `1px solid ${palette.border}`,
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 2,
+          }}
+        >
+          <Box>
+            <Typography variant="subtitle2" sx={{fontWeight: 600}}>
+              Building from source or writing code?
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              Technical documentation lives separately in Developer Guides (100 engineering articles).
+            </Typography>
+          </Box>
+          <Button variant="outlined" endIcon={<ArrowForwardIcon />} onClick={onOpenDevGuides}>
+            Open Dev Guides
+          </Button>
+        </Paper>
+      </Stack>
+    );
+  }
+
+  // ========== ARTICLE / CHECKLIST / FAQ READER (#wiki/<slug>) ==========
+  const sidebar = (
+    <Paper elevation={1} sx={{borderRadius: 1.5, overflow: 'hidden', bgcolor: palette.surface1}}>
+      <List dense disablePadding>
+        <ListItemButton onClick={() => onSelectSlug(null)}>
+          <ArrowBackIcon sx={{fontSize: 16, mr: 1, color: palette.textSecondary}} />
+          <ListItemText primary="Wiki Home" slotProps={{primary: {variant: 'body2', sx: {fontWeight: 600}}}} />
+        </ListItemButton>
+        <Divider />
+        <ListItemButton selected={activeSlug === 'install'} onClick={() => onSelectSlug('install')}>
+          <ListItemText
+            primary="Install Checklist"
+            slotProps={{primary: {variant: 'body2', sx: {fontWeight: activeSlug === 'install' ? 600 : 400}}}}
+          />
+        </ListItemButton>
+        <ListItemButton selected={activeSlug === 'faq'} onClick={() => onSelectSlug('faq')}>
+          <ListItemText
+            primary={`FAQ (${strings.help.items.length})`}
+            slotProps={{primary: {variant: 'body2', sx: {fontWeight: activeSlug === 'faq' ? 600 : 400}}}}
+          />
+        </ListItemButton>
+      </List>
+      <Divider />
+      {WIKI_CATEGORIES.map((cat) => {
+        const items = WIKI_ARTICLES.filter((a) => a.category === cat.id);
+        return (
+          <Box key={cat.id} sx={{py: 0.75}}>
+            <Typography
+              variant="caption"
+              sx={{
+                px: 2,
+                py: 0.5,
+                display: 'block',
+                color: palette.textSecondary,
+                textTransform: 'uppercase',
+                letterSpacing: '0.06em',
+                fontWeight: 600,
+                fontSize: '0.68rem',
+              }}
+            >
+              {cat.label}
+            </Typography>
+            <List dense disablePadding>
+              {items.map((item) => {
+                const selected = article?.id === item.id;
+                return (
+                  <ListItemButton
+                    key={item.id}
+                    selected={selected}
+                    onClick={() => onSelectSlug(item.id)}
+                    sx={{
+                      borderLeft: selected ? `3px solid ${palette.accent}` : '3px solid transparent',
+                      pl: 1.75,
+                    }}
+                  >
+                    <ListItemText
+                      primary={item.title}
+                      slotProps={{
+                        primary: {
+                          variant: 'body2',
+                          sx: {fontWeight: selected ? 600 : 400, color: selected ? '#FFFFFF' : '#CFCFCF'},
+                        },
+                      }}
+                    />
+                  </ListItemButton>
+                );
+              })}
+            </List>
+          </Box>
+        );
+      })}
+    </Paper>
   );
 
   return (
-    <Stack spacing={3}>
-      <Box sx={{maxWidth: '68ch'}}>
-        <Stack direction="row" spacing={1} sx={{alignItems: 'center', mb: 0.5}}>
-          <MenuBookIcon sx={{fontSize: 18, color: palette.textSecondary}} />
-          <Typography variant="overline" color="text.secondary">
-            Player Wiki
-          </Typography>
-        </Stack>
-        <Typography variant="h3" component="h1" sx={{fontWeight: 500}}>
-          RTLauncher Wiki
-        </Typography>
-        <Typography variant="body1" color="text.secondary" sx={{mt: 1, lineHeight: 1.6}}>
-          Complete player manual for setup, accounts, worlds, touch controls, controllers, shaders, packs, mods, and
-          troubleshooting. For code, builds, and Rust architecture, switch to Dev Guides.
-        </Typography>
+    <Stack spacing={2.5}>
+      <Box>
+        <Button
+          size="small"
+          startIcon={<ArrowBackIcon fontSize="small" />}
+          onClick={() => onSelectSlug(null)}
+          sx={{color: palette.textSecondary, '&:hover': {color: '#FFFFFF'}}}
+        >
+          Back to Player Wiki
+        </Button>
       </Box>
-
-      {!isWide && (
-        <Stack direction="row" spacing={1} useFlexGap sx={{flexWrap: 'wrap'}}>
-          <Chip
-            label="Install Checklist"
-            clickable
-            onClick={() => onSelectSlug('install')}
-            sx={{bgcolor: slug === 'install' ? palette.accent : palette.chipBg, color: '#FFFFFF'}}
-          />
-          <Chip
-            label={`FAQ (${strings.help.items.length})`}
-            clickable
-            onClick={() => onSelectSlug('faq')}
-            sx={{bgcolor: slug === 'faq' ? palette.accent : palette.chipBg, color: '#FFFFFF'}}
-          />
-          {WIKI_ARTICLES.map((item) => (
-            <Chip
-              key={item.id}
-              label={item.title}
-              size="small"
-              clickable
-              onClick={() => onSelectSlug(item.id)}
-              sx={{
-                bgcolor: article?.id === item.id ? palette.accent : palette.chipBg,
-                color: article?.id === item.id ? '#FFFFFF' : '#CFCFCF',
-              }}
-            />
-          ))}
-        </Stack>
-      )}
 
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: {xs: '1fr', md: '280px 1fr'},
+          gridTemplateColumns: {xs: '1fr', md: '260px 1fr'},
           gap: 3,
           alignItems: 'start',
         }}
       >
         {isWide && <Box sx={{position: 'sticky', top: 84}}>{sidebar}</Box>}
 
-        <Paper elevation={1} sx={{p: {xs: 2.5, sm: 4}, borderRadius: 1, bgcolor: palette.surface1, minWidth: 0}}>
-          {slug === 'install' && (
+        <Paper elevation={1} sx={{p: {xs: 2.5, sm: 4}, borderRadius: 2, bgcolor: palette.surface1, minWidth: 0}}>
+          {activeSlug === 'install' && (
             <Stack spacing={3}>
               <Box>
-                <Typography variant="h4" component="h2" sx={{fontWeight: 500}}>
+                <Typography variant="h4" component="h1" sx={{fontWeight: 600}}>
                   {strings.install.headline}
                 </Typography>
                 <Typography variant="body1" color="text.secondary" sx={{mt: 1}}>
@@ -278,7 +379,7 @@ export default function WikiView({
                 {installSteps.map((step, idx) => (
                   <Box
                     key={step.id}
-                    sx={{p: 2, borderRadius: 1, bgcolor: palette.surface2, border: `1px solid ${palette.border}`}}
+                    sx={{p: 2, borderRadius: 1.5, bgcolor: palette.surface2, border: `1px solid ${palette.border}`}}
                   >
                     <FormControlLabel
                       control={
@@ -304,10 +405,10 @@ export default function WikiView({
             </Stack>
           )}
 
-          {slug === 'faq' && (
+          {activeSlug === 'faq' && (
             <Stack spacing={2.5}>
               <Box>
-                <Typography variant="h4" component="h2" sx={{fontWeight: 500}}>
+                <Typography variant="h4" component="h1" sx={{fontWeight: 600}}>
                   {strings.help.headline}
                 </Typography>
                 <Typography variant="body1" color="text.secondary" sx={{mt: 1}}>
@@ -341,7 +442,7 @@ export default function WikiView({
                   label={WIKI_CATEGORIES.find((c) => c.id === article.category)?.label ?? article.category}
                   sx={{mb: 1.5, bgcolor: palette.chipBg, color: '#FFFFFF'}}
                 />
-                <Typography variant="h4" component="h2" sx={{fontWeight: 500}}>
+                <Typography variant="h4" component="h1" sx={{fontWeight: 600}}>
                   {article.title}
                 </Typography>
                 <Typography variant="body1" color="text.secondary" sx={{mt: 1, lineHeight: 1.65}}>
@@ -353,7 +454,7 @@ export default function WikiView({
 
               {article.sections.map((section) => (
                 <Stack key={section.heading} spacing={1.5}>
-                  <Typography variant="h6" component="h3" sx={{fontWeight: 500}}>
+                  <Typography variant="h6" component="h2" sx={{fontWeight: 600}}>
                     {section.heading}
                   </Typography>
                   {section.paragraphs.map((p, i) => (

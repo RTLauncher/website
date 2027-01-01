@@ -1852,7 +1852,7 @@ export default function App() {
                 activeSlug={route.anchor}
                 palette={PALETTE}
                 onSelectSlug={(slug) => {
-                  window.location.hash = slug === 'overview' ? '#wiki' : `#wiki/${slug}`;
+                  window.location.hash = slug ? `#wiki/${slug}` : '#wiki';
                   window.scrollTo({top: 0, behavior: 'smooth'});
                 }}
                 onOpenDevGuides={() => {

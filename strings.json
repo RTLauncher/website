@@ -377,11 +377,11 @@
       },
       {
         "question": "Which mods work in RTLauncher Android?",
-        "answer": "RTLauncher loads pure content mods (.hmod) targeting API 0.2 with capabilities = [\"registries\"]. Mods that bundle mod.wasm cannot run as content mods on Android, and native .hnmod Rust mixin mods require compiling into the APK."
+        "answer": "RTLauncher loads pure content mods (.hmod) built for Minecraft 26.3 that only add blocks, items, textures, or data. Mods that bundle executable code cannot run as content mods on Android."
       },
       {
-        "question": "Why did a mod show 'Made for another version: needs an update'?",
-        "answer": "Earlier builds displayed that hardcoded text for any Package::read error, including unknown fields such as [ported_from] in 26.3 content ports, invalid TOML syntax, or bundled mod.wasm files. Updated source accepts [ported_from] and reports the actual parse error."
+        "question": "Why did a mod show an update or load error?",
+        "answer": "Some mods on the registry include code components that Android cannot load as content mods, or use newer metadata fields. Use pure content .hmod mods for 26.3; newer builds display the exact reason when a file cannot be loaded."
       },
       {
         "question": "How do I open the mods folder in-game?",
@@ -404,8 +404,8 @@
         "answer": "Open Controller Settings and pick Bindings or Radial Menu. Both use the Key Binds layout with live search, centered bold underlined headings, conflict brackets [ ... ], per-row Reset buttons on Bindings, and Prev/Next Page buttons when multiple radial pages exist."
       },
       {
-        "question": "How do delta patch updates (RTPATCH1) work?",
-        "answer": "When a patch matches your installed APK version and ABI, RTLauncher downloads the smaller .rtpatch file, verifies your installed APK checksum, reconstructs the signed APK locally, checks its digest, and falls back to the full APK if verification fails."
+        "question": "How do smaller patch updates work?",
+        "answer": "When a patch file matches your installed version and device type, RTLauncher downloads the smaller patch instead of the full APK, verifies your app safely on your phone, and falls back to the full APK automatically if anything doesn't match."
       },
       {
         "question": "How do I view patch notes before updating?",
@@ -413,7 +413,7 @@
       },
       {
         "question": "Why does Android show a warning about displaying over other apps?",
-        "answer": "Older builds or aggressive OEM skins can flag floating window overlays and freeze soft keyboards. Keep dialogs Activity-scoped (Md2Dialog) and disable third-party screen overlays while typing."
+        "answer": "Some phone skins flag floating overlays and freeze the keyboard while typing. Keep RTLauncher updated and turn off third-party floating overlay apps when entering text."
       },
       {
         "question": "How do I transfer worlds from PC to Android?",
@@ -425,7 +425,7 @@
       },
       {
         "question": "Where are the detailed developer guides?",
-        "answer": "Open the Guides page from the top navigation or menu drawer to browse 100 searchable how-to-use and developer guides covering Rust crates, JNI, builds, modding, APIs, diagnostics, and CI."
+        "answer": "Open Dev Guides in the top navigation bar to browse 100 technical guides covering source builds, Rust crates, Android integration, modding internals, and CI."
       },
       {
         "question": "Is this an official app?",
