@@ -469,6 +469,7 @@ const darkTheme = createTheme({
 
 const REPO_URL = strings.links.repoUrl;
 const API_BASE = strings.links.apiBase;
+const CDN_RELEASES_URL = 'https://cdn.starexx.live/releases';
 const RELEASES_URL = strings.links.releasesUrl;
 const ISSUES_URL = strings.links.issuesUrl;
 
@@ -1089,7 +1090,16 @@ export default function App() {
     setRelLoading(true);
     setRelError(false);
     try {
-      const res = await fetch(`${API_BASE}releases?per_page=20`);
+      let res: Response | null = null;
+      try {
+        const cdnRes = await fetch(CDN_RELEASES_URL);
+        if (cdnRes.ok) res = cdnRes;
+      } catch {
+        // Fall back to direct GitHub API below
+      }
+      if (!res) {
+        res = await fetch(`${API_BASE}releases?per_page=20`);
+      }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = (await res.json()) as GitHubRelease[];
       setReleases(Array.isArray(data) ? data : []);

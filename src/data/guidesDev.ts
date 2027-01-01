@@ -651,7 +651,7 @@ export const DEV_GUIDES: readonly GuideEntry[] = [
     id: 'cloudflare-worker-proxy-design',
     category: 'networking-accounts',
     audience: 'developer',
-    title: 'Cloudflare Worker proxy architecture (api.starexx.live)',
+    title: 'Cloudflare Worker proxy architecture (cdn.starexx.live)',
     summary: 'Run edge-cached API endpoints and CORS-enabled mod downloads without touching GitHub Pages DNS.',
     sections: [
       {
@@ -724,7 +724,7 @@ export const DEV_GUIDES: readonly GuideEntry[] = [
       },
       {
         heading: 'Two solutions',
-        body: 'Direct <a download data-skip-confirm="true"> triggers native browser downloads via Content-Disposition: attachment without opening a redirect confirmation dialog. Routing through api.starexx.live/download?url=... adds CORS headers and enables full Blob progress and SHA-256 checking in-browser.',
+        body: 'Direct <a download data-skip-confirm="true"> triggers native browser downloads via Content-Disposition: attachment without opening a redirect confirmation dialog. Routing through cdn.starexx.live/download?url=... adds CORS headers and enables full Blob progress and SHA-256 checking in-browser.',
       },
     ],
   },
@@ -1012,7 +1012,7 @@ export const DEV_GUIDES: readonly GuideEntry[] = [
     sections: [
       {
         heading: 'Keeping apex and Worker separate',
-        body: 'Point starexx.live to GitHub Pages with standard GitHub Pages A/CNAME records (CNAME file in repo), and attach Cloudflare Worker routes to a separate subdomain (api.starexx.live) so Pages TLS issuance and renewals never collide with Worker traffic.',
+        body: 'Point starexx.live to GitHub Pages with standard GitHub Pages A/CNAME records (CNAME file in repo), and attach Cloudflare Worker routes to a separate subdomain (cdn.starexx.live) so Pages TLS issuance and renewals never collide with Worker traffic.',
       },
     ],
   },
