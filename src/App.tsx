@@ -68,6 +68,8 @@ import TelegramIcon from '@mui/icons-material/Telegram';
 import TouchAppIcon from '@mui/icons-material/TouchApp';
 import TuneIcon from '@mui/icons-material/Tune';
 import WbTwilightIcon from '@mui/icons-material/WbTwilight';
+import ModsView from './ModsView.tsx';
+import ToolsView from './ToolsView.tsx';
 import strings from '../strings.json';
 
 const PALETTE = {
@@ -476,7 +478,7 @@ const GALLERY_PATH = 'public/images/gallary';
 const GALLERY_API_URL = `https://api.github.com/repos/${GALLERY_REPO}/contents/${GALLERY_PATH}`;
 const GALLERY_COMMITS_URL = `https://api.github.com/repos/${GALLERY_REPO}/commits`;
 
-type ScreenId = 'home' | 'docs' | 'requirements' | 'releases' | 'gallery';
+type ScreenId = 'home' | 'docs' | 'requirements' | 'releases' | 'gallery' | 'mods' | 'tools';
 type StuffCategory = 'play' | 'controls' | 'visuals';
 
 interface GalleryItem {
@@ -554,7 +556,7 @@ const STUFF_META: Record<string, StuffMeta> = {
   telemetry: {category: 'play', IconComponent: BugReportIcon},
 };
 
-const SCREEN_IDS: readonly ScreenId[] = ['home', 'docs', 'requirements', 'releases', 'gallery'];
+const SCREEN_IDS: readonly ScreenId[] = ['home', 'docs', 'requirements', 'releases', 'gallery', 'mods', 'tools'];
 
 const HOME_ANCHORS = new Set(['about', 'stuff']);
 const DOCS_ANCHORS = new Set([
@@ -571,6 +573,8 @@ const TOP_NAV: readonly {id: ScreenId; label: string}[] = [
   {id: 'docs', label: strings.header.topNav.docs},
   {id: 'requirements', label: strings.header.topNav.requirements},
   {id: 'releases', label: strings.header.topNav.releases},
+  {id: 'mods', label: strings.header.topNav.mods},
+  {id: 'tools', label: strings.header.topNav.tools},
 ];
 
 const MOBILE_NAV: readonly {id: ScreenId; hash: string; label: string}[] = [
@@ -578,6 +582,8 @@ const MOBILE_NAV: readonly {id: ScreenId; hash: string; label: string}[] = [
   {id: 'docs', hash: '#docs', label: strings.header.mobileNav.docs},
   {id: 'requirements', hash: '#requirements', label: strings.header.mobileNav.requirements},
   {id: 'releases', hash: '#releases', label: strings.header.mobileNav.releases},
+  {id: 'mods', hash: '#mods', label: strings.header.mobileNav.mods},
+  {id: 'tools', hash: '#tools', label: strings.header.mobileNav.tools},
   {id: 'gallery', hash: '#gallery', label: strings.header.mobileNav.gallery},
 ];
 
@@ -986,6 +992,7 @@ export default function App() {
   );
   const [menuOpen, setMenuOpen] = useState(false);
   const [pendingExternalUrl, setPendingExternalUrl] = useState<string | null>(null);
+  const [compilerModId, setCompilerModId] = useState('');
 
   const [stuffFilter, setStuffFilter] = useState<StuffCategory>('play');
 
@@ -2566,6 +2573,31 @@ export default function App() {
               </Box>
                 </>
               )}
+            </Container>
+          )}
+
+          {/* ================= MODS SCREEN ================= */}
+          {route.screen === 'mods' && (
+            <Container component="section" maxWidth="lg" sx={{py: {xs: 6, sm: 8}}}>
+              <ModsView
+                palette={PALETTE}
+                onOpenExternal={(url) => setPendingExternalUrl(url)}
+                onOpenInCompiler={(modId) => {
+                  setCompilerModId(modId);
+                  window.location.hash = '#tools';
+                }}
+              />
+            </Container>
+          )}
+
+          {/* ================= TOOLS SCREEN ================= */}
+          {route.screen === 'tools' && (
+            <Container component="section" maxWidth="lg" sx={{py: {xs: 6, sm: 8}}}>
+              <ToolsView
+                initialModId={compilerModId}
+                palette={PALETTE}
+                onOpenExternal={(url) => setPendingExternalUrl(url)}
+              />
             </Container>
           )}
 

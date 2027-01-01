@@ -26,6 +26,8 @@
       "docs": "Docs",
       "requirements": "Requirements",
       "releases": "Releases",
+      "mods": "Mods",
+      "tools": "Tools",
       "gallery": "Gallery"
     },
     "mobileNav": {
@@ -41,6 +43,8 @@
       "build": "Build from source",
       "releases": "Releases",
       "commits": "Commits",
+      "mods": "Mods",
+      "tools": "Tools",
       "gallery": "Gallery"
     }
   },
