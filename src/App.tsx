@@ -68,8 +68,7 @@ import TelegramIcon from '@mui/icons-material/Telegram';
 import TouchAppIcon from '@mui/icons-material/TouchApp';
 import TuneIcon from '@mui/icons-material/Tune';
 import WbTwilightIcon from '@mui/icons-material/WbTwilight';
-import ModsView from './ModsView.tsx';
-import ToolsView from './ToolsView.tsx';
+import GuidesView from './GuidesView.tsx';
 import strings from '../strings.json';
 
 const PALETTE = {
@@ -478,7 +477,7 @@ const GALLERY_PATH = 'public/images/gallary';
 const GALLERY_API_URL = `https://api.github.com/repos/${GALLERY_REPO}/contents/${GALLERY_PATH}`;
 const GALLERY_COMMITS_URL = `https://api.github.com/repos/${GALLERY_REPO}/commits`;
 
-type ScreenId = 'home' | 'docs' | 'requirements' | 'releases' | 'gallery' | 'mods' | 'tools';
+type ScreenId = 'home' | 'docs' | 'guides' | 'requirements' | 'releases' | 'gallery';
 type StuffCategory = 'play' | 'controls' | 'visuals';
 
 interface GalleryItem {
@@ -556,7 +555,7 @@ const STUFF_META: Record<string, StuffMeta> = {
   telemetry: {category: 'play', IconComponent: BugReportIcon},
 };
 
-const SCREEN_IDS: readonly ScreenId[] = ['home', 'docs', 'requirements', 'releases', 'gallery', 'mods', 'tools'];
+const SCREEN_IDS: readonly ScreenId[] = ['home', 'docs', 'guides', 'requirements', 'releases', 'gallery'];
 
 const HOME_ANCHORS = new Set(['about', 'stuff']);
 const DOCS_ANCHORS = new Set([
@@ -571,19 +570,17 @@ const RELEASES_ANCHORS = new Set(['commits']);
 const TOP_NAV: readonly {id: ScreenId; label: string}[] = [
   {id: 'home', label: strings.header.topNav.home},
   {id: 'docs', label: strings.header.topNav.docs},
+  {id: 'guides', label: strings.header.topNav.guides},
   {id: 'requirements', label: strings.header.topNav.requirements},
   {id: 'releases', label: strings.header.topNav.releases},
-  {id: 'mods', label: strings.header.topNav.mods},
-  {id: 'tools', label: strings.header.topNav.tools},
 ];
 
 const MOBILE_NAV: readonly {id: ScreenId; hash: string; label: string}[] = [
   {id: 'home', hash: '#home', label: strings.header.mobileNav.home},
   {id: 'docs', hash: '#docs', label: strings.header.mobileNav.docs},
+  {id: 'guides', hash: '#guides', label: strings.header.mobileNav.guides},
   {id: 'requirements', hash: '#requirements', label: strings.header.mobileNav.requirements},
   {id: 'releases', hash: '#releases', label: strings.header.mobileNav.releases},
-  {id: 'mods', hash: '#mods', label: strings.header.mobileNav.mods},
-  {id: 'tools', hash: '#tools', label: strings.header.mobileNav.tools},
   {id: 'gallery', hash: '#gallery', label: strings.header.mobileNav.gallery},
 ];
 
@@ -968,6 +965,9 @@ function MarkdownBody({content}: {content: string}) {
 
 function parseHash(): {screen: ScreenId; anchor: string | null} {
   const raw = window.location.hash.slice(1).toLowerCase();
+  if (raw.startsWith('guide/')) {
+    return {screen: 'guides', anchor: raw.slice(6) || null};
+  }
   if (HOME_ANCHORS.has(raw)) {
     return {screen: 'home', anchor: raw};
   }
@@ -992,7 +992,6 @@ export default function App() {
   );
   const [menuOpen, setMenuOpen] = useState(false);
   const [pendingExternalUrl, setPendingExternalUrl] = useState<string | null>(null);
-  const [compilerModId, setCompilerModId] = useState('');
 
   const [stuffFilter, setStuffFilter] = useState<StuffCategory>('play');
 
@@ -2079,13 +2078,13 @@ export default function App() {
                 Icon: SportsEsportsIcon,
               },
               {
-                label: 'Android',
-                value: specByTerm.get('Android') ?? '8.0 (API 26) or newer',
+                label: 'Minimum RAM',
+                value: specByTerm.get('Minimum RAM') ?? '2 GB',
                 Icon: SmartphoneIcon,
               },
               {
                 label: 'Free storage',
-                value: specByTerm.get('Free storage') ?? 'About 1.5–2 GB',
+                value: specByTerm.get('Free storage') ?? '1.35 GB minimum',
                 Icon: TuneIcon,
               },
               {
@@ -2094,7 +2093,7 @@ export default function App() {
                 Icon: CheckIcon,
               },
             ];
-            const hardwareTerms = new Set(['Android', 'Architectures', 'Graphics', 'Free storage']);
+            const hardwareTerms = new Set(['Android', 'Architectures', 'Graphics', 'Minimum RAM', 'Free storage']);
             const hardwareSpecs = strings.details.specs.filter((row) => hardwareTerms.has(row.term));
             const runtimeSpecs = strings.details.specs.filter((row) => !hardwareTerms.has(row.term));
 
@@ -2576,27 +2575,20 @@ export default function App() {
             </Container>
           )}
 
-          {/* ================= MODS SCREEN ================= */}
-          {route.screen === 'mods' && (
+          {/* ================= GUIDES SCREEN (100 GUIDES) ================= */}
+          {route.screen === 'guides' && (
             <Container component="section" maxWidth="lg" sx={{py: {xs: 6, sm: 8}}}>
-              <ModsView
+              <GuidesView
+                activeGuideId={route.anchor}
                 palette={PALETTE}
-                onOpenExternal={(url) => setPendingExternalUrl(url)}
-                onOpenInCompiler={(modId) => {
-                  setCompilerModId(modId);
-                  window.location.hash = '#tools';
+                onOpenGuide={(id) => {
+                  window.location.hash = `#guide/${id}`;
+                  window.scrollTo({top: 0, behavior: 'smooth'});
                 }}
-              />
-            </Container>
-          )}
-
-          {/* ================= TOOLS SCREEN ================= */}
-          {route.screen === 'tools' && (
-            <Container component="section" maxWidth="lg" sx={{py: {xs: 6, sm: 8}}}>
-              <ToolsView
-                initialModId={compilerModId}
-                palette={PALETTE}
-                onOpenExternal={(url) => setPendingExternalUrl(url)}
+                onBackToList={() => {
+                  window.location.hash = '#guides';
+                  window.scrollTo({top: 0, behavior: 'smooth'});
+                }}
               />
             </Container>
           )}

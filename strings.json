@@ -24,10 +24,9 @@
     "topNav": {
       "home": "Home",
       "docs": "Docs",
+      "guides": "Guides",
       "requirements": "Requirements",
       "releases": "Releases",
-      "mods": "Mods",
-      "tools": "Tools",
       "gallery": "Gallery"
     },
     "mobileNav": {
@@ -37,21 +36,20 @@
       "stuff": "Features",
       "stuffGroup": "On Home",
       "docs": "Docs",
+      "guides": "Guides",
       "install": "Installation",
       "requirements": "Requirements",
       "help": "FAQ",
       "build": "Build from source",
       "releases": "Releases",
       "commits": "Commits",
-      "mods": "Mods",
-      "tools": "Tools",
       "gallery": "Gallery"
     }
   },
   "home": {
     "eyebrow": "Minecraft: Java Edition 26.3 · Native Rust on Android",
     "headline": "Java Edition 26.3, built natively for Android.",
-    "subtitle": "RTLauncher is an unofficial Android client compiled in Rust with Vulkan graphics, shader pack support, and a native touch control editor. No Java virtual machine runs during gameplay.",
+    "subtitle": "Unofficial Minecraft: Java Edition 26.3 client for Android compiled in Rust with Vulkan rendering, shader pack support, and a native touch control editor.",
     "primaryCta": "Download APK",
     "secondaryCta": "View source",
     "tertiaryCta": "Report a bug",
@@ -66,8 +64,8 @@
       { "label": "Edition", "value": "Java 26.3" },
       { "label": "Platform", "value": "Android 8+" },
       { "label": "Architecture", "value": "arm64-v8a (primary)" },
-      { "label": "Renderer", "value": "Vulkan (GLES option on other ABIs)" },
-      { "label": "Storage", "value": "About 1.5–2 GB" }
+      { "label": "Minimum RAM", "value": "2 GB" },
+      { "label": "Free storage", "value": "1.35 GB minimum" }
     ]
   },
   "about": {
@@ -164,19 +162,19 @@
     "openLink": "Open",
     "cards": [
       {
-        "hash": "#requirements",
-        "title": "Requirements",
-        "description": "Android version, supported ABIs, graphics requirements, and storage usage."
+        "hash": "#guides",
+        "title": "Guides (100 articles)",
+        "description": "Detailed how-to-use and developer reference guides covering setup, controls, mods, builds, and recovery."
       },
       {
-        "hash": "#build",
-        "title": "Build from source",
-        "description": "Clone the repository and build the APK with Rust, cargo-ndk, the Android SDK/NDK, JDK 25, and Python."
+        "hash": "#requirements",
+        "title": "Requirements",
+        "description": "Android version, 2 GB minimum RAM, 1.35 GB free storage, supported ABIs, and graphics notes."
       },
       {
         "hash": "#help",
         "title": "FAQ",
-        "description": "Ownership, accounts, shaders, touch controls, troubleshooting, and attribution."
+        "description": "Answers covering accounts, mods, controls, shaders, updates, and troubleshooting."
       }
     ]
   },
@@ -255,11 +253,11 @@
         "summary": "Key repository locations and checks for contributors modifying RTLauncher.",
         "steps": [
           "Clone the repository and read AGENTS/index.md and AGENTS/tree.md before editing so you follow the current crate layout.",
-          "The main Rust client lives in crates/android/. Starexx modules live in crates/android/src/game/starexx/, accounts in crates/starexx-account/, and the catalog in crates/starexx-catalog/.",
-          "Android Java activities and views live in packaging/android/java/live/starexx/ (MainActivity, GameActivity, ControlEditorActivity, ControlsOverlayView, Md2Dialog, TelemetryActivity, etc.). Use Md2Dialog for dialogs and system sans-serif fonts in Android views.",
+          "The Android host crate lives in crates/android/. Platform-specific modules sit under crates/android/src/game/starexx/, shared UI in crates/horizon-client-render/, and package validation in crates/horizon-mod-package/.",
+          "Android Java activities and views live in packaging/android/java/live/starexx/ (MainActivity, GameActivity, ControlEditorActivity, ControlsOverlayView, Md2Dialog, TelemetryActivity).",
           "Whenever you add or rename a native method in Java, update the matching Java_live_starexx_* export in crates/android/src/android_lib.rs.",
           "If you change crates/android/ paths or assets, verify Cargo.toml, crates/horizon-mod-api-gen/, crates/horizon-client-core/src/lang.rs, and crates/horizon-client-render/src/hud.rs stay in sync.",
-          "Version numbers follow v0.1{major}{minor}{fix} in packaging/android/build_apk.py (no separator between digits). Builds in .github/workflows/android.yml run manually via workflow_dispatch, and enabling publish_release signs all 4 ABIs with the release environment secrets and publishes the GitHub Release (starting at v0.1000, VERSION_CODE = 1)."
+          "Version numbers follow v0.1{major}{minor}{fix} in packaging/android/build_apk.py. Builds in .github/workflows/android.yml run manually via workflow_dispatch across all four ABIs."
         ]
       }
     ]
@@ -308,7 +306,8 @@
       { "term": "Android", "value": "8.0 (API 26) or newer" },
       { "term": "Architectures", "value": "arm64-v8a (primary), armeabi-v7a, x86_64, x86" },
       { "term": "Graphics", "value": "Vulkan required on arm64-v8a; optional on other ABIs (OpenGL ES selectable in Telemetry)" },
-      { "term": "Free storage", "value": "About 1.5–2 GB" },
+      { "term": "Minimum RAM", "value": "2 GB" },
+      { "term": "Free storage", "value": "1.35 GB minimum" },
       { "term": "Runtime", "value": "Native Rust during gameplay (temporary Java 25 runtime only for one-time setup)" },
       { "term": "License", "value": "MIT License" },
       { "term": "Price", "value": "Free" }
@@ -367,6 +366,66 @@
       {
         "question": "Which APK should I download?",
         "answer": "Most modern phones use arm64-v8a. Builds for armeabi-v7a, x86_64, and x86 are also published on the Releases page."
+      },
+      {
+        "question": "What are the minimum RAM and storage requirements?",
+        "answer": "Minimum device memory is 2 GB RAM and minimum free storage is 1.35 GB before running first-time asset preparation. Worlds, shaders, and resource packs require additional free space."
+      },
+      {
+        "question": "How do I install and set up RTLauncher for the first time?",
+        "answer": "Install the APK matching your CPU ABI (usually arm64-v8a), grant storage access when prompted, add an account on the setup screen, and let first-time preparation download and unpack official 26.3 assets once over Wi-Fi."
+      },
+      {
+        "question": "Which mods work in RTLauncher Android?",
+        "answer": "RTLauncher loads pure content mods (.hmod) targeting API 0.2 with capabilities = [\"registries\"]. Mods that bundle mod.wasm cannot run as content mods on Android, and native .hnmod Rust mixin mods require compiling into the APK."
+      },
+      {
+        "question": "Why did a mod show 'Made for another version: needs an update'?",
+        "answer": "Earlier builds displayed that hardcoded text for any Package::read error, including unknown fields such as [ported_from] in 26.3 content ports, invalid TOML syntax, or bundled mod.wasm files. Updated source accepts [ported_from] and reports the actual parse error."
+      },
+      {
+        "question": "How do I open the mods folder in-game?",
+        "answer": "Open the Mods screen and tap Open Mods Folder on the left of Done. Place pure content .hmod files directly inside minecraft/mods/."
+      },
+      {
+        "question": "How do I open the Control Editor and save presets?",
+        "answer": "Go to Options > Controls > Touch Controls > Customize Controls (or tap Custom HUD in Quick Keys). Tap empty canvas space to add buttons, load, fetch default.json, or save presets into config/controls/<name>.json."
+      },
+      {
+        "question": "How do I use Quick Keys and the Res toggle?",
+        "answer": "Quick Keys are disabled by default. Enable them in Touch Controls to access Custom HUD and Res: <current>%, which steps internal resolution down by 10% per tap from 100% to 20% before wrapping back to 100%."
+      },
+      {
+        "question": "Why is the virtual mouse hidden during gameplay?",
+        "answer": "The virtual mouse pointer only renders inside menus (inventory, containers, pause, options) and stays hidden during active gameplay so it does not cover the crosshair."
+      },
+      {
+        "question": "How do I configure controller bindings and the Radial Menu?",
+        "answer": "Open Controller Settings and pick Bindings or Radial Menu. Both use the Key Binds layout with live search, centered bold underlined headings, conflict brackets [ ... ], per-row Reset buttons on Bindings, and Prev/Next Page buttons when multiple radial pages exist."
+      },
+      {
+        "question": "How do delta patch updates (RTPATCH1) work?",
+        "answer": "When a patch matches your installed APK version and ABI, RTLauncher downloads the smaller .rtpatch file, verifies your installed APK checksum, reconstructs the signed APK locally, checks its digest, and falls back to the full APK if verification fails."
+      },
+      {
+        "question": "How do I view patch notes before updating?",
+        "answer": "When the Update prompt appears on the title screen, tap PATCH NOTES to read the cleaned release summary with CLOSE and UPDATE buttons."
+      },
+      {
+        "question": "Why does Android show a warning about displaying over other apps?",
+        "answer": "Older builds or aggressive OEM skins can flag floating window overlays and freeze soft keyboards. Keep dialogs Activity-scoped (Md2Dialog) and disable third-party screen overlays while typing."
+      },
+      {
+        "question": "How do I transfer worlds from PC to Android?",
+        "answer": "Copy your PC world folder into minecraft/worlds/<world>/ so level.dat sits directly inside that folder. Always back up worlds before opening older 1.8–26.2 saves in 26.3."
+      },
+      {
+        "question": "How do I fix 'world already opened in another instance'?",
+        "answer": "Force-stop RTLauncher in Android App Info, ensure no duplicate launcher package is reading the same shared folder, back up the world directory, and remove any stale session.lock file if needed."
+      },
+      {
+        "question": "Where are the detailed developer guides?",
+        "answer": "Open the Guides page from the top navigation or menu drawer to browse 100 searchable how-to-use and developer guides covering Rust crates, JNI, builds, modding, APIs, diagnostics, and CI."
       },
       {
         "question": "Is this an official app?",
