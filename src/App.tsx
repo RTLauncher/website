@@ -570,8 +570,6 @@ const TOP_NAV: readonly {id: ScreenId; label: string}[] = [
   {id: 'docs', label: strings.header.topNav.docs},
   {id: 'requirements', label: strings.header.topNav.requirements},
   {id: 'releases', label: strings.header.topNav.releases},
-  {id: 'commits', label: strings.header.topNav.commits},
-  {id: 'gallery', label: strings.header.topNav.gallery},
 ];
 
 const MOBILE_NAV: readonly {id: ScreenId; hash: string; label: string}[] = [
@@ -579,8 +577,6 @@ const MOBILE_NAV: readonly {id: ScreenId; hash: string; label: string}[] = [
   {id: 'docs', hash: '#docs', label: strings.header.mobileNav.docs},
   {id: 'requirements', hash: '#requirements', label: strings.header.mobileNav.requirements},
   {id: 'releases', hash: '#releases', label: strings.header.mobileNav.releases},
-  {id: 'commits', hash: '#commits', label: strings.header.mobileNav.commits},
-  {id: 'gallery', hash: '#gallery', label: strings.header.mobileNav.gallery},
 ];
 
 const formatDate = (value: string) => {
@@ -1104,6 +1100,30 @@ export default function App() {
   useEffect(() => {
     document.title = strings.site.title;
     document.documentElement.classList.add('dark');
+    const blockPinch = (e: TouchEvent) => {
+      if (e.touches.length > 1) e.preventDefault();
+    };
+    const blockWheelZoom = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey) e.preventDefault();
+    };
+    const blockKeyZoom = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '-' || e.key === '=' || e.key === '0')) {
+        e.preventDefault();
+      }
+    };
+    const blockGesture = (e: Event) => e.preventDefault();
+    document.addEventListener('touchmove', blockPinch, {passive: false});
+    document.addEventListener('wheel', blockWheelZoom, {passive: false});
+    document.addEventListener('keydown', blockKeyZoom);
+    document.addEventListener('gesturestart', blockGesture);
+    document.addEventListener('gesturechange', blockGesture);
+    return () => {
+      document.removeEventListener('touchmove', blockPinch);
+      document.removeEventListener('wheel', blockWheelZoom);
+      document.removeEventListener('keydown', blockKeyZoom);
+      document.removeEventListener('gesturestart', blockGesture);
+      document.removeEventListener('gesturechange', blockGesture);
+    };
   }, []);
 
   useEffect(() => {
@@ -1804,11 +1824,24 @@ export default function App() {
                   </Stack>
                 </Paper>
 
-                {/* Outlined Explore Cards */}
-                <Grid container spacing={2} sx={{mt: 2}}>
+                {/* Big Outlined Cards (Commits & Gallery) */}
+                <Grid container spacing={2.5} sx={{mt: 2.5}}>
                   {strings.explore.cards.map((link) => (
                     <Grid key={link.hash} size={{xs: 12, sm: 6}}>
-                      <Card variant="outlined" sx={{height: '100%', borderRadius: 1}}>
+                      <Card
+                        variant="outlined"
+                        sx={{
+                          height: '100%',
+                          borderRadius: 1,
+                          minHeight: {xs: 168, sm: 210},
+                          borderColor: PALETTE.borderStrong,
+                          transition: 'border-color 180ms ease, background-color 180ms ease',
+                          '&:hover': {
+                            borderColor: '#666666',
+                            bgcolor: 'rgba(255, 255, 255, 0.02)',
+                          },
+                        }}
+                      >
                         <CardActionArea
                           component="a"
                           href={link.hash}
@@ -1817,23 +1850,23 @@ export default function App() {
                         >
                           <CardContent
                             sx={{
-                              p: 3,
+                              p: {xs: 3, sm: 4},
                               flex: 1,
                               display: 'flex',
                               flexDirection: 'column',
                               justifyContent: 'space-between',
-                              gap: 2,
+                              gap: 3,
                             }}
                           >
                             <Box>
-                              <Typography variant="h6" component="h3" gutterBottom>
+                              <Typography variant="h5" component="h3" sx={{fontWeight: 500, mb: 1}}>
                                 {link.title}
                               </Typography>
-                              <Typography variant="body2" color="text.secondary" sx={{lineHeight: 1.6}}>
+                              <Typography variant="body1" color="text.secondary" sx={{lineHeight: 1.65}}>
                                 {link.description}
                               </Typography>
                             </Box>
-                            <Stack direction="row" spacing={0.5} sx={{alignItems: 'center', color: PALETTE.accent}}>
+                            <Stack direction="row" spacing={0.75} sx={{alignItems: 'center', color: PALETTE.accent}}>
                               <Typography variant="button">
                                 {strings.explore.openLink}
                               </Typography>

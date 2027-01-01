@@ -747,7 +747,7 @@ export default function DocsForumView({activeSlug, onSelectSlug}: DocsForumViewP
                   }}
                   sx={{color: LINK_COLOR, textDecoration: 'none', '&:hover': {textDecoration: 'underline'}}}
                 >
-                  Docs
+                  Documentation
                 </Link>
                 {' / Frequently asked questions'}
               </Typography>
@@ -869,7 +869,7 @@ export default function DocsForumView({activeSlug, onSelectSlug}: DocsForumViewP
                   }}
                   sx={{color: LINK_COLOR, textDecoration: 'none', '&:hover': {textDecoration: 'underline'}}}
                 >
-                  Docs
+                  Documentation
                 </Link>
                 {' / '}
                 <span>{activeThread.categoryLabel}</span>

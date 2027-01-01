@@ -23,19 +23,15 @@
     "closeMenuAria": "Close navigation menu",
     "topNav": {
       "home": "Home",
-      "docs": "Docs",
+      "docs": "Documentation",
       "requirements": "Requirements",
-      "releases": "Releases",
-      "commits": "Commits",
-      "gallery": "Gallery"
+      "releases": "Releases"
     },
     "mobileNav": {
       "home": "Home",
-      "docs": "Docs",
+      "docs": "Documentation",
       "requirements": "Requirements",
-      "releases": "Releases",
-      "commits": "Commits",
-      "gallery": "Gallery"
+      "releases": "Releases"
     }
   },
   "home": {
@@ -149,24 +145,24 @@
   "explore": {
     "headline": "Documentation",
     "description": "Read detailed guides covering installation, accounts, touch controls, controllers, shaders, mods, troubleshooting, and technical reference for contributors.",
-    "primaryCta": "Open Docs",
-    "openLink": "Read",
+    "primaryCta": "Open Documentation",
+    "openLink": "Open",
     "cards": [
       {
-        "hash": "#docs",
-        "title": "Docs & Wiki",
-        "description": "Full essay-style guides covering setup, controls, mods, troubleshooting, Rust crates, builds, and CI."
+        "hash": "#commits",
+        "title": "Commits",
+        "description": "Browse recent changes, fixes, and development activity directly from the RTLauncher repository on GitHub."
       },
       {
-        "hash": "#requirements",
-        "title": "Requirements",
-        "description": "Android 8+, 2 GB minimum RAM, 1.35 GB free storage, supported ABIs, and graphics notes."
+        "hash": "#gallery",
+        "title": "Gallery",
+        "description": "View screenshots of RTLauncher running Minecraft: Java Edition 26.3 natively on Android."
       }
     ]
   },
   "docs": {
     "eyebrow": "Documentation",
-    "headline": "Docs",
+    "headline": "Documentation",
     "subtitle": "Guides for installing, signing in, customizing controls, importing packs and skins, understanding how RTLauncher works, and building from source.",
     "onThisPageLabel": "On this page",
     "installLink": "Installation",
@@ -411,7 +407,7 @@
       },
       {
         "question": "Where are the technical developer guides?",
-        "answer": "Open Docs and scroll down the left sidebar (or tap Contents on phones) to browse all technical reference sections covering architecture, builds, modding, updater/CDN, diagnostics, and CI."
+        "answer": "Open Documentation and scroll down the left sidebar (or tap Contents on phones) to browse all technical reference sections covering architecture, builds, modding, updater/CDN, diagnostics, and CI."
       },
       {
         "question": "Is this an official app?",
@@ -500,7 +496,7 @@
       "home": "Home",
       "about": "About",
       "stuff": "Features",
-      "docs": "Docs",
+      "docs": "Documentation",
       "install": "Install",
       "build": "Build",
       "help": "FAQ",
