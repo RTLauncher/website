@@ -19,14 +19,14 @@ export const WIKI_ARTICLES: readonly WikiArticle[] = [
       {
         heading: 'System requirements at a glance',
         paragraphs: [
-          'Before installing an APK, confirm your device meets the minimum hardware and storage thresholds. Meeting the bare minimums lets you run vanilla 26.3 comfortably when settings are tuned properly; see [Performance Guide for 2 GB RAM Phones](#docs/low-ram-tuning) if your phone sits near the lower bound.',
+          'Before installing an APK, confirm your device meets the minimum hardware and storage thresholds. Meeting the bare minimums lets you run vanilla 26.3 comfortably when settings are tuned properly; see [Performance Guide for 3 GB RAM Phones](#docs/low-ram-tuning) if your phone sits near the lower bound.',
         ],
         table: {
           headers: ['Requirement', 'Minimum', 'Notes'],
           rows: [
             ['Game version', 'Minecraft: Java Edition 26.3', 'Main branch release line (`v0.1xxx`)'],
             ['Android OS', 'Android 8.0 (API 26)', 'Newer versions generally ship better Vulkan drivers'],
-            ['Device RAM', '2 GB', '4 GB or higher recommended for shaders or high render distance'],
+            ['Device RAM', '3 GB', '4 GB or higher recommended for shaders or high render distance'],
             ['Free storage', '1.35 GB minimum', 'More space needed for worlds, packs, shader caches, and mods'],
             ['Primary ABI', 'arm64-v8a', 'Also published for `armeabi-v7a`, `x86_64`, and `x86`'],
             ['Graphics API', 'Vulkan (`arm64-v8a`)', 'Auto, Vulkan, or OpenGL ES selectable in Telemetry on other ABIs'],
@@ -39,7 +39,7 @@ export const WIKI_ARTICLES: readonly WikiArticle[] = [
         heading: 'How RTLauncher organizes its user interface',
         paragraphs: [
           'Rather than stacking heavy launcher overlays over the game, RTLauncher keeps its settings aligned with vanilla Java Edition menus. Touch controls live inside a native Android `ControlsOverlayView` sub-window drawn above the Vulkan surface using the system font, which keeps button labels sharp at any display resolution and prevents blurry scaling or double-drawing when editing layouts in the dark `#111` [Touch Control Editor](#docs/control-editor-full).',
-          'Dialogs triggered by Android itself—update prompts, download progress, Patch Notes, and unsaved-changes confirmations—share a single dark Material 2 style (`Md2Dialog`) with `#F0323E` accents. Controls that require deeper customization, such as [Controller Bindings and Radial Menu](#docs/controllers-and-radial) or [Wardrobe (Skins & Capes)](#docs/wardrobe-and-mods), follow the same clean column layout as the vanilla Key Binds screen so navigating by touch or gamepad feels consistent across every submenu.',
+          'Dialogs triggered by Android itself (update prompts, download progress, Patch Notes, and unsaved-changes confirmations) share a single dark Material 2 style (`Md2Dialog`) with `#F0323E` accents. Controls that require deeper customization, such as [Controller Bindings and Radial Menu](#docs/controllers-and-radial) or [Wardrobe (Skins & Capes)](#docs/wardrobe-and-mods), follow the same clean column layout as the vanilla Key Binds screen so navigating by touch or gamepad feels consistent across every submenu.',
         ],
       },
       {
@@ -91,7 +91,7 @@ export const WIKI_ARTICLES: readonly WikiArticle[] = [
         heading: 'Upgrading cleanly and avoiding signature conflicts',
         paragraphs: [
           'Android identifies an application by two values: its **package ID** and its **signing certificate**. Current official releases of RTLauncher consistently use the package ID `live.starexx` and the same release signing key, allowing newer versions to install directly on top of older `live.starexx` builds while preserving settings and app-private data.',
-          'Historically, earlier experimental builds used different package IDs (`com.starexx.minecraft` and `live.starexx.rt`). Android treats those as completely separate applications, so installing `live.starexx` does not overwrite them. Likewise, locally compiled debug or preview builds signed with a different keystore cannot update over a release-signed APK—you must uninstall the mismatched package first. Whenever you keep user files in shared storage (see [Storage Layout & Folder Map](#docs/storage-folder-map)), worlds, shader packs, resource packs, mods, and control presets remain untouched across reinstalls.',
+          'Historically, earlier experimental builds used different package IDs (`com.starexx.minecraft` and `live.starexx.rt`). Android treats those as completely separate applications, so installing `live.starexx` does not overwrite them. Likewise, locally compiled debug or preview builds signed with a different keystore cannot update over a release-signed APK: you must uninstall the mismatched package first. Whenever you keep user files in shared storage (see [Storage Layout & Folder Map](#docs/storage-folder-map)), worlds, shader packs, resource packs, mods, and control presets remain untouched across reinstalls.',
         ],
       },
       {
@@ -202,15 +202,15 @@ export const WIKI_ARTICLES: readonly WikiArticle[] = [
   {
     id: 'low-ram-tuning',
     category: 'start',
-    title: 'Performance Guide for 2 GB RAM Phones',
+    title: 'Performance Guide for 3 GB RAM Phones',
     summary:
-      'Practical graphics, resolution, chunk distance, and Android background-management settings that keep Minecraft: Java Edition 26.3 playable and stable on devices with the minimum 2 GB of RAM.',
+      'Practical graphics, resolution, chunk distance, and Android background-management settings that keep Minecraft: Java Edition 26.3 playable and stable on devices with the minimum 3 GB of RAM.',
     sections: [
       {
         heading: 'Understanding where memory and GPU time go',
         paragraphs: [
           'Even though RTLauncher eliminates the Java virtual machine during gameplay, rendering a voxel world still consumes three distinct budgets: **RAM** (loaded chunks, block/entity states, texture atlases, and Vulkan pipelines), **GPU fill-rate** (total pixels shaded per frame at your phone’s native 1080p or 1440p panel), and **storage I/O** (writing chunk saves and shader caches to flash memory).',
-          'On a 2 GB RAM phone, Android’s operating system already reserves roughly 800 MB to 1.2 GB for system services and launcher UI. That leaves a tight margin for the game process, making **internal resolution** and **render distance** far more impactful than toggling minor gameplay options.',
+          'On a 3 GB RAM phone, Android’s operating system already reserves roughly 800 MB to 1.2 GB for system services and launcher UI. That leaves a tight margin for the game process, making **internal resolution** and **render distance** far more impactful than toggling minor gameplay options.',
         ],
       },
       {
@@ -219,7 +219,7 @@ export const WIKI_ARTICLES: readonly WikiArticle[] = [
           'Start with the table below, play for ten minutes in a freshly generated forest or village, and raise one setting at a time only if frame pacing stays smooth without app kills.',
         ],
         table: {
-          headers: ['Setting', 'Menu location', '2 GB RAM target', 'Why it matters'],
+          headers: ['Setting', 'Menu location', '3 GB RAM target', 'Why it matters'],
           rows: [
             ['Render Distance', 'Video Settings', '6 to 8 chunks', 'Largest driver of both chunk RAM and CPU meshing time'],
             ['Simulation Distance', 'Video Settings', '5 to 6 chunks', 'Limits active mob AI, farms, and tick work around the player'],
@@ -241,7 +241,7 @@ export const WIKI_ARTICLES: readonly WikiArticle[] = [
       {
         heading: 'Preventing Android out-of-memory kills',
         paragraphs: [
-          'Before entering a heavy world or joining a busy multiplayer lobby, swipe away browsers, video players, and social apps from Android’s Recents screen. Avoid third-party floating screen-overlay apps—not only do they consume memory, they also trigger Android overlay warnings that can freeze the soft keyboard during chat input. Keep free internal storage above **1.35 GB** so region saves and shader caches do not stall waiting on garbage-collected flash blocks. If the game still closes silently, collect logs via Telemetry and check [In-App Updates, Patch Notes & Troubleshooting](#docs/updates-and-troubleshooting).',
+          'Before entering a heavy world or joining a busy multiplayer lobby, swipe away browsers, video players, and social apps from Android’s Recents screen. Avoid third-party floating screen-overlay apps: not only do they consume memory, they also trigger Android overlay warnings that can freeze the soft keyboard during chat input. Keep free internal storage above **1.35 GB** so region saves and shader caches do not stall waiting on garbage-collected flash blocks. If the game still closes silently, collect logs via Telemetry and check [In-App Updates, Patch Notes & Troubleshooting](#docs/updates-and-troubleshooting).',
         ],
       },
     ],
@@ -353,7 +353,7 @@ export const WIKI_ARTICLES: readonly WikiArticle[] = [
           'Close Minecraft completely on your PC so every chunk file flushes and `session.lock` is released.',
           'Open `.minecraft/saves/`, locate your world folder (for example `SurvivalBase`), and zip its contents.',
           'Transfer the ZIP to your Android phone and extract it into `minecraft/worlds/` (see [Storage Layout & Folder Map](#docs/storage-folder-map)).',
-          'Confirm the path is `minecraft/worlds/SurvivalBase/level.dat`—**not** nested inside an extra duplicate folder like `SurvivalBase/SurvivalBase/level.dat`, which hides the world from the Singleplayer list.',
+          'Confirm the path is `minecraft/worlds/SurvivalBase/level.dat` (**not** nested inside an extra duplicate folder like `SurvivalBase/SurvivalBase/level.dat`, which hides the world from the Singleplayer list).',
           'Reopen RTLauncher and select the world from **Singleplayer**.',
         ],
       },
@@ -516,7 +516,7 @@ export const WIKI_ARTICLES: readonly WikiArticle[] = [
       {
         heading: 'Fixed vs floating joysticks, Auto Sprint, and Forward Lock',
         paragraphs: [
-          'A **fixed joystick** stays anchored at its exact saved coordinates (`x`, `y`) so your thumb always reaches the same spot on screen. A **floating joystick** remains invisible until your finger touches anywhere on the left half of the screen, spawning its center directly underneath your thumb—ideal if your hand shifts during long building or PvP sessions.',
+          'A **fixed joystick** stays anchored at its exact saved coordinates (`x`, `y`) so your thumb always reaches the same spot on screen. A **floating joystick** remains invisible until your finger touches anywhere on the left half of the screen, spawning its center directly underneath your thumb: ideal if your hand shifts during long building or PvP sessions.',
           'When **Auto Sprint with joystick** is turned on in Touch Controls, pushing your thumb past the outer ring edge triggers sprinting automatically and releases it as soon as you pull back inside the circle. When **Forward Lock** is enabled on a joystick, pushing straight up hard past the outer boundary latches forward movement hands-free (helpful for long boat rides or ocean swimming); pulling downward releases the lock.',
         ],
       },
@@ -541,7 +541,7 @@ export const WIKI_ARTICLES: readonly WikiArticle[] = [
         steps: [
           '**Custom HUD**: closes Quick Keys immediately and launches the [Touch Control Editor](#docs/control-editor-full).',
           '**Res: `<current>%`**: steps internal render resolution down by 10% on each tap (`100%` → `90%` → … → `20%`, then wraps cleanly back to `100%`).',
-          '**GUI toggle**: hides/shows the interface with the exact same behavior as a `GUI`-mapped touch button—neither dims or disables the other.',
+          '**GUI toggle**: hides/shows the interface with the exact same behavior as a `GUI`-mapped touch button; neither dims or disables the other.',
         ],
       },
     ],
@@ -577,7 +577,7 @@ export const WIKI_ARTICLES: readonly WikiArticle[] = [
       {
         heading: 'Virtual Mouse visibility and button cleanup',
         paragraphs: [
-          'The virtual mouse pointer only draws inside **menus**—inventory, chests, crafting tables, pause screen, and options—and hides completely during active gameplay so it never obscures your crosshair. When Mouse mode is active, redundant `LB` / `RB` overlay buttons are removed automatically to keep screen clutter down.',
+          'The virtual mouse pointer only draws inside **menus** (inventory, chests, crafting tables, pause screen, and options) and hides completely during active gameplay so it never obscures your crosshair. When Mouse mode is active, redundant `LB` / `RB` overlay buttons are removed automatically to keep screen clutter down.',
         ],
       },
       {
@@ -613,8 +613,8 @@ export const WIKI_ARTICLES: readonly WikiArticle[] = [
       {
         heading: 'Installing and tuning shader packs',
         paragraphs: [
-          'RTLauncher supports many Iris and OptiFine shader packs—including Complementary, BSL, MakeUp, Photon, and Bliss—translated at load time for Vulkan. Place `.zip` shader archives directly inside `minecraft/shaderpacks/` (or open/share a downloaded `.zip` with RTLauncher), then enable the pack under **Video Settings > Shader Packs**.',
-          'If frame rates drop or your phone warms up quickly, open **Shader Options**, choose a lighter profile (or Auto), lower shader internal resolution, and cap FPS. On 2 GB RAM devices, keep shaders disabled; see [Performance Guide for 2 GB RAM Phones](#docs/low-ram-tuning).',
+          'RTLauncher supports many Iris and OptiFine shader packs (including Complementary, BSL, MakeUp, Photon, and Bliss), translated at load time for Vulkan. Place `.zip` shader archives directly inside `minecraft/shaderpacks/` (or open/share a downloaded `.zip` with RTLauncher), then enable the pack under **Video Settings > Shader Packs**.',
+          'If frame rates drop or your phone warms up quickly, open **Shader Options**, choose a lighter profile (or Auto), lower shader internal resolution, and cap FPS. On 3 GB RAM devices, keep shaders disabled; see [Performance Guide for 3 GB RAM Phones](#docs/low-ram-tuning).',
         ],
       },
       {
@@ -641,7 +641,7 @@ export const WIKI_ARTICLES: readonly WikiArticle[] = [
       {
         heading: 'Managing skins and capes in the Wardrobe',
         paragraphs: [
-          'Open **Options > Skin Customization**—where all body-part toggles sit cleanly centered in two columns—and tap **Wardrobe** (positioned on the left of **Done**). Inside the Wardrobe, the 3D skin preview renders cleanly without background box clutter or redundant separate Skin/Capes tabs.',
+          'Open **Options > Skin Customization** (where all body-part toggles sit cleanly centered in two columns) and tap **Wardrobe** (positioned on the left of **Done**). Inside the Wardrobe, the 3D skin preview renders cleanly without background box clutter or redundant separate Skin/Capes tabs.',
           'All controls are arranged into three minimal rows beside the preview:',
         ],
         table: {
@@ -712,7 +712,7 @@ export const WIKI_ARTICLES: readonly WikiArticle[] = [
           rows: [
             ['`world already opened in another instance`', 'Stale `session.lock` or two packages reading the same folder', 'Force-stop RTLauncher, ensure no duplicate install exists, back up world, remove stale `session.lock`'],
             ['Black screen after custom GPU driver', 'Incompatible Adreno driver package', 'Open Telemetry (or Startup Recovery) and reset GPU driver to system default'],
-            ['App closes suddenly in world (2 GB RAM)', 'Android killed process under memory pressure', 'Close background apps, set resolution `50–75%`, disable shaders, lower render distance to `6–8`'],
+            ['App closes suddenly in world (3 GB RAM)', 'Android killed process under memory pressure', 'Close background apps, set resolution `50–75%`, disable shaders, lower render distance to `6–8`'],
             ['Keyboard freezes / overlay warning', 'Device skin flags floating overlays during IME typing', 'Update to latest release and close third-party floating overlay apps while typing'],
             ['Worlds, mods, or presets disappeared', 'All Files Access permission revoked', 'Re-enable in Android Settings > Apps > RTLauncher > Permissions'],
             ['Corrupted textures after major version jump', 'Old cache or incompatible pack reused across versions', 'Disable resource/shader packs first and keep 26.3 and 26.4 folders separate'],

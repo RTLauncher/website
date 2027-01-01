@@ -1906,7 +1906,7 @@ export default function App() {
               },
               {
                 label: 'Minimum RAM',
-                value: specByTerm.get('Minimum RAM') ?? '2 GB',
+                value: specByTerm.get('Minimum RAM') ?? '3 GB',
                 Icon: SmartphoneIcon,
               },
               {
@@ -2470,7 +2470,7 @@ export default function App() {
                               <Box
                                 component="img"
                                 src={item.url}
-                                alt={`${item.title} — RTLauncher screenshot`}
+                                alt={`${item.title}: RTLauncher screenshot`}
                                 loading="lazy"
                                 onLoad={() =>
                                   setLoadedGalleryImages((prev) =>
@@ -2662,7 +2662,7 @@ export default function App() {
                 <Box
                   component="img"
                   src={selectedGalleryItem.url}
-                  alt={`${selectedGalleryItem.title} — RTLauncher screenshot`}
+                  alt={`${selectedGalleryItem.title}: RTLauncher screenshot`}
                   sx={{
                     width: '100%',
                     maxHeight: '72vh',

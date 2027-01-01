@@ -52,7 +52,7 @@
       { "label": "Edition", "value": "Java 26.3" },
       { "label": "Platform", "value": "Android 8+" },
       { "label": "Architecture", "value": "arm64-v8a (primary)" },
-      { "label": "Minimum RAM", "value": "2 GB" },
+      { "label": "Minimum RAM", "value": "3 GB" },
       { "label": "Free storage", "value": "1.35 GB minimum" }
     ]
   },
@@ -288,7 +288,7 @@
       { "term": "Android", "value": "8.0 (API 26) or newer" },
       { "term": "Architectures", "value": "arm64-v8a (primary), armeabi-v7a, x86_64, x86" },
       { "term": "Graphics", "value": "Vulkan required on arm64-v8a; optional on other ABIs (OpenGL ES selectable in Telemetry)" },
-      { "term": "Minimum RAM", "value": "2 GB" },
+      { "term": "Minimum RAM", "value": "3 GB" },
       { "term": "Free storage", "value": "1.35 GB minimum" },
       { "term": "Runtime", "value": "Native Rust during gameplay (temporary Java 25 runtime only for one-time setup)" },
       { "term": "License", "value": "MIT License" },
@@ -351,7 +351,7 @@
       },
       {
         "question": "What are the minimum RAM and storage requirements?",
-        "answer": "Minimum device memory is 2 GB RAM and minimum free storage is 1.35 GB before running first-time asset preparation. Worlds, shaders, and resource packs require additional free space."
+        "answer": "Minimum device memory is 3 GB RAM and minimum free storage is 1.35 GB before running first-time asset preparation. Worlds, shaders, and resource packs require additional free space."
       },
       {
         "question": "How do I install and set up RTLauncher for the first time?",
@@ -469,10 +469,10 @@
     "items": [
       {
         "name": "RTLauncher",
-        "role": "Android client fork and maintenance",
+        "role": "Open-source Developer",
         "author": "Ankit Mehta (realstarexx)",
         "url": "https://github.com/RTLauncher/android",
-        "note": "Package live.starexx, main client in crates/android/, native Android touch HUD and control editor, vanilla-style menus, and Md2Dialog UI."
+        "note": "MIT License"
       },
       {
         "name": "Upstream Android port",

@@ -803,7 +803,7 @@ export const DEV_GUIDES: readonly GuideEntry[] = [
     sections: [
       {
         heading: 'Why it happens',
-        body: 'Minecraft saves place a session.lock file inside each world directory. If an older build or crashed instance kept a handle open—or two copies of RTLauncher pointed at the same shared folder—opening the world fails to protect against corruption.',
+        body: 'Minecraft saves place a session.lock file inside each world directory. If an older build or crashed instance kept a handle open, or two copies of RTLauncher pointed at the same shared folder, opening the world fails to protect against corruption.',
       },
       {
         heading: 'Safe recovery',

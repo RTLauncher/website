@@ -37,7 +37,7 @@ export const DEV_ESSAYS: Readonly<Record<string, DevEssayExtension[]>> = {
       heading: 'Defensive patterns at the Rust/Java boundary',
       paragraphs: [
         'JNI is unforgiving: a mismatched method signature fails dynamically at call time with `UnsatisfiedLinkError`, and an uncaught Rust panic unwinding across `extern "system"` aborts the entire Android process immediately. Treat every JNI export as an FFI firewall: validate nullable `JString` arguments explicitly, convert Rust errors into concrete status values or dark [Md2Dialog](#docs/md2-dialog-ui-standard) alerts, and return control quickly when invoked on Android’s main UI thread.',
-        'Long-running network or disk operations—such as fetching [controls/default.json](#docs/controls-default-json-fetch) or reconstructing an [RTPATCH1 patch](#docs/rtpatch1-binary-format)—must stay on background worker threads and never hold raw `JNIEnv` pointers across thread boundaries.',
+        'Long-running network or disk operations (such as fetching [controls/default.json](#docs/controls-default-json-fetch) or reconstructing an [RTPATCH1 patch](#docs/rtpatch1-binary-format)) must stay on background worker threads and never hold raw `JNIEnv` pointers across thread boundaries.',
       ],
     },
   ],
@@ -72,7 +72,7 @@ export const DEV_ESSAYS: Readonly<Record<string, DevEssayExtension[]>> = {
     {
       heading: 'Root cause behind false version-mismatch errors on 26.3 mods',
       paragraphs: [
-        'Many real pure-content Minecraft 26.3 mods (for example `additional_lights`) pass every content capability check yet include an optional `[ported_from]` metadata header inside `horizon-mod.toml`. Because `Manifest` derives `#[serde(deny_unknown_fields)]`, encountering that unexpected table aborted TOML deserialization—and older UI error formatting reported *"Made for another version: needs an update"* even when the mod targeted 26.3 directly.',
+        'Many real pure-content Minecraft 26.3 mods (for example `additional_lights`) pass every content capability check yet include an optional `[ported_from]` metadata header inside `horizon-mod.toml`. Because `Manifest` derives `#[serde(deny_unknown_fields)]`, encountering that unexpected table aborted TOML deserialization, and older UI error formatting reported *"Made for another version: needs an update"* even when the mod targeted 26.3 directly.',
         'Stripping optional `[ported_from]` metadata inside `Manifest::parse` (`crates/horizon-mod-package/src/manifest.rs`) solves the rejection cleanly without changing struct fields, preserving strict unknown-field validation for genuinely malformed keys. Always verify separately whether a rejected package actually ships `mod.wasm` or `[wasm]`; see [Why mod.wasm is refused inside content .hmod packages](#docs/horizon-mod-wasm-refusal).',
       ],
     },
@@ -99,7 +99,7 @@ export const DEV_ESSAYS: Readonly<Record<string, DevEssayExtension[]>> = {
     {
       heading: 'CDN proxy first, direct GitHub API fallback',
       paragraphs: [
-        'Unauthenticated GitHub API requests share a tight `60 requests/hour` rate limit per IP address, which mobile carrier NAT easily exhausts. Both `starexx_releases.rs` and `update_offer.rs` therefore query `CDN_RELEASES_URL` (`https://cdn.starexx.live/releases`) first—backed by an edge-cached Cloudflare Worker with a rotated fine-grained PAT (`5000/hr` budget)—and parse the release list via `update_in_releases_list`.',
+        'Unauthenticated GitHub API requests share a tight `60 requests/hour` rate limit per IP address, which mobile carrier NAT easily exhausts. Both `starexx_releases.rs` and `update_offer.rs` therefore query `CDN_RELEASES_URL` (`https://cdn.starexx.live/releases`) first (backed by an edge-cached Cloudflare Worker with a rotated fine-grained PAT and a `5000/hr` budget) and parse the release list via `update_in_releases_list`.',
         'If the CDN endpoint is unreachable or returns a non-success status, RTLauncher falls back cleanly to GitHub’s `releases/latest` endpoint without blocking startup. For worker architecture and caching headers, read [Cloudflare Worker proxy architecture (cdn.starexx.live)](#docs/cloudflare-worker-proxy-design).',
       ],
     },

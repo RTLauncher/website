@@ -297,15 +297,6 @@ export default function DocsForumView({activeSlug, onSelectSlug}: DocsForumViewP
     setExpandedCats((prev) => ({...prev, [catId]: !currentlyOpen}));
   }, []);
 
-  const currentIdx = activeThread
-    ? FORUM_THREADS.findIndex((t) => t.id === activeThread.id)
-    : -1;
-  const prevThread = currentIdx > 0 ? FORUM_THREADS[currentIdx - 1] : null;
-  const nextThread =
-    currentIdx >= 0 && currentIdx < FORUM_THREADS.length - 1
-      ? FORUM_THREADS[currentIdx + 1]
-      : null;
-
   const relatedThreads: ForumThread[] = useMemo(() => {
     if (!activeThread) return [];
     const seen = new Set<string>([activeThread.id]);
@@ -601,7 +592,7 @@ export default function DocsForumView({activeSlug, onSelectSlug}: DocsForumViewP
 
               <Typography sx={{mt: 2, fontSize: {xs: '0.95rem', sm: '1rem'}, lineHeight: 1.8, color: TEXT_BODY}}>
                 {renderInline(
-                  'If you are installing the launcher for the first time, begin with [Welcome to RTLauncher](#docs/overview), then read [Choosing and Installing the APK](#docs/install-apk) and [First-Time Asset Preparation](#docs/first-time-preparation). Devices with **2 GB RAM** should review [Performance Guide for 2 GB RAM Phones](#docs/low-ram-tuning) before enabling higher render distances or shaders. For quick answers to common questions, open [Frequently asked questions](#docs/faq).',
+                  'If you are installing the launcher for the first time, begin with [Welcome to RTLauncher](#docs/overview), then read [Choosing and Installing the APK](#docs/install-apk) and [First-Time Asset Preparation](#docs/first-time-preparation). Devices with **3 GB RAM** should review [Performance Guide for 3 GB RAM Phones](#docs/low-ram-tuning) before enabling higher render distances or shaders. For quick answers to common questions, open [Frequently asked questions](#docs/faq).',
                   handleSelect,
                   'intro-2',
                 )}
@@ -722,7 +713,7 @@ export default function DocsForumView({activeSlug, onSelectSlug}: DocsForumViewP
                           >
                             {thread.title}
                           </Link>
-                          {' — '}
+                          {': '}
                           <Box component="span" sx={{fontSize: '0.88rem', color: TEXT_META}}>
                             {thread.summary}
                           </Box>
@@ -1126,7 +1117,7 @@ export default function DocsForumView({activeSlug, onSelectSlug}: DocsForumViewP
                         >
                           {rel.title}
                         </Link>
-                        {' — '}
+                        {': '}
                         <Box component="span" sx={{fontSize: '0.88rem', color: TEXT_META}}>
                           {rel.summary}
                         </Box>
@@ -1135,49 +1126,6 @@ export default function DocsForumView({activeSlug, onSelectSlug}: DocsForumViewP
                   </Box>
                 </Box>
               )}
-
-              {/* Plain text Previous / Next footer links */}
-              <Box
-                sx={{
-                  mt: 5,
-                  pt: 2.5,
-                  borderTop: `1px solid ${BORDER}`,
-                  display: 'flex',
-                  flexDirection: {xs: 'column', sm: 'row'},
-                  justifyContent: 'space-between',
-                  gap: 1.5,
-                  fontSize: '0.9rem',
-                }}
-              >
-                <Box>
-                  {prevThread && (
-                    <Link
-                      href={`#docs/${prevThread.id}`}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        handleSelect(prevThread.id);
-                      }}
-                      sx={{color: LINK_COLOR, textDecoration: 'none', '&:hover': {textDecoration: 'underline'}}}
-                    >
-                      &larr; {prevThread.title}
-                    </Link>
-                  )}
-                </Box>
-                <Box sx={{textAlign: {xs: 'left', sm: 'right'}}}>
-                  {nextThread && (
-                    <Link
-                      href={`#docs/${nextThread.id}`}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        handleSelect(nextThread.id);
-                      }}
-                      sx={{color: LINK_COLOR, textDecoration: 'none', '&:hover': {textDecoration: 'underline'}}}
-                    >
-                      {nextThread.title} &rarr;
-                    </Link>
-                  )}
-                </Box>
-              </Box>
             </Box>
           )}
         </Box>

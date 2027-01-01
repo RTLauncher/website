@@ -15,7 +15,7 @@ export const DEV_GUIDES_EXTRA: readonly GuideEntry[] = [
       },
       {
         heading: 'Avoiding duplicated initialization',
-        body: 'Keep heavy asset checks and network calls off MainActivity.onCreate() so cold startup stays fast and avoids ANR dialogs on 2 GB RAM devices. Delegate long-running background work to WorkService.java or Rust worker threads.',
+        body: 'Keep heavy asset checks and network calls off MainActivity.onCreate() so cold startup stays fast and avoids ANR dialogs on 3 GB RAM devices. Delegate long-running background work to WorkService.java or Rust worker threads.',
       },
     ],
   },
@@ -530,7 +530,7 @@ export const DEV_GUIDES_EXTRA: readonly GuideEntry[] = [
     sections: [
       {
         heading: 'Build checks',
-        body: 'scripts/prerender.mjs inlines CSS and preloads roboto-latin-400-normal woff2 for fast LCP. Keep specs in index.html <noscript>, strings.json, and App.tsx identical (currently 2 GB RAM minimum and 1.35 GB free storage minimum).',
+        body: 'scripts/prerender.mjs inlines CSS and preloads roboto-latin-400-normal woff2 for fast LCP. Keep specs in index.html <noscript>, strings.json, and App.tsx identical (currently 3 GB RAM minimum and 1.35 GB free storage minimum).',
       },
     ],
   },
