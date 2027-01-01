@@ -119,13 +119,13 @@ export default function WikiView({
           <ListItemButton selected={slug === 'install'} onClick={() => onSelectSlug('install')}>
             <ListItemText
               primary="Install Checklist"
-              slotProps={{primary: {variant: 'body2', fontWeight: slug === 'install' ? 600 : 400}}}
+              slotProps={{primary: {variant: 'body2', sx: {fontWeight: slug === 'install' ? 600 : 400}}}}
             />
           </ListItemButton>
           <ListItemButton selected={slug === 'faq'} onClick={() => onSelectSlug('faq')}>
             <ListItemText
               primary={`FAQ (${strings.help.items.length})`}
-              slotProps={{primary: {variant: 'body2', fontWeight: slug === 'faq' ? 600 : 400}}}
+              slotProps={{primary: {variant: 'body2', sx: {fontWeight: slug === 'faq' ? 600 : 400}}}}
             />
           </ListItemButton>
         </List>
@@ -167,8 +167,7 @@ export default function WikiView({
                         slotProps={{
                           primary: {
                             variant: 'body2',
-                            fontWeight: selected ? 600 : 400,
-                            sx: {color: selected ? '#FFFFFF' : '#CFCFCF'},
+                            sx: {fontWeight: selected ? 600 : 400, color: selected ? '#FFFFFF' : '#CFCFCF'},
                           },
                         }}
                       />
