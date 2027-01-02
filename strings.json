@@ -1,10 +1,10 @@
 {
   "site": {
     "brandName": "RTLauncher",
-    "title": "RTLauncher: Minecraft: Java Edition 26.3 on Android",
-    "metaDescription": "RTLauncher is an unofficial Android client for Minecraft: Java Edition 26.3, compiled natively in Rust with Vulkan graphics.",
-    "ogTitle": "RTLauncher: Minecraft: Java Edition 26.3 on Android",
-    "ogDescription": "An unofficial Android port of Minecraft: Java Edition 26.3 built natively in Rust, with Vulkan rendering and customizable touch controls."
+    "title": "RTLauncher: A Minecraft Rust Launcher",
+    "metaDescription": "RTLauncher is a Minecraft Rust launcher for Android (unofficial Minecraft: Java Edition client), compiled natively in Rust with Vulkan graphics.",
+    "ogTitle": "RTLauncher: A Minecraft Rust Launcher",
+    "ogDescription": "A Minecraft Rust launcher for Android. Unofficial Minecraft: Java Edition client built natively in Rust with Vulkan rendering and customizable touch controls."
   },
   "links": {
     "repoUrl": "https://github.com/RTLauncher/android",
@@ -35,9 +35,9 @@
     }
   },
   "home": {
-    "eyebrow": "Minecraft: Java Edition 26.3 · Native Rust on Android",
-    "headline": "Java Edition 26.3, built natively for Android.",
-    "subtitle": "Unofficial Minecraft: Java Edition 26.3 client for Android compiled in Rust with Vulkan rendering, shader pack support, and a native touch control editor.",
+    "eyebrow": "Minecraft: Java Edition · Native Rust on Android",
+    "headline": "A Minecraft Rust launcher for Android.",
+    "subtitle": "RTLauncher is a Minecraft Rust launcher for Android (unofficial Minecraft: Java Edition client) compiled in Rust with Vulkan rendering, shader pack support, and a native touch control editor.",
     "primaryCta": "Download APK",
     "secondaryCta": "View source",
     "tertiaryCta": "Report a bug",
@@ -49,7 +49,7 @@
     "heroCaption": "Vulkan rendering with Iris and OptiFine shader pack support, including Complementary, BSL, MakeUp, Photon, and Bliss.",
     "heroInstallLink": "Install guide",
     "quickSpecs": [
-      { "label": "Edition", "value": "Java 26.3" },
+      { "label": "Edition", "value": "Java Edition" },
       { "label": "Platform", "value": "Android 8+" },
       { "label": "Architecture", "value": "arm64-v8a (primary)" },
       { "label": "Minimum RAM", "value": "3 GB" },
@@ -75,7 +75,7 @@
   },
   "stuff": {
     "eyebrow": "Features",
-    "headline": "Built around Java Edition 26.3, adapted for touch and controllers.",
+    "headline": "Built around Java Edition, adapted for touch and controllers.",
     "filterAriaLabel": "Filter features",
     "filters": {
       "all": "All",
@@ -156,7 +156,7 @@
       {
         "hash": "#gallery",
         "title": "Gallery",
-        "description": "View screenshots of RTLauncher running Minecraft: Java Edition 26.3 natively on Android."
+        "description": "View screenshots of RTLauncher running Minecraft: Java Edition natively on Android."
       }
     ]
   },
@@ -283,7 +283,7 @@
     "primaryCta": "Build from source",
     "secondaryCta": "Read FAQ",
     "specs": [
-      { "term": "Game version", "value": "Minecraft: Java Edition 26.3" },
+      { "term": "Game version", "value": "Minecraft: Java Edition" },
       { "term": "Package ID", "value": "live.starexx" },
       { "term": "Android", "value": "8.0 (API 26) or newer" },
       { "term": "Architectures", "value": "arm64-v8a (primary), armeabi-v7a, x86_64, x86" },
@@ -303,7 +303,7 @@
     "items": [
       {
         "question": "Do I need to own Minecraft?",
-        "answer": "Yes. RTLauncher contains no Minecraft code, assets, or data. You need a legally obtained copy of Minecraft: Java Edition 26.3 to download game files from Mojang and play on online-mode servers. Ely.by and offline profiles are also supported in the account menu."
+        "answer": "Yes. RTLauncher contains no Minecraft code, assets, or data. You need a legally obtained copy of Minecraft: Java Edition to download game files from Mojang and play on online-mode servers. Ely.by and offline profiles are also supported in the account menu."
       },
       {
         "question": "Does it use Java at all?",

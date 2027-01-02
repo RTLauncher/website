@@ -1902,7 +1902,7 @@ export default function App() {
             const highlights = [
               {
                 label: 'Game version',
-                value: specByTerm.get('Game version') ?? 'Minecraft: Java Edition 26.3',
+                value: specByTerm.get('Game version') ?? 'Minecraft: Java Edition',
                 Icon: SportsEsportsIcon,
               },
               {
@@ -2476,7 +2476,7 @@ export default function App() {
                               <Box
                                 component="img"
                                 src={item.url}
-                                alt={`${item.title}: RTLauncher screenshot`}
+                                alt={`RTLauncher: ${item.title}`}
                                 loading="lazy"
                                 onLoad={() =>
                                   setLoadedGalleryImages((prev) =>
@@ -2653,7 +2653,7 @@ export default function App() {
           {selectedGalleryItem && (
             <>
               <DialogTitle id="gallery-preview-title" sx={{color: '#FFFFFF', fontWeight: 500}}>
-                {selectedGalleryItem.title}
+                {`RTLauncher: ${selectedGalleryItem.title}`}
                 {selectedGalleryItem.publishedAt && (
                   <Typography
                     variant="caption"
@@ -2668,7 +2668,7 @@ export default function App() {
                 <Box
                   component="img"
                   src={selectedGalleryItem.url}
-                  alt={`${selectedGalleryItem.title}: RTLauncher screenshot`}
+                  alt={`RTLauncher: ${selectedGalleryItem.title}`}
                   sx={{
                     width: '100%',
                     maxHeight: '72vh',

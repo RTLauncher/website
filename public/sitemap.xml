@@ -3,24 +3,48 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://starexx.live/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-    <image:image>
-      <image:loc>https://starexx.live/images/gallary/Loading_Screen.jpg</image:loc>
-      <image:title>Loading Screen</image:title>
-    </image:image>
-    <image:image>
-      <image:loc>https://starexx.live/images/gallary/Tittle_Screen.jpg</image:loc>
-      <image:title>Tittle Screen</image:title>
-    </image:image>
+  </url>
+  <url>
+    <loc>https://starexx.live/gallery/controls-editor/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
     <image:image>
       <image:loc>https://starexx.live/images/gallary/Controls_Editor.jpg</image:loc>
-      <image:title>Controls Editor</image:title>
+      <image:title>RTLauncher: Controls Editor</image:title>
     </image:image>
+  </url>
+  <url>
+    <loc>https://starexx.live/gallery/loading-screen/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://starexx.live/images/gallary/Loading_Screen.jpg</image:loc>
+      <image:title>RTLauncher: Loading Screen</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://starexx.live/gallery/tittle-screen-but-unique-dark/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
     <image:image>
       <image:loc>https://starexx.live/images/gallary/Tittle_Screen_but_Unique_Dark.jpg</image:loc>
-      <image:title>Tittle Screen but Unique Dark</image:title>
+      <image:title>RTLauncher: Tittle Screen but Unique Dark</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://starexx.live/gallery/tittle-screen/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <image:image>
+      <image:loc>https://starexx.live/images/gallary/Tittle_Screen.jpg</image:loc>
+      <image:title>RTLauncher: Tittle Screen</image:title>
     </image:image>
   </url>
 </urlset>

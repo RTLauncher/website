@@ -1,7 +1,7 @@
 {
   "name": "RTLauncher",
   "short_name": "RTLauncher",
-  "description": "RTLauncher is an unofficial Android client for Minecraft: Java Edition 26.3, compiled natively in Rust with Vulkan graphics.",
+  "description": "RTLauncher is a Minecraft Rust launcher for Android (unofficial Minecraft: Java Edition client), compiled natively in Rust with Vulkan graphics.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
