@@ -468,6 +468,7 @@ const darkTheme = createTheme({
 const REPO_URL = strings.links.repoUrl;
 const API_BASE = strings.links.apiBase;
 const CDN_RELEASES_URL = 'https://cdn.starexx.live/releases';
+const CDN_DOWNLOAD_URL = 'https://cdn.starexx.live/download';
 const RELEASES_URL = strings.links.releasesUrl;
 const ISSUES_URL = strings.links.issuesUrl;
 
@@ -2120,9 +2121,14 @@ export default function App() {
                                 key={asset.id}
                                 variant="contained"
                                 color="secondary"
-                                href={safeHref(asset.browser_download_url, RELEASES_URL)}
-                                target="_blank"
-                                rel="noopener noreferrer"
+                                href={(() => {
+                                  const raw = safeHref(asset.browser_download_url, RELEASES_URL);
+                                  return raw.startsWith('https://github.com/')
+                                    ? `${CDN_DOWNLOAD_URL}?url=${encodeURIComponent(raw)}`
+                                    : raw;
+                                })()}
+                                download={asset.name}
+                                data-skip-confirm="true"
                                 startIcon={<DownloadIcon fontSize="small" />}
                                 sx={{
                                   textTransform: 'none',
