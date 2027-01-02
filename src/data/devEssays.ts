@@ -82,7 +82,7 @@ export const DEV_ESSAYS: Readonly<Record<string, DevEssayExtension[]>> = {
       heading: 'Findings from the 26.3 mod registry audit',
       paragraphs: [
         'Inspecting all `111` `kind="mod"` 26.3 entries from the Horizon registry index explains why most downloads cannot run directly on Android as content mods: `53` entries bundle `mod.wasm`, another `4` declare a `[wasm]` table inside `horizon-mod.toml`, and `hp_bar` carries a TOML syntax error. Only pure content `.hmod` packages (`api = "0.2"`, `capabilities = ["registries"]`) without executable WASM modules pass Android validation.',
-        'When auditing or presenting registry entries in [RTLauncher/tools](#docs/rtlauncher-tools-crate), surface WASM detection explicitly before download so players know why a package will or will not load inside `minecraft/mods/`. See also [Comparing .hmod, WASM .hmod, and .hnmod packages](#docs/mod-formats-comparison).',
+        'When auditing or presenting registry entries in [RTLauncher/shared](#docs/rtlauncher-tools-crate), surface WASM detection explicitly before download so players know why a package will or will not load inside `minecraft/mods/`. See also [Comparing .hmod, WASM .hmod, and .hnmod packages](#docs/mod-formats-comparison).',
       ],
     },
   ],
@@ -117,8 +117,8 @@ export const DEV_ESSAYS: Readonly<Record<string, DevEssayExtension[]>> = {
     {
       heading: 'Hybrid Rust + WASM + TypeScript layout',
       paragraphs: [
-        '`RTLauncher/tools` avoids maintaining parallel Python scripts by keeping core mod inspection and conversion logic in Rust, compiling it both as a native CLI and as WebAssembly (`pkg/rtlauncher_tools_bg.wasm`, ~475 KB), and exposing thin TypeScript helpers around the compact `data/mods-26.3.json` snapshot (~485 KB).',
-        'Downstream websites consume the repository as a git submodule at `vendor/tools` (`"@rtlauncher/tools": "file:./vendor/tools"`) rather than an npm git remote URL, avoiding `EALLOWGIT`/`EALLOWREMOTE` failures under npm 11. Remember to keep WASM loading strictly browser-only inside `src/compiler.ts` so Vite SSR prerendering never crashes; see [Keeping @rtlauncher/tools WASM imports SSR-safe in Vite](#docs/tools-wasm-ssr-safety).',
+        '`RTLauncher/shared` avoids maintaining parallel Python scripts by keeping core mod inspection and conversion logic in Rust, compiling it both as a native CLI and as WebAssembly (`pkg/rtlauncher_shared_bg.wasm`), and exposing thin TypeScript helpers around the compact `data/mods-26.3.json` snapshot (~485 KB).',
+        'Downstream websites consume the repository as a git submodule at `vendor/shared` (`branch = main` in `.gitmodules`, `"@rtlauncher/shared": "file:./vendor/shared"`) rather than an npm git remote URL, avoiding `EALLOWGIT`/`EALLOWREMOTE` failures under npm 11. Remember to keep WASM loading strictly browser-only inside `src/compiler.ts` so Vite SSR prerendering never crashes; see [Keeping @rtlauncher/shared WASM imports SSR-safe in Vite](#docs/tools-wasm-ssr-safety).',
       ],
     },
   ],
@@ -144,7 +144,7 @@ export const DEV_ESSAYS: Readonly<Record<string, DevEssayExtension[]>> = {
     {
       heading: 'Why automatic push triggers are disabled',
       paragraphs: [
-        'All three repositories (`RTLauncher/android`, `RTLauncher/tools`, and `RTLauncher/website`) configure GitHub Actions workflows for manual `workflow_dispatch` runs only. Compiling four Rust Android ABIs or rebuilding WASM artifacts on every documentation typo commit wastes runner minutes and risks publishing unverified builds prematurely.',
+        'All three repositories (`RTLauncher/android`, `RTLauncher/shared`, and `RTLauncher/website`) configure GitHub Actions workflows for manual `workflow_dispatch` runs only. Compiling four Rust Android ABIs or rebuilding WASM artifacts on every documentation typo commit wastes runner minutes and risks publishing unverified builds prematurely.',
         'Never push tags, trigger APK releases, or deploy website updates without explicit approval. Check [Triggering builds in .github/workflows/android.yml](#docs/android-yml-dispatch) and [Formatting packaging/android/release-notes.md](#docs/release-notes-scheme) before dispatching a release.',
       ],
     },

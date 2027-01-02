@@ -24,7 +24,7 @@ import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import {
   ANDROID_ABIS,
   DEFAULT_GAME_VERSION,
-  TOOLS_REPO,
+  SHARED_REPO,
   buildCompileWorkflowPayload,
   convertHnmodToHmod,
   formatByteSize,
@@ -34,7 +34,7 @@ import {
   type AndroidAbi,
   type CompiledModArtifact,
   type ConvertHnmodResult,
-} from '@rtlauncher/tools';
+} from '@rtlauncher/shared';
 
 interface ToolsViewProps {
   initialModId?: string;
@@ -141,7 +141,7 @@ export default function ToolsView({initialModId = '', onOpenExternal, palette}: 
     if (!workflow.data) return '';
     const inputs = workflow.data.body.inputs;
     return [
-      `gh workflow run compile-hnmod.yml -R ${TOOLS_REPO}`,
+      `gh workflow run compile-hnmod.yml -R ${SHARED_REPO}`,
       inputs.mod_id ? `-f mod_id=${inputs.mod_id}` : '',
       inputs.mod_url ? `-f mod_url=${inputs.mod_url}` : '',
       `-f abi=${inputs.abi}`,
@@ -214,7 +214,7 @@ export default function ToolsView({initialModId = '', onOpenExternal, palette}: 
           </Stack>
 
           <Typography variant="body2" color="text.secondary" sx={{lineHeight: 1.6}}>
-            Runs entirely in your browser using <code>@rtlauncher/tools</code> (Rust WebAssembly). Content-only{' '}
+            Runs entirely in your browser using <code>@rtlauncher/shared</code> (Rust WebAssembly). Content-only{' '}
             <code>.hmod</code> packages keep assets, data, and manifests; Rust mixin sources are stripped because{' '}
             <code>.hmod</code> cannot execute native code.
           </Typography>
@@ -447,7 +447,7 @@ export default function ToolsView({initialModId = '', onOpenExternal, palette}: 
           </Stack>
 
           <Typography variant="body2" color="text.secondary" sx={{lineHeight: 1.6}}>
-            Generate a build dispatch for <code>RTLauncher/tools</code> (<code>compile-hnmod.yml</code>) to compile
+            Generate a build dispatch for <code>RTLauncher/shared</code> (<code>compile-hnmod.yml</code>) to compile
             Rust mixin mods against <code>RTLauncher/android</code>.
           </Typography>
 
@@ -547,7 +547,7 @@ export default function ToolsView({initialModId = '', onOpenExternal, palette}: 
               variant="contained"
               startIcon={<OpenInNewIcon fontSize="small" />}
               onClick={() =>
-                onOpenExternal(`https://github.com/${TOOLS_REPO}/actions/workflows/compile-hnmod.yml`)
+                onOpenExternal(`https://github.com/${SHARED_REPO}/actions/workflows/compile-hnmod.yml`)
               }
               sx={{borderRadius: '999px', px: 2.5}}
             >

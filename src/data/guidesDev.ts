@@ -517,12 +517,12 @@ export const DEV_GUIDES: readonly GuideEntry[] = [
     id: 'rtlauncher-tools-crate',
     category: 'modding',
     audience: 'developer',
-    title: 'Using RTLauncher/tools Rust CLI and WASM crate',
+    title: 'Using RTLauncher/shared Rust CLI and WASM crate',
     summary: 'Inspect .hnmod archives, extract static content into .hmod, and build filtered 26.3 mod snapshots.',
     sections: [
       {
         heading: 'CLI subcommands',
-        body: 'The rtlauncher-tools Rust binary provides convert (extracts assets/data/manifest into a DEFLATE-compressed .hmod and writes a JSON report of stripped native files), fetch-index (filters upstream index.json by game version and flags WASM mods), and fetch-hnmod (SHA-256-verifies and unpacks mixins/).',
+        body: 'The rtlauncher-shared Rust binary provides convert (extracts assets/data/manifest into a DEFLATE-compressed .hmod and writes a JSON report of stripped native files), fetch-index (filters upstream index.json by game version and flags WASM mods), and fetch-hnmod (SHA-256-verifies and unpacks mixins/).',
       },
       {
         heading: 'WebAssembly exports',
@@ -531,7 +531,7 @@ export const DEV_GUIDES: readonly GuideEntry[] = [
     ],
     code: {
       label: 'CLI examples',
-      content: 'rtlauncher-tools convert my.hnmod --out my.hmod --report my.report.json\nrtlauncher-tools fetch-index --game 26.3 --out data/mods-26.3.json',
+      content: 'rtlauncher-shared convert my.hnmod --out my.hmod --report my.report.json\nrtlauncher-shared fetch-index --game 26.3 --out data/mods-26.3.json',
     },
   },
   {
@@ -547,7 +547,7 @@ export const DEV_GUIDES: readonly GuideEntry[] = [
       },
       {
         heading: 'Quick local validation',
-        body: 'Unzip the .hmod locally and validate horizon-mod.toml with Python tomllib or rtlauncher-tools convert before placing it in minecraft/mods/. Always check logs/latest.log for the full Package::read error string.',
+        body: 'Unzip the .hmod locally and validate horizon-mod.toml with Python tomllib or rtlauncher-shared convert before placing it in minecraft/mods/. Always check logs/latest.log for the full Package::read error string.',
       },
     ],
   },
@@ -707,7 +707,7 @@ export const DEV_GUIDES: readonly GuideEntry[] = [
     sections: [
       {
         heading: 'Integrity chain',
-        body: 'Release APKs and RTPATCH1 patches validate SHA-256 digests published in GitHub’s release JSON. Mod registry entries include SHA-256 hashes checked by rtlauncher-tools fetch-hnmod, while [assets.fetch] enforces 128-hex-digit SHA-512 checks against Modrinth.',
+        body: 'Release APKs and RTPATCH1 patches validate SHA-256 digests published in GitHub’s release JSON. Mod registry entries include SHA-256 hashes checked by rtlauncher-shared fetch-hnmod, while [assets.fetch] enforces 128-hex-digit SHA-512 checks against Modrinth.',
       },
     ],
   },
@@ -951,12 +951,12 @@ export const DEV_GUIDES: readonly GuideEntry[] = [
     id: 'tools-repo-workflow',
     category: 'contributing-ci',
     audience: 'developer',
-    title: 'Maintaining RTLauncher/tools and its WASM bundle',
+    title: 'Maintaining RTLauncher/shared and its WASM bundle',
     summary: 'Run Rust unit tests, rebuild pkg/, and keep the website submodule synced.',
     sections: [
       {
         heading: 'Manual workflow sequence',
-        body: 'After editing src-rs/lib.rs, src-rs/main.rs, or src/mods-browser.ts in RTLauncher/tools, dispatch build.yml to run cargo test --lib, verify the native CLI release build, rebuild pkg/ via wasm-pack, run tsc --noEmit and JS tests, and commit updated pkg/ back to main.',
+        body: 'After editing src-rs/lib.rs, src-rs/main.rs, or src/mods-browser.ts in RTLauncher/shared, dispatch build.yml to run cargo test --lib, verify the native CLI release build, rebuild pkg/ via wasm-pack, run tsc --noEmit and JS tests, and commit updated pkg/ back to main.',
       },
     ],
   },

@@ -329,7 +329,7 @@ export const DEV_GUIDES_EXTRA: readonly GuideEntry[] = [
     sections: [
       {
         heading: 'Registry vs Android runtime',
-        body: 'Although 53 of 111 kind="mod" entries for 26.3 on horizon-mods ship a mod.wasm component (plus 4 more carrying a [wasm] table in TOML), RTLauncher Android does not execute mod.wasm inside content .hmod packages. manifest.rs declares WASM as refused inside content mods, and RTLauncher/tools explicitly flags those entries as WASM (unsupported).',
+        body: 'Although 53 of 111 kind="mod" entries for 26.3 on horizon-mods ship a mod.wasm component (plus 4 more carrying a [wasm] table in TOML), RTLauncher Android does not execute mod.wasm inside content .hmod packages. manifest.rs declares WASM as refused inside content mods, and RTLauncher/shared explicitly flags those entries as WASM (unsupported).',
       },
     ],
   },
@@ -342,7 +342,7 @@ export const DEV_GUIDES_EXTRA: readonly GuideEntry[] = [
     sections: [
       {
         heading: 'Revocation filtering',
-        body: 'Both the launcher client and RTLauncher/tools check the top-level revoked list in index.json (handling either plain string IDs or objects containing id) and drop revoked projects before rendering search results.',
+        body: 'Both the launcher client and RTLauncher/shared check the top-level revoked list in index.json (handling either plain string IDs or objects containing id) and drop revoked projects before rendering search results.',
       },
     ],
   },
@@ -404,12 +404,12 @@ export const DEV_GUIDES_EXTRA: readonly GuideEntry[] = [
     id: 'tools-wasm-ssr-safety',
     category: 'networking-accounts',
     audience: 'developer',
-    title: 'Keeping @rtlauncher/tools WASM imports SSR-safe in Vite',
+    title: 'Keeping @rtlauncher/shared WASM imports SSR-safe in Vite',
     summary: 'Prevent Node prerendering crashes when referencing WebAssembly modules.',
     sections: [
       {
         heading: 'Browser-only dynamic load',
-        body: 'src/compiler.ts guards loadRustWasm() with typeof window === "undefined" returning null during SSR. In browsers, it lazily imports ../pkg/rtlauncher_tools.js (built via wasm-pack) and falls back cleanly to a pure TypeScript ZIP extractor if WASM cannot load.',
+        body: 'src/compiler.ts guards loadRustWasm() with typeof window === "undefined" returning null during SSR. In browsers, it lazily imports ../pkg/rtlauncher_shared.js (built via wasm-pack) and falls back cleanly to a pure TypeScript ZIP extractor if WASM cannot load.',
       },
     ],
   },
@@ -417,7 +417,7 @@ export const DEV_GUIDES_EXTRA: readonly GuideEntry[] = [
     id: 'tools-localstorage-caching',
     category: 'networking-accounts',
     audience: 'developer',
-    title: 'localStorage snapshot caching in @rtlauncher/tools',
+    title: 'localStorage snapshot caching in @rtlauncher/shared',
     summary: 'Serve Mods Browser lists instantaneously with TTL invalidation and stale fallbacks.',
     sections: [
       {
@@ -430,12 +430,12 @@ export const DEV_GUIDES_EXTRA: readonly GuideEntry[] = [
     id: 'rtlauncher-tools-submodule',
     category: 'networking-accounts',
     audience: 'developer',
-    title: 'Why RTLauncher/website consumes RTLauncher/tools as a git submodule',
+    title: 'Why RTLauncher/website consumes RTLauncher/shared as a git submodule',
     summary: 'Avoid npm 11 EALLOWGIT / EALLOWREMOTE errors cleanly on CI and Termux.',
     sections: [
       {
         heading: 'Shared-repo-folder linking',
-        body: 'npm 11 disables git: and remote tarball dependencies by default. Checking out RTLauncher/tools as a git submodule at vendor/tools and referencing "@rtlauncher/tools": "file:./vendor/tools" works identically across npm 10, npm 11, Vite 8, and GitHub Pages (actions/checkout with submodules: true).',
+        body: 'npm 11 disables git: and remote tarball dependencies by default. Checking out RTLauncher/shared as a git submodule at vendor/shared (with branch = main in .gitmodules) and referencing "@rtlauncher/shared": "file:./vendor/shared" works identically across npm 10, npm 11, Vite 8, and GitHub Pages (actions/checkout with submodules: true).',
       },
     ],
   },
@@ -538,12 +538,12 @@ export const DEV_GUIDES_EXTRA: readonly GuideEntry[] = [
     id: 'tools-build-yml-wasm-pipeline',
     category: 'contributing-ci',
     audience: 'developer',
-    title: 'How RTLauncher/tools build.yml updates pkg/ automatically',
+    title: 'How RTLauncher/shared build.yml updates pkg/ automatically',
     summary: 'Trigger manual Rust tests, CLI release check, and wasm-pack compilation.',
     sections: [
       {
         heading: 'End-to-end validation',
-        body: 'build.yml installs wasm32-unknown-unknown and wasm-pack, runs cargo test --lib, builds rtlauncher-tools release CLI, emits pkg/ via wasm-pack (--no-default-features --features wasm), runs tsc --noEmit + node tests/test_mods_browser.mjs, and commits updated pkg/ back to main when changed.',
+        body: 'build.yml installs wasm32-unknown-unknown and wasm-pack, runs cargo test --lib, builds rtlauncher-shared release CLI, emits pkg/ via wasm-pack (--no-default-features --features wasm), runs tsc --noEmit + node tests/test_mods_browser.mjs, and commits updated pkg/ back to main when changed.',
       },
     ],
   },
@@ -551,17 +551,17 @@ export const DEV_GUIDES_EXTRA: readonly GuideEntry[] = [
     id: 'updating-website-submodule',
     category: 'contributing-ci',
     audience: 'developer',
-    title: 'Syncing vendor/tools inside RTLauncher/website after tooling changes',
-    summary: 'Bump the pinned RTLauncher/tools commit cleanly and redeploy GitHub Pages.',
+    title: 'Syncing vendor/shared inside RTLauncher/website after shared changes',
+    summary: 'Bump the pinned RTLauncher/shared commit cleanly and redeploy GitHub Pages.',
     sections: [
       {
         heading: 'Standard update command',
-        body: 'After RTLauncher/tools finishes build.yml, update the submodule pointer in RTLauncher/website, commit, push, and trigger deploy.yml manually via workflow_dispatch.',
+        body: 'After RTLauncher/shared finishes build.yml, update the submodule pointer in RTLauncher/website, commit, push, and trigger deploy.yml manually via workflow_dispatch.',
       },
     ],
     code: {
       label: 'Update submodule and deploy',
-      content: 'git submodule update --remote vendor/tools\ngit add vendor/tools\ngit commit -m "chore(deps): update vendor/tools submodule"\ngit push origin main\ngh workflow run deploy.yml -R RTLauncher/website --ref main',
+      content: 'git submodule update --remote vendor/shared\ngit add vendor/shared\ngit commit -m "chore(deps): update vendor/shared submodule"\ngit push origin main\ngh workflow run deploy.yml -R RTLauncher/website --ref main',
     },
   },
 ];

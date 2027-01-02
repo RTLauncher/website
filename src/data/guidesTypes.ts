@@ -68,6 +68,6 @@ export const GUIDE_CATEGORIES: readonly GuideCategoryMeta[] = [
     id: 'contributing-ci',
     label: 'CI, Releases & Website',
     audience: 'developer',
-    description: 'Branch model, android.yml inputs, release notes, RTLauncher/tools, Vite SSR, and SEO.',
+    description: 'Branch model, android.yml inputs, release notes, RTLauncher/shared, Vite SSR, and SEO.',
   },
 ];

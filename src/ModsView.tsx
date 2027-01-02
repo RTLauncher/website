@@ -45,7 +45,7 @@ import {
   type ModProject,
   type ModSort,
   type ModsSnapshot,
-} from '@rtlauncher/tools';
+} from '@rtlauncher/shared';
 
 interface ModsViewProps {
   onOpenInCompiler: (modId: string) => void;

@@ -17,7 +17,7 @@
     "@fontsource/roboto": "^6.0.1",
     "@mui/icons-material": "^9.6.0",
     "@mui/material": "^9.6.0",
-    "@rtlauncher/tools": "file:./vendor/tools",
+    "@rtlauncher/shared": "file:./vendor/shared",
     "react": "^19.0.1",
     "react-dom": "^19.0.1"
   },

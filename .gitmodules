@@ -1,3 +1,4 @@
-[submodule "vendor/tools"]
-	path = vendor/tools
-	url = https://github.com/RTLauncher/tools.git
+[submodule "vendor/shared"]
+	path = vendor/shared
+	url = https://github.com/RTLauncher/shared.git
+	branch = main
