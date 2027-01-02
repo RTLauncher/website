@@ -38,7 +38,7 @@ export interface PixelLoaderProps {
  * advancing clockwise every 90ms (drawing the next pixel while erasing the last).
  */
 export default function PixelLoader({
-  size = 35,
+  size = 17.5,
   color = '#ffffff',
   label = 'Loading',
 }: PixelLoaderProps) {

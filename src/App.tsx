@@ -2072,7 +2072,7 @@ export default function App() {
                     justifyContent: 'center',
                   }}
                 >
-                  <PixelLoader size={35} />
+                  <PixelLoader size={17.5} />
                 </Box>
               ) : (
                 <>
@@ -2340,7 +2340,7 @@ export default function App() {
                     justifyContent: 'center',
                   }}
                 >
-                  <PixelLoader size={35} />
+                  <PixelLoader size={17.5} />
                 </Box>
               ) : (
                 <>
@@ -2390,7 +2390,7 @@ export default function App() {
                           justifyContent: 'center',
                         }}
                       >
-                        <PixelLoader size={28} />
+                        <PixelLoader size={14} />
                       </Box>
                     )}
 
