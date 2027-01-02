@@ -48,8 +48,30 @@ pre {
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
+@keyframes pixel-loader-step {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.pixel-loader-cell {
+  opacity: 0;
+  animation: pixel-loader-step 1.44s steps(1, end) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .pixel-loader-cell {
+    animation: none;
+    opacity: 0.85;
   }
 }

@@ -11,7 +11,6 @@ import {
   CardActionArea,
   CardContent,
   Chip,
-  CircularProgress,
   Collapse,
   Container,
   CssBaseline,
@@ -67,6 +66,7 @@ import TouchAppIcon from '@mui/icons-material/TouchApp';
 import TuneIcon from '@mui/icons-material/Tune';
 import WbTwilightIcon from '@mui/icons-material/WbTwilight';
 import DocsForumView from './DocsForumView.tsx';
+import PixelLoader from './PixelLoader.tsx';
 import strings from '../strings.json';
 
 const PALETTE = {
@@ -2072,7 +2072,7 @@ export default function App() {
                     justifyContent: 'center',
                   }}
                 >
-                  <CircularProgress size={32} />
+                  <PixelLoader size={35} color={PALETTE.accent} trackColor={PALETTE.border} />
                 </Box>
               ) : (
                 <>
@@ -2340,7 +2340,7 @@ export default function App() {
                     justifyContent: 'center',
                   }}
                 >
-                  <CircularProgress size={32} />
+                  <PixelLoader size={35} color={PALETTE.accent} trackColor={PALETTE.border} />
                 </Box>
               ) : (
                 <>
@@ -2390,7 +2390,7 @@ export default function App() {
                           justifyContent: 'center',
                         }}
                       >
-                        <CircularProgress size={24} />
+                        <PixelLoader size={28} color={PALETTE.accent} trackColor={PALETTE.border} />
                       </Box>
                     )}
 
