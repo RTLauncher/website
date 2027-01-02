@@ -2072,7 +2072,7 @@ export default function App() {
                     justifyContent: 'center',
                   }}
                 >
-                  <PixelLoader size={35} color={PALETTE.accent} trackColor={PALETTE.border} />
+                  <PixelLoader size={35} />
                 </Box>
               ) : (
                 <>
@@ -2340,7 +2340,7 @@ export default function App() {
                     justifyContent: 'center',
                   }}
                 >
-                  <PixelLoader size={35} color={PALETTE.accent} trackColor={PALETTE.border} />
+                  <PixelLoader size={35} />
                 </Box>
               ) : (
                 <>
@@ -2390,7 +2390,7 @@ export default function App() {
                           justifyContent: 'center',
                         }}
                       >
-                        <PixelLoader size={28} color={PALETTE.accent} trackColor={PALETTE.border} />
+                        <PixelLoader size={28} />
                       </Box>
                     )}
 

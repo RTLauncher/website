@@ -2,21 +2,26 @@ import React from 'react';
 import {Box} from '@mui/material';
 
 /**
- * Clockwise perimeter coordinates for a 7x7 pixel grid (24 cells).
+ * Clockwise 7x7 rounded pixel circle coordinates (16 cells):
+ *   0011100
+ *   0100010
+ *   1000001
+ *   1000001
+ *   1000001
+ *   0100010
+ *   0011100
  */
-const PERIMETER_7X7: ReadonlyArray<readonly [number, number]> = [
-  // Top edge (left to right)
-  [0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0],
-  // Right edge (top to bottom)
-  [6, 1], [6, 2], [6, 3], [6, 4], [6, 5], [6, 6],
-  // Bottom edge (right to left)
-  [5, 6], [4, 6], [3, 6], [2, 6], [1, 6], [0, 6],
-  // Left edge (bottom to top)
-  [0, 5], [0, 4], [0, 3], [0, 2], [0, 1],
+const CIRCLE_PATH_7X7: ReadonlyArray<readonly [number, number]> = [
+  [2, 0], [3, 0], [4, 0],
+  [5, 1], [6, 2],
+  [6, 3], [6, 4],
+  [5, 5], [4, 6], [3, 6],
+  [2, 6], [1, 5],
+  [0, 4], [0, 3], [0, 2], [1, 1],
 ];
 
-const STEP_SECONDS = 0.06;
-const TOTAL_CELLS = PERIMETER_7X7.length;
+const STEP_SECONDS = 0.09;
+const TOTAL_CELLS = CIRCLE_PATH_7X7.length;
 const CYCLE_SECONDS = TOTAL_CELLS * STEP_SECONDS;
 
 export interface PixelLoaderProps {
@@ -24,20 +29,17 @@ export interface PixelLoaderProps {
   size?: number;
   /** Active pixel color. */
   color?: string;
-  /** Faint track pixel color. */
-  trackColor?: string;
   /** Accessible label. */
   label?: string;
 }
 
 /**
- * 7x7 Minecraft-style pixel loading indicator: draws the next perimeter pixel
- * while erasing the trailing pixel every step.
+ * 7x7 Minecraft-style rounded pixel circle loader: shows 10 of 16 pixels,
+ * advancing clockwise every 90ms (drawing the next pixel while erasing the last).
  */
 export default function PixelLoader({
   size = 35,
-  color = 'currentColor',
-  trackColor = 'rgba(255, 255, 255, 0.1)',
+  color = '#ffffff',
   label = 'Loading',
 }: PixelLoaderProps) {
   return (
@@ -62,17 +64,7 @@ export default function PixelLoader({
         aria-hidden="true"
         style={{display: 'block'}}
       >
-        {PERIMETER_7X7.map(([x, y]) => (
-          <rect
-            key={`track-${x}-${y}`}
-            x={x}
-            y={y}
-            width={1}
-            height={1}
-            fill={trackColor}
-          />
-        ))}
-        {PERIMETER_7X7.map(([x, y], index) => (
+        {CIRCLE_PATH_7X7.map(([x, y], index) => (
           <rect
             key={`pixel-${x}-${y}`}
             className="pixel-loader-cell"
